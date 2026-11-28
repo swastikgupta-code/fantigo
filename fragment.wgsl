@@ -250,3 +250,9 @@ fn hero(p: vec3f) -> f32
     var torso = sd_capsule(vec3f(0.0,-0.14,0.0),vec3f(0.0,0.21,0.0),0.13,h_uv);
     return torso;
 }
+fn calcNormal(p: vec3f) -> vec3f
+{
+    let gap = vec2f(0.015,-0.015);
+    let normal = normalize(gap.xyy *hero(p+gap.xyy) + gap.yyx * hero(p+gap.yyx) + gap.xxx*hero(p+gap.xxx) + gap.yxy*hero(p+gap.yxy));
+    return normal;
+}
