@@ -255,6 +255,11 @@ fn shape_union(d1: vec2f,d2: vec2f) -> vec2f
 {
     return select(d1,d2,d1.x>d2.x);
 }
+fn sd_roundbox(p: vec3f,b: vec3f,r: f32) -> f32
+{
+    let d = abs(p) - b;
+    return length(max(d,vec3f(0.0))) + min(max(d.x,max(d.y,d.z)),0.0) - r;
+}
 fn hero(p: vec3f) -> vec2f
 {
     var h_uv = p;
@@ -275,6 +280,9 @@ fn hero(p: vec3f) -> vec2f
     var HandR = vec3f(-0.06,-0.10,-0.19);
     var hands = vec2f(min(sd_capsule(ShoL,HandL,0.048,h_uv),sd_capsule(ShoR,HandR,0.048,h_uv)),3.0);
     res = shape_union(res,hands);
+    var bootL = sd_roundbox(h_uv-(footL+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
+    var bootR = sd_roundbox(h_uv-(footR+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
+    res = shape_union(res,vec2f(min(bootL,bootR),3.0));
     return res;
 }
 fn hero_color(id: f32) -> vec3f
