@@ -263,12 +263,26 @@ fn hero(p: vec3f) -> vec2f
     res = shape_union(res,vec2f(torso,2.0));
     var head = sd_sphere(0.185,h_uv-vec3f(0.02,0.44,0.0));
     res = shape_union(res,vec2f(head,1.0));
+    var hipL = vec3f(0.0,-0.18,0.075);
+    var hipR = vec3f(0.0,-0.18,-0.075);
+    var footL = vec3f(0.0,-0.73,0.075);
+    var footR = vec3f(0.0,-0.73,-0.075);
+    var legs = vec2f(min(sd_capsule(hipL,footL,0.052,h_uv),sd_capsule(hipR,footR,0.052,h_uv)),2.0);
+    res = shape_union(res,legs);
     return res;
 }
 fn hero_color(id: f32) -> vec3f
 {
     if(id<1.5) { return vec3f(0.95,0.76,0.62); }
     if(id<2.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<3.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<4.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<5.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<6.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<7.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<8.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<9.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<10.5) { return vec3f(0.10,0.16,0.34); }
     return vec3f(0.0);
 }
 fn calcNormal(p: vec3f) -> vec3f
