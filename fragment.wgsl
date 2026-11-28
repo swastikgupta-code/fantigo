@@ -31,15 +31,15 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     {
         var p = ro + rd*t;
         var d = hero(p);
-        if(d<0.001)
+        if(d.x<0.001)
         {
             let norm = calcNormal(p);
             let lightDir = normalize(vec3f(0.6,0.8,0.7));
             let diff = max(dot(norm,lightDir),0.0);
-            col = vec4f(0.13,0.54,0.84,1.0) * (0.32 + diff*0.75);
+            col = vec4f(hero_color(d.y),1.0) * (0.32 + diff*0.75);
             return col;
         }
-        t += d;
+        t += d.x;
     }
     return col;
 }
@@ -251,23 +251,29 @@ fn platformer(uv: vec2f) -> vec4f
     }
     return vec4f(col,alpha);
 }
-fn shape_union(d1: f32,d2: f32) -> f32
+fn shape_union(d1: vec2f,d2: vec2f) -> vec2f
 {
-    return select(d1,d2,d1>d2);
+    return select(d1,d2,d1.x>d2.x);
 }
-fn hero(p: vec3f) -> f32
+fn hero(p: vec3f) -> vec2f
 {
     var h_uv = p;
-    var res = 100000.0;
+    var res = vec2f(100000.0,0.0);
     var torso = sd_capsule(vec3f(0.0,-0.14,0.0),vec3f(0.0,0.21,0.0),0.13,h_uv);
-    res = shape_union(res,torso);
+    res = shape_union(res,vec2f(torso,2.0));
     var head = sd_sphere(0.185,h_uv-vec3f(0.02,0.44,0.0));
-    res = shape_union(res,head);
+    res = shape_union(res,vec2f(head,1.0));
     return res;
+}
+fn hero_color(id: f32) -> vec3f
+{
+    if(id<1.5) { return vec3f(0.95,0.76,0.62); }
+    if(id<2.5) { return vec3f(0.10,0.16,0.34); }
+    return vec3f(0.0);
 }
 fn calcNormal(p: vec3f) -> vec3f
 {
     let gap = vec2f(0.015,-0.015);
-    let normal = normalize(gap.xyy *hero(p+gap.xyy) + gap.yyx * hero(p+gap.yyx) + gap.xxx*hero(p+gap.xxx) + gap.yxy*hero(p+gap.yxy));
+    let normal = normalize(gap.xyy *hero(p+gap.xyy).x + gap.yyx * hero(p+gap.yyx).x + gap.xxx*hero(p+gap.xxx).x + gap.yxy*hero(p+gap.yxy).x);
     return normal;
 }
