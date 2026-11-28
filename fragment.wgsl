@@ -97,6 +97,10 @@ fn sd_capsule(a: vec3f,b:vec3f,r: f32,uv: vec3f) -> f32
     var sd = length(p - t*line) - r;
     return sd;
 }
+fn sd_sphere(r: f32,p: vec3f) -> f32
+{
+    return length(p) -r;
+}
 fn rotate(a: f32,uv: vec2f) -> vec2f
 {
     var rot: mat2x2f = mat2x2(cos(a),sin(a),-sin(a),cos(a));
@@ -247,11 +251,19 @@ fn platformer(uv: vec2f) -> vec4f
     }
     return vec4f(col,alpha);
 }
+fn shape_union(d1: f32,d2: f32) -> f32
+{
+    return select(d1,d2,d1>d2);
+}
 fn hero(p: vec3f) -> f32
 {
     var h_uv = p;
+    var res = 100000.0;
     var torso = sd_capsule(vec3f(0.0,-0.14,0.0),vec3f(0.0,0.21,0.0),0.13,h_uv);
-    return torso;
+    res = shape_union(res,torso);
+    var head = sd_sphere(0.185,h_uv-vec3f(0.02,0.44,0.0));
+    res = shape_union(res,head);
+    return res;
 }
 fn calcNormal(p: vec3f) -> vec3f
 {
