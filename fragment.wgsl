@@ -33,7 +33,10 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
         var d = hero(p);
         if(d<0.001)
         {
-            col = vec4f(0.13,0.54,0.84,1.0);
+            let norm = calcNormal(p);
+            let lightDir = normalize(vec3f(0.6,0.8,0.7));
+            let diff = max(dot(norm,lightDir),0.0);
+            col = vec4f(0.13,0.54,0.84,1.0) * (0.32 + diff*0.75);
             return col;
         }
         t += d;
