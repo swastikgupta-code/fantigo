@@ -269,13 +269,19 @@ fn hero(p: vec3f) -> vec2f
     var footR = vec3f(0.0,-0.73,-0.075);
     var legs = vec2f(min(sd_capsule(hipL,footL,0.052,h_uv),sd_capsule(hipR,footR,0.052,h_uv)),2.0);
     res = shape_union(res,legs);
+    var ShoL = vec3f(0.0,0.15,0.175);
+    var ShoR = vec3f(0.0,0.015,-0.175);
+    var HandL = vec3f(0.08,-0.10,0.19);
+    var HandR = vec3f(-0.06,-0.10,-0.19);
+    var hands = vec2f(min(sd_capsule(ShoL,HandL,0.048,h_uv),sd_capsule(ShoR,HandR,0.048,h_uv)),3.0);
+    res = shape_union(res,hands);
     return res;
 }
 fn hero_color(id: f32) -> vec3f
 {
     if(id<1.5) { return vec3f(0.95,0.76,0.62); }
     if(id<2.5) { return vec3f(0.10,0.16,0.34); }
-    if(id<3.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<3.5) { return vec3f(0.36,0.20,0.11); }
     if(id<4.5) { return vec3f(0.10,0.16,0.34); }
     if(id<5.5) { return vec3f(0.10,0.16,0.34); }
     if(id<6.5) { return vec3f(0.10,0.16,0.34); }
