@@ -15,5 +15,7 @@ The reason for so little content is cause this is the first week i am making the
 - A: for moving left
 - D: for moving right
 - Space: to jump
+# Screenshots
+![alt text](<Screenshot 2026-11-29 180427.png>)
 # Future
 This is just the beginning, in future i am going to add various more characters , houses, story, etc so be tuned for the next update
