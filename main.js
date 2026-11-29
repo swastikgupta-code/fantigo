@@ -229,10 +229,11 @@ let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
 let data = new Float32Array(16);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
-let player = new Player(new Vec(-0.83,-0.1),0.18,0.85);
+let player = new Player(new Vec(-0.83,0.3),0.18,0.85);
 let keypressed = [false,false,false];
 let gravity = 0.98;
 let platform = new Platformer(new Rect(new Vec(0.0,-0.77),0.65*3.2,0.28),new Para(new Vec(0.08,-0.58),0.65*3.2,0.07,0.08));
+let platform2 = new Platformer(new Rect(new Vec(0.4,0.17),0.65,0.28),new Para(new Vec(0.48,0.48),0.65,0.07,0.08));
 let can_y_control = true;
 let can_x_control = true;
 async function init()
@@ -295,9 +296,8 @@ function render(time)
     data[5] = mouse.y;
     data[6] = player.pos.x;
     data[7] = player.pos.y;
+    player.blocked_dir = [false,false,false,false];
     player.update_vel();
-    player.apply_physics(delta_time);
-    player.move(delta_time);
     if (player.is_colliding_platform(platform))
     {
         let playerpos = player.pos;
@@ -310,10 +310,20 @@ function render(time)
         if(n.y > 0.5) player.blocked_dir[2] = true;
         if(n.x < -0.5) player.blocked_dir[3] = true;
     }
-    else
+    if (player.is_colliding_platform(platform2))
     {
-        player.blocked_dir = [false,false,false,false];
+        let playerpos = player.pos;
+        let small = 0.01;
+        let dx = platform2.sdf(playerpos.add(new Vec(small,0))) - platform2.sdf(playerpos.sub(new Vec(small,0)));
+        let dy = platform2.sdf(playerpos.add(new Vec(0,small))) - platform2.sdf(playerpos.sub(new Vec(0,small)));
+        let n = new Vec(dx,dy).normalize();
+        if(n.y < -0.5) player.blocked_dir[0] = true;
+        if(n.x > 0.5) player.blocked_dir[1] = true;
+        if(n.y > 0.5) player.blocked_dir[2] = true;
+        if(n.x < -0.5) player.blocked_dir[3] = true;
     }
+    player.apply_physics(delta_time);
+    player.move(delta_time);
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();

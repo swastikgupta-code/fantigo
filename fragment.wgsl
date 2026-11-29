@@ -21,6 +21,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     var flower_col = vec4f(0.3,0.3,0.5,1.0);
     var polygon_col = vec4f(0.3,0.3,0.5,1.0);
     var platformer_col = platformer(input_uv,vec2f(0.0,-0.7),3.2,1.0);
+    var platformer_col2 = platformer(input_uv,vec2f(0.4,0.2),1.0,1.0);
     var ro = vec3f(0.55,0.05,2.45);
     var rd = normalize(vec3f((input_uv+vec2f(-0.83,-0.1)-u.player)*0.56,-1.0));
     var rdXZ = rot_mat(0.22) * rd.xz;
@@ -43,6 +44,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     }
     col = mix(col,polygon_col,capsule(u.player,0.0,0.18,0.85,input_uv));
     col = mix(col,platformer_col,platformer_col.a);
+    col = mix(col,platformer_col2,platformer_col2.a);
     return col;
 }
 fn background(uv: vec2f) -> vec4f
