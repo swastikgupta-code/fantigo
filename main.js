@@ -184,6 +184,33 @@ class Player
         if(this.blocked_dir[3] && this.vel.x>0)  this.vel.x = 0.0;
     }
 }
+class Platformer
+{
+    constructor(rect,para)
+    {
+        this.rect = rect;
+        this.para = para;
+    }
+}
+class Rect
+{
+    constructor(pos,w,h)
+    {
+        this.pos = pos;
+        this.w = w;
+        this.h = h;
+    }
+}
+class Para
+{
+    constructor(pos,w,h,sk)
+    {
+        this.pos = pos;
+        this.w = w;
+        this.h = h;
+        this.s = sk;
+    }
+}
 let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
 let data = new Float32Array(16);
 let last_time = 0.0;
@@ -191,6 +218,7 @@ let mouse = new Vec(0.0,0.0);
 let player = new Player(new Vec(-0.83,-0.1),0.18,0.85);
 let keypressed = [false,false,false];
 let gravity = 0.98;
+let platform = new Platformer(new Rect(new Vec(0.0,-0.07),0.65,0.28),new Para(new Vec(0.08,0.28),0.65,0.07,0.08));
 let can_y_control = true;
 let can_x_control = true;
 async function init()
@@ -256,12 +284,9 @@ function render(time)
     player.update_vel();
     player.apply_physics(delta_time);
     player.move(delta_time);
-    if(player.is_colliding_rect(new Vec(0.0,-0.07),0.65,0.28) || player.is_colliding_para(new Vec(0.08,0.28),0.65,0.07,0.08))
+    if(player.is_colliding_rect(platform.rect.pos,platform.rect.w,platform.rect.h) || player.is_colliding_para(platform.para.pos,platform.para.w,platform.para.h,platform.para.s))
     {
-        if(player.vel.x<0.0) player.blocked_dir[1] = true;
-        if(player.vel.x>0.0) player.blocked_dir[3] = true;
-        if(player.vel.y>0.0) player.blocked_dir[0] = true;
-        if(player.vel.y<0.0) player.blocked_dir[2] = true;
+        
     }
     else
     {
