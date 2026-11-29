@@ -163,11 +163,16 @@ class Player
     update_vel()
     {
         let change = new Vec(0.0,0.0);
-        if(keypressed[0]) change.y = 1.0;
-        if(keypressed[1]) change.x = -1.0;
-        if(keypressed[2]) change.y = -1.0;
-        if(keypressed[3]) change.x = 1.0;
-        this.vel = change.normalize();
+        if(keypressed[0]) change.x = -1.0;
+        if(keypressed[1]) change.x = 1.0;
+        if(keypressed[2]) change.y = 1.0;
+        change = change.normalize();
+        if(can_x_control) this.vel.x = change.x;
+        if(can_y_control) this.vel.y = change.y;
+    }
+    apply_physics(delta_time)
+    {
+        this.vel.y = this.vel.y - gravity*delta_time;
     }
 }
 let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
@@ -175,7 +180,10 @@ let data = new Float32Array(16);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
 let player = new Player(new Vec(-0.83,-0.1),0.18,0.85);
-let keypressed = [false,false,false,false];
+let keypressed = [false,false,false];
+let gravity = 0.98;
+let can_y_control = false;
+let can_x_control = true;
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -237,6 +245,7 @@ function render(time)
     data[6] = player.pos.x;
     data[7] = player.pos.y;
     player.update_vel();
+    player.apply_physics(delta_time);
     player.move(delta_time);
     if(player.is_colliding_rect(new Vec(0.0,-0.07),0.65,0.28) || player.is_colliding_para(new Vec(0.08,0.28),0.65,0.07,0.08))
     {
@@ -273,15 +282,13 @@ document.addEventListener("mousemove",(event)=>{
     mouse.y = -(event.clientY/window.innerHeight*2.0-1.0);
 });
 document.addEventListener("keydown",(event)=>{
-    if(event.code=="KeyW") keypressed[0] = true;
-    if(event.code=="KeyA") keypressed[1] = true;
-    if(event.code=="KeyS") keypressed[2] = true;
-    if(event.code=="KeyD") keypressed[3] = true;
+    if(event.code=="KeyA") keypressed[0] = true;
+    if(event.code=="KeyD") keypressed[1] = true;
+    if(event.code=="Space") keypressed[2] = true;
 })
 document.addEventListener("keyup",(event)=>{
-    if(event.code=="KeyW") keypressed[0] = false;
-    if(event.code=="KeyA") keypressed[1] = false;
-    if(event.code=="KeyS") keypressed[2] = false;
-    if(event.code=="KeyD") keypressed[3] = false;
+    if(event.code=="KeyA") keypressed[0] = false;
+    if(event.code=="KeyD") keypressed[1] = false;
+    if(event.code=="Space") keypressed[2] = false;
 })
 init();
