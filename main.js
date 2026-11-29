@@ -113,6 +113,7 @@ class Player
         this.vel = new Vec(1.0,0.0);
         this.rad = r;
         this.height = h;
+        this.blocked_dir = [false,false,false,false];
     }
     is_colliding_para(cen,width,height,skew)
     {
@@ -162,17 +163,25 @@ class Player
     }
     update_vel()
     {
-        let change = new Vec(0.0,0.0);
+        let change = new Vec(0.0,0.0)
         if(keypressed[0]) change.x = -1.0;
         if(keypressed[1]) change.x = 1.0;
-        if(keypressed[2]) change.y = 1.0;
+        if(keypressed[2]) change.y = 3.0;
         change = change.normalize();
         if(can_x_control) this.vel.x = change.x;
-        if(can_y_control) this.vel.y = change.y;
+        if(can_y_control)
+        {
+            this.vel.y += change.y;
+            keypressed[2] = false;
+        } 
     }
     apply_physics(delta_time)
     {
         this.vel.y = this.vel.y - gravity*delta_time;
+        if(this.blocked_dir[0] && this.vel.y>0)  this.vel.y = 0.0;
+        if(this.blocked_dir[1] && this.vel.x<0)  this.vel.x = 0.0;
+        if(this.blocked_dir[2] && this.vel.y<0)  this.vel.y = 0.0;
+        if(this.blocked_dir[3] && this.vel.x>0)  this.vel.x = 0.0;
     }
 }
 let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
@@ -182,7 +191,7 @@ let mouse = new Vec(0.0,0.0);
 let player = new Player(new Vec(-0.83,-0.1),0.18,0.85);
 let keypressed = [false,false,false];
 let gravity = 0.98;
-let can_y_control = false;
+let can_y_control = true;
 let can_x_control = true;
 async function init()
 {
