@@ -53,6 +53,11 @@ class Vec
     {
         return new Vec(v1.x*(1.0-t)+v2.x*t,v1.y*(1.0-t)+v2.y*t);
     }
+    normalize()
+    {
+        if(this.length==0.0) return new Vec(0.0,0.0);
+        return new Vec(this.x/this.length,this.y/this.length);
+    }
 }
 class Colliders
 {
@@ -155,12 +160,22 @@ class Player
     {
         this.pos = this.pos.add(this.vel.scale(delta_time));
     }
+    update_vel()
+    {
+        let change = new Vec(0.0,0.0);
+        if(keypressed[0]) change.y = 1.0;
+        if(keypressed[1]) change.x = -1.0;
+        if(keypressed[2]) change.y = -1.0;
+        if(keypressed[3]) change.x = 1.0;
+        this.vel = change.normalize();
+    }
 }
 let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
 let data = new Float32Array(16);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
 let player = new Player(new Vec(-0.83,-0.1),0.18,0.85);
+let keypressed = [false,false,false,false];
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -221,7 +236,8 @@ function render(time)
     data[5] = mouse.y;
     data[6] = player.pos.x;
     data[7] = player.pos.y;
-    player.pos = mouse;
+    player.update_vel();
+    player.move(delta_time);
     if(player.is_colliding_rect(new Vec(0.0,-0.07),0.65,0.28) || player.is_colliding_para(new Vec(0.08,0.28),0.65,0.07,0.08))
     {
         document.title = "inside the rectangle";
@@ -256,4 +272,16 @@ document.addEventListener("mousemove",(event)=>{
     mouse.x = (event.clientX/window.innerWidth*2.0-1.0)*aspect;
     mouse.y = -(event.clientY/window.innerHeight*2.0-1.0);
 });
+document.addEventListener("keydown",(event)=>{
+    if(event.code=="KeyW") keypressed[0] = true;
+    if(event.code=="KeyA") keypressed[1] = true;
+    if(event.code=="KeyS") keypressed[2] = true;
+    if(event.code=="KeyD") keypressed[3] = true;
+})
+document.addEventListener("keyup",(event)=>{
+    if(event.code=="KeyW") keypressed[0] = false;
+    if(event.code=="KeyA") keypressed[1] = false;
+    if(event.code=="KeyS") keypressed[2] = false;
+    if(event.code=="KeyD") keypressed[3] = false;
+})
 init();
