@@ -232,7 +232,7 @@ let mouse = new Vec(0.0,0.0);
 let player = new Player(new Vec(-0.83,-0.1),0.18,0.85);
 let keypressed = [false,false,false];
 let gravity = 0.98;
-let platform = new Platformer(new Rect(new Vec(0.0,-0.07),0.65,0.28),new Para(new Vec(0.08,0.28),0.65,0.07,0.08));
+let platform = new Platformer(new Rect(new Vec(0.0,-0.77),0.65*3.2,0.28),new Para(new Vec(0.08,-0.58),0.65*3.2,0.07,0.08));
 let can_y_control = true;
 let can_x_control = true;
 async function init()
