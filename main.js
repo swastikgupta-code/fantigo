@@ -183,6 +183,14 @@ class Player
         if(this.blocked_dir[2] && this.vel.y<0)  this.vel.y = 0.0;
         if(this.blocked_dir[3] && this.vel.x>0)  this.vel.x = 0.0;
     }
+    is_colliding_platform(platform)
+    {
+        if(this.is_colliding_rect(platform.rect.pos,platform.rect.w,platform.rect.h) || this.is_colliding_para(platform.para.pos,platform.para.w,platform.para.h,platform.para.s))
+        {
+            return true;
+        }
+        return false;
+    }
 }
 class Platformer
 {
@@ -190,6 +198,12 @@ class Platformer
     {
         this.rect = rect;
         this.para = para;
+    }
+    sdf(p)
+    {
+        let d1 = Sdf.para(p.sub(this.para.pos),this.para.w,this.para.h,this.para.s);
+        let d2 = Sdf.para(p.sub(this.rect.pos),this.rect.w,this.rect.h,0.0);
+        return Math.min(d1,d2);
     }
 }
 class Rect
@@ -284,9 +298,24 @@ function render(time)
     player.update_vel();
     player.apply_physics(delta_time);
     player.move(delta_time);
-    if(player.is_colliding_rect(platform.rect.pos,platform.rect.w,platform.rect.h) || player.is_colliding_para(platform.para.pos,platform.para.w,platform.para.h,platform.para.s))
+    if (player.is_colliding_platform(platform))
     {
-        
+        let playerpos = player.pos;
+        let gap = new Vec(0.01,0.0);
+        let n = playerpos.scale(platform.sdf(playerpos.add(gap)));
+        gap = new Vec(-0.01,0.0);
+        n = n.add(playerpos.scale(platform.sdf(playerpos.add(gap))));
+        gap = new Vec(0.0,0.01);
+        n = n.add(playerpos.scale(platform.sdf(playerpos.add(gap))));
+        gap = new Vec(0.0,-0.01);
+        n = n.add(playerpos.scale(platform.sdf(playerpos.add(gap))));
+        n = n.normalize();
+        let up = new Vec(0.0,1.0);
+        let right = new Vec(1.0,0.0);
+        if(Math.acos(up.dot(n))/Math.PI*180.0<60.0) player.blocked_dir[0] = true;
+        if(Math.acos(right.dot(n))/Math.PI*180.0<60.0) player.blocked_dir[3] = true;
+        if(Math.acos(up.scale(-1.0).dot(n))/Math.PI*180.0<60.0) player.blocked_dir[1] = true;
+        if(Math.acos(right.scale(-1.0).dot(n))/Math.PI*180.0<60.0) player.blocked_dir[2] = true;
     }
     else
     {
