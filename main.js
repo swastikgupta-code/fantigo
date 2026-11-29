@@ -171,7 +171,7 @@ class Player
         if(can_x_control) this.vel.x = change.x;
         if(can_y_control)
         {
-            this.vel.y += change.y;
+            this.vel.y = Math.min(this.vel.y+change.y,1.0);
             keypressed[2] = false;
         } 
     }
@@ -286,7 +286,7 @@ function render(time)
 {
     time = time * 0.001;
     if(last_time==0.0) last_time = time;
-    let delta_time = time - last_time;
+    let delta_time = Math.min(time - last_time,0.05);
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
     data[2] = time;
