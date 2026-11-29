@@ -22,7 +22,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     var polygon_col = vec4f(0.3,0.3,0.5,1.0);
     var platformer_col = platformer(input_uv);
     var ro = vec3f(0.55,0.05,2.45);
-    var rd = normalize(vec3f(input_uv*0.56,-1.0));
+    var rd = normalize(vec3f((input_uv+vec2f(-0.83,-0.1)-u.player)*0.56,-1.0));
     var rdXZ = rot_mat(0.22) * rd.xz;
     rd.x = rdXZ.x;
     rd.z = rdXZ.y;
@@ -41,7 +41,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
         }
         t += d.x;
     }
-    col = mix(col,polygon_col,capsule(vec2f(-0.83,-0.1),0.0,0.18,0.85,input_uv));
+    col = mix(col,polygon_col,capsule(u.player,0.0,0.18,0.85,input_uv));
     return col;
 }
 fn background(uv: vec2f) -> vec4f
@@ -291,9 +291,9 @@ fn hero(p: vec3f) -> vec2f
     hair = min(hair,sd_capsule(vec3f(0.05,0.15,0.0),vec3f(0.21,0.2,0.0),0.05,headp));
     hair = min(hair,sd_capsule(vec3f(-0.02,0.05,0.0),vec3f(-0.21,0.10,0.3),0.05,headp));
     res = shape_union(res,vec2f(hair,4.0));
-    var belt = sd_roundbox(p-vec3f(0.0,-0.115,0.0),vec3f(0.132,0.026,0.125),0.012);
+    var belt = sd_roundbox(h_uv-vec3f(0.0,-0.115,0.0),vec3f(0.132,0.026,0.125),0.012);
     res = shape_union(res,vec2f(belt,5.0));
-    var belt_front = sd_roundbox(p-vec3f(0.135,-0.12,0.0),vec3f(0.02,0.035,0.035),0.008);
+    var belt_front = sd_roundbox(h_uv-vec3f(0.135,-0.12,0.0),vec3f(0.02,0.035,0.035),0.008);
     res = shape_union(res,vec2f(belt_front,6.0));
     return res;
 }
