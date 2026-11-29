@@ -266,7 +266,8 @@ fn hero(p: vec3f) -> vec2f
     var res = vec2f(100000.0,0.0);
     var torso = sd_capsule(vec3f(0.0,-0.14,0.0),vec3f(0.0,0.21,0.0),0.13,h_uv);
     res = shape_union(res,vec2f(torso,2.0));
-    var head = sd_sphere(0.185,h_uv-vec3f(0.02,0.44,0.0));
+    var headp = h_uv -vec3f(0.02,0.44,0.0);
+    var head = sd_sphere(0.185,headp);
     res = shape_union(res,vec2f(head,1.0));
     var hipL = vec3f(0.0,-0.18,0.075);
     var hipR = vec3f(0.0,-0.18,-0.075);
@@ -283,6 +284,12 @@ fn hero(p: vec3f) -> vec2f
     var bootL = sd_roundbox(h_uv-(footL+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
     var bootR = sd_roundbox(h_uv-(footR+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
     res = shape_union(res,vec2f(min(bootL,bootR),3.0));
+    var hair = sd_sphere(0.195,headp-vec3f(-0.035,0.04,0.0));
+    hair = min(hair,sd_capsule(vec3f(-0.02,0.14,0.0),vec3f(-0.24,0.27,0.0),0.065,headp));
+    hair = min(hair,sd_capsule(vec3f(-0.06,0.05,0.0),vec3f(-0.27,0.10,0.0),0.06,headp));
+    hair = min(hair,sd_capsule(vec3f(0.05,0.15,0.0),vec3f(0.21,0.2,0.0),0.05,headp));
+    hair = min(hair,sd_capsule(vec3f(-0.02,0.05,0.0),vec3f(-0.21,0.10,0.3),0.05,headp));
+    res = shape_union(res,vec2f(hair,4.0));
     return res;
 }
 fn hero_color(id: f32) -> vec3f
@@ -290,7 +297,7 @@ fn hero_color(id: f32) -> vec3f
     if(id<1.5) { return vec3f(0.95,0.76,0.62); }
     if(id<2.5) { return vec3f(0.10,0.16,0.34); }
     if(id<3.5) { return vec3f(0.36,0.20,0.11); }
-    if(id<4.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<4.5) { return vec3f(0.11,0.28,0.82); }
     if(id<5.5) { return vec3f(0.10,0.16,0.34); }
     if(id<6.5) { return vec3f(0.10,0.16,0.34); }
     if(id<7.5) { return vec3f(0.10,0.16,0.34); }
