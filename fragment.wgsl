@@ -41,6 +41,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
         }
         t += d.x;
     }
+    col = mix(col,polygon_col,capsule(vec2f(-0.83,-0.1),0.0,0.18,0.85,input_uv));
     return col;
 }
 fn background(uv: vec2f) -> vec4f
