@@ -301,21 +301,14 @@ function render(time)
     if (player.is_colliding_platform(platform))
     {
         let playerpos = player.pos;
-        let gap = new Vec(0.01,0.0);
-        let n = playerpos.scale(platform.sdf(playerpos.add(gap)));
-        gap = new Vec(-0.01,0.0);
-        n = n.add(playerpos.scale(platform.sdf(playerpos.add(gap))));
-        gap = new Vec(0.0,0.01);
-        n = n.add(playerpos.scale(platform.sdf(playerpos.add(gap))));
-        gap = new Vec(0.0,-0.01);
-        n = n.add(playerpos.scale(platform.sdf(playerpos.add(gap))));
-        n = n.normalize();
-        let up = new Vec(0.0,1.0);
-        let right = new Vec(1.0,0.0);
-        if(Math.acos(up.dot(n))/Math.PI*180.0<60.0) player.blocked_dir[0] = true;
-        if(Math.acos(right.dot(n))/Math.PI*180.0<60.0) player.blocked_dir[3] = true;
-        if(Math.acos(up.scale(-1.0).dot(n))/Math.PI*180.0<60.0) player.blocked_dir[1] = true;
-        if(Math.acos(right.scale(-1.0).dot(n))/Math.PI*180.0<60.0) player.blocked_dir[2] = true;
+        let small = 0.01;
+        let dx = platform.sdf(playerpos.add(new Vec(small,0))) - platform.sdf(playerpos.sub(new Vec(small,0)));
+        let dy = platform.sdf(playerpos.add(new Vec(0,small))) - platform.sdf(playerpos.sub(new Vec(0,small)));
+        let n = new Vec(dx,dy).normalize();
+        if(n.y < -0.5) player.blocked_dir[0] = true;
+        if(n.x > 0.5) player.blocked_dir[1] = true;
+        if(n.y > 0.5) player.blocked_dir[2] = true;
+        if(n.x < -0.5) player.blocked_dir[3] = true;
     }
     else
     {
