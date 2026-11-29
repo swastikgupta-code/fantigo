@@ -258,11 +258,14 @@ function render(time)
     player.move(delta_time);
     if(player.is_colliding_rect(new Vec(0.0,-0.07),0.65,0.28) || player.is_colliding_para(new Vec(0.08,0.28),0.65,0.07,0.08))
     {
-        document.title = "inside the rectangle";
+        if(player.vel.x<0.0) player.blocked_dir[1] = true;
+        if(player.vel.x>0.0) player.blocked_dir[3] = true;
+        if(player.vel.y>0.0) player.blocked_dir[0] = true;
+        if(player.vel.y<0.0) player.blocked_dir[2] = true;
     }
     else
     {
-        document.title = "outside the rectangle";
+        player.blocked_dir = [false,false,false,false];
     }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
