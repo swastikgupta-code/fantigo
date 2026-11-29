@@ -290,8 +290,10 @@ fn hero(p: vec3f) -> vec2f
     hair = min(hair,sd_capsule(vec3f(0.05,0.15,0.0),vec3f(0.21,0.2,0.0),0.05,headp));
     hair = min(hair,sd_capsule(vec3f(-0.02,0.05,0.0),vec3f(-0.21,0.10,0.3),0.05,headp));
     res = shape_union(res,vec2f(hair,4.0));
-    var belt = sd_roundbox(p-vec3f(0.0,-0.12,0.0),vec3f(0.132,0.026,0.125),0.012);
+    var belt = sd_roundbox(p-vec3f(0.0,-0.115,0.0),vec3f(0.132,0.026,0.125),0.012);
     res = shape_union(res,vec2f(belt,5.0));
+    var belt_front = sd_roundbox(p-vec3f(0.135,-0.12,0.0),vec3f(0.02,0.035,0.035),0.008);
+    res = shape_union(res,vec2f(belt_front,6.0));
     return res;
 }
 fn hero_color(id: f32) -> vec3f
@@ -301,7 +303,7 @@ fn hero_color(id: f32) -> vec3f
     if(id<3.5) { return vec3f(0.36,0.20,0.11); }
     if(id<4.5) { return vec3f(0.11,0.28,0.82); }
     if(id<5.5) { return vec3f(0.22,0.13,0.08); }
-    if(id<6.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<6.5) { return vec3f(0.94,0.74,0.22); }
     if(id<7.5) { return vec3f(0.10,0.16,0.34); }
     if(id<8.5) { return vec3f(0.10,0.16,0.34); }
     if(id<9.5) { return vec3f(0.10,0.16,0.34); }
