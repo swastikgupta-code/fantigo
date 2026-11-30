@@ -194,10 +194,16 @@ class Player
 }
 class Platformer
 {
-    constructor(rect,para)
+    constructor(pos,width,height)
     {
-        this.rect = rect;
-        this.para = para;
+        let half_w = 0.65 * width;
+        let wall_half_h = 0.28 * height;
+        let tophalf_h = 0.07 * height;
+        let skewx = 0.08 * width;
+        let wall_center = new Vec(0.0,-tophalf_h);
+        let top_cen = new Vec(skewx,wall_half_h);
+        this.rect = new Rect(pos.add(wall_center),half_w,wall_half_h);
+        this.para = new Para(pos.add(top_cen),half_w,tophalf_h,skewx);
     }
     sdf(p)
     {
@@ -232,8 +238,9 @@ let mouse = new Vec(0.0,0.0);
 let player = new Player(new Vec(-0.83,0.3),0.18,0.85);
 let keypressed = [false,false,false];
 let gravity = 0.98;
-let platform = new Platformer(new Rect(new Vec(0.0,-0.77),0.65*3.2,0.28),new Para(new Vec(0.08,-0.58),0.65*3.2,0.07,0.08));
-let platform2 = new Platformer(new Rect(new Vec(0.4,0.17),0.65,0.28),new Para(new Vec(0.48,0.48),0.65,0.07,0.08));
+let platforms = [];
+let platform = new Platformer(new Vec(0.0,-0.7),3.2,1.0);
+let platform2 = new Platformer(new Vec(0.4,0.2),1.0,1.0);
 let can_y_control = true;
 let can_x_control = true;
 async function init()
