@@ -330,6 +330,7 @@ function render(time)
         data[10+i*4] = platforms[i].width;
         data[11+i*4] = platforms[i].height;
     }
+    data[68] = 0;
     player.apply_physics(delta_time);
     player.move(delta_time);
     device.queue.writeBuffer(UniformBuffer,0,data);

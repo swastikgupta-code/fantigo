@@ -10,7 +10,8 @@ struct Uniforms
     delta_time: f32,
     mouse: vec2f,
     player: vec2f,
-    platformers : array<vec4f,15>
+    platformers : array<vec4f,15>,
+    anim_state : f32
 }
 @group(0) @binding(0) var<uniform> u: Uniforms;
 @fragment
@@ -271,6 +272,11 @@ fn sd_roundbox(p: vec3f,b: vec3f,r: f32) -> f32
 fn hero(p: vec3f) -> vec2f
 {
     var h_uv = p;
+    var is_run = (u.anim_state>0.5) && (u.anim_state<1.5);
+    var is_jump = (u.anim_state>1.5) && (u.anim_state<2.5);
+    var t = u.time;
+    var breath = sin(t*2.8)*0.02;
+    h_uv.y -= breath;
     var res = vec2f(100000.0,0.0);
     var torso = sd_capsule(vec3f(0.0,-0.14,0.0),vec3f(0.0,0.21,0.0),0.13,h_uv);
     res = shape_union(res,vec2f(torso,2.0));
