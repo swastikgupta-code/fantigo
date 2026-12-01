@@ -276,7 +276,13 @@ fn hero(p: vec3f) -> vec2f
     var is_jump = (u.anim_state>1.5) && (u.anim_state<2.5);
     var t = u.time;
     var breath = sin(t*2.8)*0.02;
+    var lean = 0.04;
+    var legSwing = 0.2;
+    var armSwing = 0.25;
     h_uv.y -= breath;
+    var bodyXY = rot_mat(lean) * (h_uv.xy-vec2f(0.0,-0.14)) + vec2f(0.0,-0.14);
+    h_uv.x = bodyXY.x;
+    h_uv.y = bodyXY.y;
     var res = vec2f(100000.0,0.0);
     var torso = sd_capsule(vec3f(0.0,-0.14,0.0),vec3f(0.0,0.21,0.0),0.13,h_uv);
     res = shape_union(res,vec2f(torso,2.0));
@@ -311,8 +317,8 @@ fn hero(p: vec3f) -> vec2f
     var eyeP = vec3f(headp.x-0.145,headp.y,abs(headp.z)-0.065);
     res = shape_union(res,vec2f(sd_sphere(0.038,eyeP),7.0));
     res = shape_union(res,vec2f(sd_sphere(0.022,eyeP-vec3f(0.022,0.0,0.004)),8.0));
-    var collar = sd_roundbox(p-vec3f(0.0,0.23,0.0),vec3f(0.14,0.04,0.14),0.025);
-    var tailP = p - vec3f(-0.12,0.21,0.0);
+    var collar = sd_roundbox(h_uv-vec3f(0.0,0.23,0.0),vec3f(0.14,0.04,0.14),0.025);
+    var tailP = h_uv - vec3f(-0.12,0.21,0.0);
     tailP.y += sin(u.time*5.5-tailP.x*7.0)*0.045;
     var tail = sd_capsule(vec3f(0.0),vec3f(-0.4,-0.06,0.0),0.04,tailP);
     res = shape_union(res,vec2f(min(collar,tail),9.0));
