@@ -11,7 +11,8 @@ struct Uniforms
     mouse: vec2f,
     player: vec2f,
     platformers : array<vec4f,15>,
-    anim_state : f32
+    anim_state : f32,
+    anim_time: f32
 }
 @group(0) @binding(0) var<uniform> u: Uniforms;
 @fragment
@@ -275,10 +276,26 @@ fn hero(p: vec3f) -> vec2f
     var is_run = (u.anim_state>0.5) && (u.anim_state<1.5);
     var is_jump = (u.anim_state>1.5) && (u.anim_state<2.5);
     var t = u.time;
+    var at = u.anim_time;
     var breath = sin(t*2.8)*0.02;
     var lean = 0.04;
     var legSwing = 0.2;
     var armSwing = 0.45;
+    if(is_run)
+    {
+        var r = at * 8.3;
+        breath = abs(sin(r)) * 0.07 - 0.03;
+        lean = 0.18;
+        legSwing = sin(r) * 0.65;
+        armSwing = -sin(r) * 0.55;
+    }
+    else if(is_jump)
+    {
+        breath = 0.12 + sin(at*4.0)*0.03;
+        lean = 0.12;
+        legSwing=0.50;
+        armSwing=-0.55;
+    }
     h_uv.y -= breath;
     var bodyXY = rot_mat(lean) * (h_uv.xy-vec2f(0.0,-0.14)) + vec2f(0.0,-0.14);
     h_uv.x = bodyXY.x;
