@@ -357,10 +357,10 @@ function create_environment()
 {
     for(var i = 0;i<15;i++)
     {
-        var x = i*1.7 + Math.random()*0.4;
-        var y =  Math.random()*0.7-0.35;
-        var width = 0.5+Math.random();
-        var height = 0.3+Math.random()*0.6;
+        var x = i*2.6-4.0;
+        var y = i*0.3-1.2;
+        var width = 2.0;
+        var height = i;
         platforms.push(new Platformer(new Vec(x,y),width,height));
     }
 }
