@@ -302,6 +302,9 @@ fn hero(p: vec3f) -> vec2f
     res = shape_union(res,vec2f(belt,5.0));
     var belt_front = sd_roundbox(h_uv-vec3f(0.135,-0.12,0.0),vec3f(0.02,0.035,0.035),0.008);
     res = shape_union(res,vec2f(belt_front,6.0));
+    var eyeP = vec3f(headp.x-0.145,headp.y,abs(headp.z)-0.065);
+    res = shape_union(res,vec2f(sd_sphere(0.038,eyeP),7.0));
+    res = shape_union(res,vec2f(sd_sphere(0.022,eyeP-vec3f(0.022,0.0,0.004)),8.0));
     return res;
 }
 fn hero_color(id: f32) -> vec3f
@@ -312,8 +315,8 @@ fn hero_color(id: f32) -> vec3f
     if(id<4.5) { return vec3f(0.11,0.28,0.82); }
     if(id<5.5) { return vec3f(0.22,0.13,0.08); }
     if(id<6.5) { return vec3f(0.94,0.74,0.22); }
-    if(id<7.5) { return vec3f(0.10,0.16,0.34); }
-    if(id<8.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<7.5) { return vec3f(0.82,0.88,0.95); }
+    if(id<8.5) { return vec3f(0.06,0.08,0.14); }
     if(id<9.5) { return vec3f(0.10,0.16,0.34); }
     if(id<10.5) { return vec3f(0.10,0.16,0.34); }
     return vec3f(0.0);
