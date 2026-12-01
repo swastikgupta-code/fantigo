@@ -170,6 +170,7 @@ class Player
         {
             this.vel.y = 1.0;
             keypressed[2] = false;
+            anim_state = 0.0;
         }
         change = change.normalize();
         if(can_x_control) this.vel.x = change.x;
@@ -244,6 +245,8 @@ let platforms = [];
 let can_y_control = true;
 let can_x_control = true;
 let jumps = 0;
+let anim_state = 0.0;
+let anim_time = 0.0;
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -297,6 +300,7 @@ function render(time)
     time = time * 0.001;
     if(last_time==0.0) last_time = time;
     let delta_time = Math.min(time - last_time,0.05);
+    anim_time += delta_time;
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
     data[2] = time;
@@ -330,8 +334,8 @@ function render(time)
         data[10+i*4] = platforms[i].width;
         data[11+i*4] = platforms[i].height;
     }
-    data[68] = 2.0;
-    data[69] = time;
+    data[68] = anim_state;
+    data[69] = anim_time;
     player.apply_physics(delta_time);
     player.move(delta_time);
     device.queue.writeBuffer(UniformBuffer,0,data);
@@ -372,17 +376,41 @@ document.addEventListener("mousemove",(event)=>{
     mouse.y = -(event.clientY/window.innerHeight*2.0-1.0);
 });
 document.addEventListener("keydown",(event)=>{
-    if(event.code=="KeyA") keypressed[0] = true;
-    if(event.code=="KeyD") keypressed[1] = true;
+    if(event.code=="KeyA")
+    {
+        keypressed[0] = true;
+        anim_state=1.0;
+        anim_time=0.0;
+    } 
+    if(event.code=="KeyD")
+    {
+        keypressed[1] = true;
+        anim_state=1.0;
+        anim_time=0.0;
+    } 
     if(event.code=="Space" && jumps<1) 
     {
         keypressed[2] = true;
         jumps += 1;
+        anim_state = 2.0;
+        anim_time = 0.0;
     }
 })
 document.addEventListener("keyup",(event)=>{
-    if(event.code=="KeyA") keypressed[0] = false;
-    if(event.code=="KeyD") keypressed[1] = false;
-    if(event.code=="Space") keypressed[2] = false;
+    if(event.code=="KeyA")
+    {
+        keypressed[0] = false;
+        anim_state=0.0;
+    } 
+    if(event.code=="KeyD")
+    {
+        keypressed[0] = false;
+        anim_state=0.0;
+    } 
+    if(event.code=="Space")
+    {
+        keypressed[2] = false;
+        anim_state = 0.0;
+    }
 })
 init();
