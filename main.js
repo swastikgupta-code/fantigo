@@ -120,7 +120,7 @@ class Player
         var closest_point = new Vec(0,0);
         var closest_sdf = 1000;
         var width,height,skew,cen;
-        for(var j = 0;i<2;i++)
+        for(var j = 0;j<2;j++)
         {
             if(j==0)
             {
@@ -178,7 +178,7 @@ class Player
                 closest_point2 = Vec.mix(a,b,d);
                 closest_sdf2 = sdfd;
             }
-            if(i==0)
+            if(j==0)
             {
                 closest_point = closest_point2;
                 closest_sdf = closest_sdf2;
@@ -192,7 +192,7 @@ class Player
                 }
             }
         }
-        return closest_point;
+        return [closest_point,closest_sdf];
     }
     is_colliding_para(cen,width,height,skew)
     {
@@ -388,21 +388,22 @@ function render(time)
     data[3] = delta_time;
     data[4] = mouse.x;
     data[5] = mouse.y;
-    data[6] = player.pos.x;
-    data[7] = player.pos.y;
     player.blocked_dir = [false,false,false,false];
     for(var i = 0;i<15;i++)
     {
         if (player.is_colliding_platform(platforms[i]))
         {
-            let playerpos = player.get_closest(platforms[i]);
+            let closest = player.get_closest(platforms[i]);
+            let min_sdf = closest[1];
+            let playerpos = closest[0];
             let small = 0.01;
             let dx = platforms[i].sdf(playerpos.add(new Vec(small,0))) - platforms[i].sdf(playerpos.sub(new Vec(small,0)));
             let dy = platforms[i].sdf(playerpos.add(new Vec(0,small))) - platforms[i].sdf(playerpos.sub(new Vec(0,small)));
             let n = new Vec(dx,dy).normalize();
-            if(n.y < -0.7) player.blocked_dir[0] = true;
-            if(n.x > 0.7) player.blocked_dir[1] = true;
-            if(n.y > 0.7)
+            if(min_sdf<player.rad) player.pos = player.pos.add(n.scale(player.rad-min_sdf))
+            if(n.y < -0.5) player.blocked_dir[0] = true;
+            if(n.x > 0.5) player.blocked_dir[1] = true;
+            if(n.y > 0.5)
             {
                 player.blocked_dir[2] = true;
                 if(player.vel.y<=0.0) 
@@ -411,13 +412,15 @@ function render(time)
                     if(anim_state>1.5 && anim_state<2.5) anim_state = 0.0;
                 }
             }
-            if(n.x < -0.7) player.blocked_dir[3] = true;
+            if(n.x < -0.5) player.blocked_dir[3] = true;
         }
         data[8+i*4] = platforms[i].pos.x;
         data[9+i*4] = platforms[i].pos.y;
         data[10+i*4] = platforms[i].width;
         data[11+i*4] = platforms[i].height;
     }
+    data[6] = player.pos.x;
+    data[7] = player.pos.y;
     data[68] = anim_state;
     data[69] = anim_time;
     device.queue.writeBuffer(UniformBuffer,0,data);
