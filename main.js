@@ -353,9 +353,9 @@ function create_environment()
 {
     for(var i = 0;i<15;i++)
     {
-        var x = Math.random()*1.5-0.75;
-        var y = i*1.5 + Math.random()*0.4;
-        var width = 0.5+Math.random()*1.2;
+        var x = i*1.7 + Math.random()*0.4;
+        var y =  Math.random()*0.7-0.35;
+        var width = 0.5+Math.random();
         var height = 0.3+Math.random()*0.6;
         platforms.push(new Platformer(new Vec(x,y),width,height));
     }

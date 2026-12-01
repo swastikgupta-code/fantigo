@@ -16,15 +16,16 @@ struct Uniforms
 @fragment
 fn frag_main(input: VertexOutput) -> @location(0) vec4f
 {
+    var deadzone = vec2f(0.6,0.4);
+    var cam = u.player - clamp(u.player,-deadzone,deadzone);
     var input_uv = input.ndc*u.aspect;
+    var world_uv = input_uv + cam;
     var col = background(input_uv);
     var rect_col = vec4f(0.7,0.2,0.3,1.0);
     var flower_col = vec4f(0.3,0.3,0.5,1.0);
     var polygon_col = vec4f(0.3,0.3,0.5,1.0);
-    var platformer_col = platformer(input_uv,vec2f(0.0,-0.7),3.2,1.0);
-    var platformer_col2 = platformer(input_uv,vec2f(0.4,0.2),1.0,1.0);
     var ro = vec3f(0.55,0.05,2.45);
-    var rd = normalize(vec3f((input_uv+vec2f(-0.83,-0.1)-u.player)*0.56,-1.0));
+    var rd = normalize(vec3f((world_uv+vec2f(-0.83,-0.1)-u.player)*0.56,-1.0));
     var rdXZ = rot_mat(0.22) * rd.xz;
     rd.x = rdXZ.x;
     rd.z = rdXZ.y;
@@ -45,7 +46,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     }
     for(var i = 0;i<15;i++)
     {
-        var platform_col = platformer(input_uv,u.platformers[i].xy,u.platformers[i].z,u.platformers[i].w);
+        var platform_col = platformer(world_uv,u.platformers[i].xy,u.platformers[i].z,u.platformers[i].w);
         col = mix(col,platform_col,platform_col.a);
     }
     return col;
