@@ -170,7 +170,6 @@ class Player
         {
             this.vel.y = 1.0;
             keypressed[2] = false;
-            anim_state = 0.0;
         }
         change = change.normalize();
         if(can_x_control) this.vel.x = change.x;
@@ -238,7 +237,7 @@ let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
 let data = new Float32Array(128);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
-let player = new Player(new Vec(-0.83,0.3),0.18,0.85);
+let player = new Player(new Vec(-0.83,0.3),0.18,0.5);
 let keypressed = [false,false,false];
 let gravity = 1.2;
 let platforms = [];
@@ -326,6 +325,7 @@ function render(time)
             {
                 player.blocked_dir[2] = true;
                 jumps = 0;
+                if(anim_state>1.5 && anim_state<2.5) anim_state = 0.0;
             }
             if(n.x < -0.5) player.blocked_dir[3] = true;
         }
@@ -363,10 +363,10 @@ function create_environment()
 {
     for(var i = 0;i<15;i++)
     {
-        var x = i*2.6-4.0;
+        var x = i*2.6-1.0;
         var y = i*0.3-1.2;
         var width = 2.0;
-        var height = i;
+        var height = i+1.0;
         platforms.push(new Platformer(new Vec(x,y),width,height));
     }
 }
@@ -379,21 +379,21 @@ document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyA")
     {
         keypressed[0] = true;
+        if(anim_state>1.5 || anim_state<0.5) anim_time=0.0;
         anim_state=1.0;
-        anim_time=0.0;
     } 
     if(event.code=="KeyD")
     {
         keypressed[1] = true;
+        if(anim_state>1.5 || anim_state<0.5) anim_time=0.0;
         anim_state=1.0;
-        anim_time=0.0;
     } 
     if(event.code=="Space" && jumps<1) 
     {
         keypressed[2] = true;
         jumps += 1;
+        if(anim_state>2.5 || anim_state<1.5) anim_time=0.0;
         anim_state = 2.0;
-        anim_time = 0.0;
     }
 })
 document.addEventListener("keyup",(event)=>{
@@ -404,13 +404,12 @@ document.addEventListener("keyup",(event)=>{
     } 
     if(event.code=="KeyD")
     {
-        keypressed[0] = false;
+        keypressed[1] = false;
         anim_state=0.0;
     } 
     if(event.code=="Space")
     {
         keypressed[2] = false;
-        anim_state = 0.0;
     }
 })
 init();

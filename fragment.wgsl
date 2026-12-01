@@ -27,8 +27,8 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     var flower_col = vec4f(0.3,0.3,0.5,1.0);
     var polygon_col = vec4f(0.3,0.3,0.5,1.0);
     var ro = vec3f(0.55,0.05,2.45);
-    var rd = normalize(vec3f((world_uv+vec2f(-0.83,-0.1)-u.player)*0.56,-1.0));
-    var rdXZ = rot_mat(0.22) * rd.xz;
+    var rd = normalize(vec3f((world_uv-u.player)*0.56,-1.0));
+    var rdXZ = rot_mat(-0.22) * rd.xz;
     rd.x = rdXZ.x;
     rd.z = rdXZ.y;
     var t = 0.0;
@@ -313,7 +313,7 @@ fn hero(p: vec3f) -> vec2f
     var legs = vec2f(min(sd_capsule(hipL,footL,0.052,h_uv),sd_capsule(hipR,footR,0.052,h_uv)),2.0);
     res = shape_union(res,legs);
     var ShoL = vec3f(0.0,0.15,0.175);
-    var ShoR = vec3f(0.0,0.015,-0.175);
+    var ShoR = vec3f(0.0,0.15,-0.175);
     var HandL = ShoL + vec3f(sin(armSwing)*0.26,-cos(armSwing)*0.26,0.015);
     var HandR = ShoR + vec3f(sin(-armSwing)*0.24,-cos(-armSwing)*0.24,-0.015);
     var hands = vec2f(min(sd_capsule(ShoL,HandL,0.048,h_uv),sd_capsule(ShoR,HandR,0.048,h_uv)),3.0);
