@@ -204,6 +204,9 @@ class Platformer
         let top_cen = new Vec(skewx,wall_half_h);
         this.rect = new Rect(pos.add(wall_center),half_w,wall_half_h);
         this.para = new Para(pos.add(top_cen),half_w,tophalf_h,skewx);
+        this.pos = new Vec(pos.x,pos.y);
+        this.width = width;
+        this.height = height;
     }
     sdf(p)
     {
@@ -232,15 +235,13 @@ class Para
     }
 }
 let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
-let data = new Float32Array(16);
+let data = new Float32Array(128);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
 let player = new Player(new Vec(-0.83,0.3),0.18,0.85);
 let keypressed = [false,false,false];
 let gravity = 0.98;
 let platforms = [];
-let platform = new Platformer(new Vec(0.0,-0.7),3.2,1.0);
-let platform2 = new Platformer(new Vec(0.4,0.2),1.0,1.0);
 let can_y_control = true;
 let can_x_control = true;
 async function init()
@@ -305,29 +306,24 @@ function render(time)
     data[7] = player.pos.y;
     player.blocked_dir = [false,false,false,false];
     player.update_vel();
-    if (player.is_colliding_platform(platform))
+    for(var i = 0;i<15;i++)
     {
-        let playerpos = player.pos;
-        let small = 0.01;
-        let dx = platform.sdf(playerpos.add(new Vec(small,0))) - platform.sdf(playerpos.sub(new Vec(small,0)));
-        let dy = platform.sdf(playerpos.add(new Vec(0,small))) - platform.sdf(playerpos.sub(new Vec(0,small)));
-        let n = new Vec(dx,dy).normalize();
-        if(n.y < -0.5) player.blocked_dir[0] = true;
-        if(n.x > 0.5) player.blocked_dir[1] = true;
-        if(n.y > 0.5) player.blocked_dir[2] = true;
-        if(n.x < -0.5) player.blocked_dir[3] = true;
-    }
-    if (player.is_colliding_platform(platform2))
-    {
-        let playerpos = player.pos;
-        let small = 0.01;
-        let dx = platform2.sdf(playerpos.add(new Vec(small,0))) - platform2.sdf(playerpos.sub(new Vec(small,0)));
-        let dy = platform2.sdf(playerpos.add(new Vec(0,small))) - platform2.sdf(playerpos.sub(new Vec(0,small)));
-        let n = new Vec(dx,dy).normalize();
-        if(n.y < -0.5) player.blocked_dir[0] = true;
-        if(n.x > 0.5) player.blocked_dir[1] = true;
-        if(n.y > 0.5) player.blocked_dir[2] = true;
-        if(n.x < -0.5) player.blocked_dir[3] = true;
+        if (player.is_colliding_platform(platforms[i]))
+        {
+            let playerpos = player.pos;
+            let small = 0.01;
+            let dx = platforms[i].sdf(playerpos.add(new Vec(small,0))) - platforms[i].sdf(playerpos.sub(new Vec(small,0)));
+            let dy = platforms[i].sdf(playerpos.add(new Vec(0,small))) - platforms[i].sdf(playerpos.sub(new Vec(0,small)));
+            let n = new Vec(dx,dy).normalize();
+            if(n.y < -0.5) player.blocked_dir[0] = true;
+            if(n.x > 0.5) player.blocked_dir[1] = true;
+            if(n.y > 0.5) player.blocked_dir[2] = true;
+            if(n.x < -0.5) player.blocked_dir[3] = true;
+        }
+        data[8+i*4] = platforms[i].pos.x;
+        data[9+i*4] = platform[i].pos.y;
+        data[10+i*4] = platforms[i].width;
+        data[11+i*4] = platforms[i].height;
     }
     player.apply_physics(delta_time);
     player.move(delta_time);
@@ -351,6 +347,17 @@ function render(time)
     device.queue.submit([commandEncoder.finish()]);
     last_time=time;
     requestAnimationFrame(render);
+}
+function create_environment()
+{
+    for(var i = 0;i<15;i++)
+    {
+        var x = Math.random()*1.5-0.75;
+        var y = i*0.7 + Math.random()*0.4;
+        var width = Math.random()*0.6;
+        var height = Math.random()*0.2;
+        platforms.push(new Platformer(new Vec(x,y),width,height));
+    }
 }
 document.addEventListener("mousemove",(event)=>{
     const aspect = window.innerWidth/window.innerHeight;
