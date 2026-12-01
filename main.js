@@ -289,6 +289,7 @@ async function init()
             }
         ]
     });
+    create_environment();
     requestAnimationFrame(render);
 }
 function render(time)
@@ -321,7 +322,7 @@ function render(time)
             if(n.x < -0.5) player.blocked_dir[3] = true;
         }
         data[8+i*4] = platforms[i].pos.x;
-        data[9+i*4] = platform[i].pos.y;
+        data[9+i*4] = platforms[i].pos.y;
         data[10+i*4] = platforms[i].width;
         data[11+i*4] = platforms[i].height;
     }
@@ -353,9 +354,9 @@ function create_environment()
     for(var i = 0;i<15;i++)
     {
         var x = Math.random()*1.5-0.75;
-        var y = i*0.7 + Math.random()*0.4;
-        var width = Math.random()*0.6;
-        var height = Math.random()*0.2;
+        var y = i*1.5 + Math.random()*0.4;
+        var width = 0.5+Math.random()*1.2;
+        var height = 0.3+Math.random()*0.6;
         platforms.push(new Platformer(new Vec(x,y),width,height));
     }
 }

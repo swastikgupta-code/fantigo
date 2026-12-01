@@ -9,7 +9,8 @@ struct Uniforms
     time: f32,
     delta_time: f32,
     mouse: vec2f,
-    player: vec2f
+    player: vec2f,
+    platformers : array<vec4f,15>
 }
 @group(0) @binding(0) var<uniform> u: Uniforms;
 @fragment
@@ -42,8 +43,11 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
         }
         t += d.x;
     }
-    col = mix(col,platformer_col,platformer_col.a);
-    col = mix(col,platformer_col2,platformer_col2.a);
+    for(var i = 0;i<15;i++)
+    {
+        var platform_col = platformer(input_uv,u.platformers[i].xy,u.platformers[i].z,u.platformers[i].w);
+        col = mix(col,platform_col,platform_col.a);
+    }
     return col;
 }
 fn background(uv: vec2f) -> vec4f
