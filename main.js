@@ -324,8 +324,11 @@ function render(time)
             if(n.y > 0.5)
             {
                 player.blocked_dir[2] = true;
-                jumps = 0;
-                if(anim_state>1.5 && anim_state<2.5) anim_state = 0.0;
+                if(player.vel.y<=0.0) 
+                {
+                    jumps = 0;
+                    if(anim_state>1.5 && anim_state<2.5) anim_state = 0.0;
+                }
             }
             if(n.x < -0.5) player.blocked_dir[3] = true;
         }
@@ -388,7 +391,7 @@ document.addEventListener("keydown",(event)=>{
         if(anim_state>1.5 || anim_state<0.5) anim_time=0.0;
         anim_state=1.0;
     } 
-    if(event.code=="Space" && jumps<1) 
+    if(event.code=="Space" && jumps<2) 
     {
         keypressed[2] = true;
         jumps += 1;
