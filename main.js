@@ -166,14 +166,13 @@ class Player
         let change = new Vec(0.0,0.0)
         if(keypressed[0]) change.x = -1.0;
         if(keypressed[1]) change.x = 1.0;
-        if(keypressed[2]) change.y = 3.0;
+        if(keypressed[2] && can_y_control) 
+        {
+            this.vel.y = 1.0;
+            keypressed[2] = false;
+        }
         change = change.normalize();
         if(can_x_control) this.vel.x = change.x;
-        if(can_y_control)
-        {
-            this.vel.y = Math.min(this.vel.y+change.y,1.0);
-            keypressed[2] = false;
-        } 
     }
     apply_physics(delta_time)
     {
@@ -240,10 +239,11 @@ let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
 let player = new Player(new Vec(-0.83,0.3),0.18,0.85);
 let keypressed = [false,false,false];
-let gravity = 0.98;
+let gravity = 1.2;
 let platforms = [];
 let can_y_control = true;
 let can_x_control = true;
+let jumps = 0;
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -318,7 +318,11 @@ function render(time)
             let n = new Vec(dx,dy).normalize();
             if(n.y < -0.5) player.blocked_dir[0] = true;
             if(n.x > 0.5) player.blocked_dir[1] = true;
-            if(n.y > 0.5) player.blocked_dir[2] = true;
+            if(n.y > 0.5)
+            {
+                player.blocked_dir[2] = true;
+                jumps = 0;
+            }
             if(n.x < -0.5) player.blocked_dir[3] = true;
         }
         data[8+i*4] = platforms[i].pos.x;
@@ -368,7 +372,11 @@ document.addEventListener("mousemove",(event)=>{
 document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyA") keypressed[0] = true;
     if(event.code=="KeyD") keypressed[1] = true;
-    if(event.code=="Space") keypressed[2] = true;
+    if(event.code=="Space" && jumps<1) 
+    {
+        keypressed[2] = true;
+        jumps += 1;
+    }
 })
 document.addEventListener("keyup",(event)=>{
     if(event.code=="KeyA") keypressed[0] = false;
