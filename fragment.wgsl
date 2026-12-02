@@ -18,6 +18,7 @@ struct Hit
 {
     dist: f32,
     mat_id: f32,
+    plat_id: i32
 }
 @group(0) @binding(0) var<uniform> u: Uniforms;
 @fragment
@@ -32,7 +33,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     var flower_col = vec4f(0.3,0.3,0.5,1.0);
     var polygon_col = vec4f(0.3,0.3,0.5,1.0);
     var ro = vec3f(0.55,0.05,2.45);
-    var rd = normalize(vec3f((world_uv-u.player)*0.56,-1.0));
+    var rd = normalize(vec3f(world_uv,0.0));
     var rdXZ = rot_mat(-0.22) * rd.xz;
     rd.x = rdXZ.x;
     rd.z = rdXZ.y;
@@ -40,13 +41,22 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     for(var i = 0;i<64;i++)
     {
         var p = ro + rd*t;
-        var d = hero(p);
+        var d = scene_sdf(p);
         if(d.dist<0.001)
         {
             let norm = calcNormal(p);
             let lightDir = normalize(vec3f(0.6,0.8,0.7));
             let diff = max(dot(norm,lightDir),0.0);
-            col = vec4f(hero_color(d.mat_id),1.0) * (0.32 + diff*0.75);
+            var base_col = vec3f(0.0);
+            if(d.mat_id>19.5)
+            {
+                base_col = platformer(p,norm,d.plat_id);
+            }
+            else
+            {
+                base_col = hero_color(d.mat_id)
+            }
+            col = vec4f(base_col * (0.32 + diff*0.75),1.0);
             return col;
         }
         t += d.dist;
@@ -55,12 +65,31 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             break;
         }
     }
+    return col;
+}
+fn scene_sdf(p: vec3f) -> Hit
+{
+    var best = Hit(10000.0,0.0,-1);
+    var hp = p - vec3f(u.player,0.0);
+    var hpXZ = rot_mat(0.22) * hp.xz;
+    hp.x = hpXZ.x;
+    hp.z = hpXZ.y;
+    var h = hero(hp);
+    if(h.dist<best.dist)
+    {
+        best = h;
+    }
+    var height = 0.55;
     for(var i = 0;i<15;i++)
     {
-        var platform_col = platformer(world_uv,u.platformers[i].xy,u.platformers[i].z,u.platformers[i].w);
-        col = mix(col,platform_col,platform_col.a);
+        var plat = u.platformers[i];
+        var d = sd_roundbox(p-vec3f(plat.xy,0.0),vec3f(0.65*plat.z,0.35*plat.w,height),0.03);
+        if(d<best.dist)
+        {
+            best = Hit(d,20.0,i);
+        }
     }
-    return col;
+    return best;
 }
 fn background(uv: vec2f) -> vec4f
 {
@@ -208,67 +237,50 @@ fn sd_top(p: vec2f,width: f32,height: f32,skew: f32) -> f32
     closest = min(closest,side);
     return sqrt(closest.x)*sign(-closest.y);
 }
-fn platformer(uv: vec2f,pos: vec2f,width: f32,height: f32) -> vec4f
+fn platformer(p: vec3f, norm: vec3f,id: f32) -> vec3f
 {
-    var p_uv = (uv - pos);
-    var half_w = 0.65 * width;
-    var wall_half_h = 0.28 * height;
-    var tophalf_h = 0.07 * height;
-    var skewx = 0.08 * width;
-    var wall_center = vec2f(0.0,-tophalf_h);
-    var d_wall = sd_bottom(p_uv-wall_center,vec2f(half_w,wall_half_h));
-    var meetup = wall_half_h-tophalf_h;
-    var top_cen = vec2f(skewx,wall_half_h);
-    var dis_top = sd_top(p_uv-top_cen,half_w,tophalf_h,skewx);
-    var dist = min(dis_top,d_wall);
-    var col = vec3f(0.07,0.09,0.08);
-    var alpha = 0.0;
-    var gap = 0.004;
-    if(dist<gap)
+    var g_noise1 = noise(p_uv*14.0);
+    var g_noise2 = noise(p_uv*32.0);
+    var g_noise = g_noise1 * 0.7 + g_noise2 * 0.3;
+    var grass_dark = vec3f(0.14,0.34,0.05);
+    var grass_mid = vec3f(0.28,0.56,0.08);
+    var grass_light = vec3f(0.48,0.76,0.14);
+    var grass_col = mix(grass_dark,grass_mid,smoothstep(0.2,0.6,g_noise));
+    grass_col = mix(grass_col,grass_light,smoothstep(0.6,0.9,g_noise));;
+    col = mix(grass_col,col,smoothstep(0.0,gap,dist));
+    alpha = 1.0;
+    if(dis_top<=0.01)
     {
-        var g_noise1 = noise(p_uv*14.0);
-        var g_noise2 = noise(p_uv*32.0);
-        var g_noise = g_noise1 * 0.7 + g_noise2 * 0.3;
-        var grass_dark = vec3f(0.14,0.34,0.05);
-        var grass_mid = vec3f(0.28,0.56,0.08);
-        var grass_light = vec3f(0.48,0.76,0.14);
-        var grass_col = mix(grass_dark,grass_mid,smoothstep(0.2,0.6,g_noise));
-        grass_col = mix(grass_col,grass_light,smoothstep(0.6,0.9,g_noise));;
-        col = mix(grass_col,col,smoothstep(0.0,gap,dist));
-        alpha = 1.0;
-        if(dis_top<=0.01)
+        var top_uv = vec2f(p_uv.x,p_uv.y*2.5)*16.0;
+        var top_noise = noise(top_uv)*0.6+noise(top_uv*2.2)*0.4;
+        col = mix(grass_mid,grass_light,top_noise);
+        var front_edge_dis = p_uv.y - meetup;
+        col += vec3f(0.12,0.16,0.04) * (1.0-smoothstep(0.0,0.025,front_edge_dis));
+    }
+    else 
+    {
+        var rock_uv = p_uv*7.0;
+        var vor = voronoi_cracks(rock_uv);
+        var crack_col = vec3f(0.08,0.09,0.04);
+        var stone_dark = vec3f(0.24,0.25,0.11);
+        var stone_light = vec3f(0.42,0.41,0.18);
+        var rock_col = mix(stone_light,stone_dark,smoothstep(0.1,0.65,vor.x));
+        rock_col = mix(crack_col,rock_col,smoothstep(0.02,0.12,vor.y));
+        var frong_edge_dis = meetup - p_uv.y;
+        var wave = noise(vec2f(p_uv.x*18.0,2.0))*0.055 + noise(vec2f(p_uv.x*45.0,5.0))*0.02;
+        var thickness = 0.045+wave;
+        if(frong_edge_dis<thickness)
         {
-            var top_uv = vec2f(p_uv.x,p_uv.y*2.5)*16.0;
-            var top_noise = noise(top_uv)*0.6+noise(top_uv*2.2)*0.4;
-            col = mix(grass_mid,grass_light,top_noise);
-            var front_edge_dis = p_uv.y - meetup;
-            col += vec3f(0.12,0.16,0.04) * (1.0-smoothstep(0.0,0.025,front_edge_dis));
+            var shadow = smoothstep(thickness,thickness-0.025,frong_edge_dis);
+            col = grass_col * mix(0.45,1.0,shadow);
         }
-        else 
+        else
         {
-            var rock_uv = p_uv*7.0;
-            var vor = voronoi_cracks(rock_uv);
-            var crack_col = vec3f(0.08,0.09,0.04);
-            var stone_dark = vec3f(0.24,0.25,0.11);
-            var stone_light = vec3f(0.42,0.41,0.18);
-            var rock_col = mix(stone_light,stone_dark,smoothstep(0.1,0.65,vor.x));
-            rock_col = mix(crack_col,rock_col,smoothstep(0.02,0.12,vor.y));
-            var frong_edge_dis = meetup - p_uv.y;
-            var wave = noise(vec2f(p_uv.x*18.0,2.0))*0.055 + noise(vec2f(p_uv.x*45.0,5.0))*0.02;
-            var thickness = 0.045+wave;
-            if(frong_edge_dis<thickness)
-            {
-                var shadow = smoothstep(thickness,thickness-0.025,frong_edge_dis);
-                col = grass_col * mix(0.45,1.0,shadow);
-            }
-            else
-            {
-                var grass_shadow = smoothstep(thickness,thickness+0.06,frong_edge_dis);
-                col = rock_col * mix(0.45,1.0,grass_shadow);
-            }
+            var grass_shadow = smoothstep(thickness,thickness+0.06,frong_edge_dis);
+            col = rock_col * mix(0.45,1.0,grass_shadow);
         }
     }
-    return vec4f(col,alpha);
+    return col;
 }
 fn shape_union(d1: vec2f,d2: vec2f) -> vec2f
 {
@@ -348,7 +360,7 @@ fn hero(p: vec3f) -> Hit
     tailP.y += sin(u.time*5.5-tailP.x*7.0)*0.045;
     var tail = sd_capsule(vec3f(0.0),vec3f(-0.4,-0.06,0.0),0.04,tailP);
     res = shape_union(res,vec2f(min(collar,tail),9.0));
-    return Hit(res.x,res.y);
+    return Hit(res.x,res.y,-1);
 }
 fn hero_color(id: f32) -> vec3f
 {
