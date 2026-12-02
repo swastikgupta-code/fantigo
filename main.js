@@ -316,7 +316,7 @@ let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
 let data = new Float32Array(128);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
-let player = new Player(new Vec(-0.83,0.3),0.18,0.5);
+let player = new Player(new Vec(-0.83,0.3),0.28,1.0);
 let keypressed = [false,false,false];
 let gravity = 1.2;
 let platforms = [];
