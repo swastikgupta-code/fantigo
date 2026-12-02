@@ -32,11 +32,8 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     var rect_col = vec4f(0.7,0.2,0.3,1.0);
     var flower_col = vec4f(0.3,0.3,0.5,1.0);
     var polygon_col = vec4f(0.3,0.3,0.5,1.0);
-    var ro = vec3f(0.55,0.05,2.45);
-    var rd = normalize(vec3f(world_uv,0.0));
-    var rdXZ = rot_mat(-0.22) * rd.xz;
-    rd.x = rdXZ.x;
-    rd.z = rdXZ.y;
+    var ro = vec3f(cam.x,cam.y+0.45,3.2);
+    var rd = normalize(vec3f(world_uv,0.0)-ro);
     var t = 0.0;
     for(var i = 0;i<64;i++)
     {
@@ -50,11 +47,11 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             var base_col = vec3f(0.0);
             if(d.mat_id>19.5)
             {
-                base_col = platformer(p,norm,d.plat_id);
+                base_col = platformer(p,norm,u.platformers[d.plat_id]);
             }
             else
             {
-                base_col = hero_color(d.mat_id)
+                base_col = hero_color(d.mat_id);
             }
             col = vec4f(base_col * (0.32 + diff*0.75),1.0);
             return col;
@@ -237,50 +234,49 @@ fn sd_top(p: vec2f,width: f32,height: f32,skew: f32) -> f32
     closest = min(closest,side);
     return sqrt(closest.x)*sign(-closest.y);
 }
-fn platformer(p: vec3f, norm: vec3f,id: f32) -> vec3f
+fn platformer(p: vec3f, norm: vec3f,plat: vec4f) -> vec3f
 {
-    var g_noise1 = noise(p_uv*14.0);
-    var g_noise2 = noise(p_uv*32.0);
-    var g_noise = g_noise1 * 0.7 + g_noise2 * 0.3;
+    var height = 0.35* plat.w;
+    var depth = 0.55;
+    var pp = p - vec3f(plat.xy,0.0);
     var grass_dark = vec3f(0.14,0.34,0.05);
     var grass_mid = vec3f(0.28,0.56,0.08);
     var grass_light = vec3f(0.48,0.76,0.14);
-    var grass_col = mix(grass_dark,grass_mid,smoothstep(0.2,0.6,g_noise));
-    grass_col = mix(grass_col,grass_light,smoothstep(0.6,0.9,g_noise));;
-    col = mix(grass_col,col,smoothstep(0.0,gap,dist));
-    alpha = 1.0;
-    if(dis_top<=0.01)
+    if(norm.y>0.5)
     {
-        var top_uv = vec2f(p_uv.x,p_uv.y*2.5)*16.0;
+        var top_uv = vec2f(pp.x,pp.z*2.5)*16.0;
         var top_noise = noise(top_uv)*0.6+noise(top_uv*2.2)*0.4;
-        col = mix(grass_mid,grass_light,top_noise);
-        var front_edge_dis = p_uv.y - meetup;
+        var col = mix(grass_mid,grass_light,top_noise);
+        var front_edge_dis = depth - pp.z;
         col += vec3f(0.12,0.16,0.04) * (1.0-smoothstep(0.0,0.025,front_edge_dis));
+        return col;
     }
-    else 
+    var sideuv = select(pp.xy,pp.zy,abs(norm.x)>0.5);
+    var g_noise1 = noise(sideuv*14.0);
+    var g_noise2 = noise(sideuv*32.0);
+    var g_noise = g_noise1 * 0.7 + g_noise2 * 0.3;
+    var grass_col = mix(grass_dark,grass_mid,smoothstep(0.2,0.6,g_noise));
+    grass_col = mix(grass_col,grass_light,smoothstep(0.6,0.9,g_noise));
+    var rock_uv = sideuv*7.0;
+    var vor = voronoi_cracks(rock_uv);
+    var crack_col = vec3f(0.08,0.09,0.04);
+    var stone_dark = vec3f(0.24,0.25,0.11);
+    var stone_light = vec3f(0.42,0.41,0.18);
+    var rock_col = mix(stone_light,stone_dark,smoothstep(0.1,0.65,vor.x));
+    rock_col = mix(crack_col,rock_col,smoothstep(0.02,0.12,vor.y));
+    var frong_edge_dis = height-pp.y;
+    var wave = noise(vec2f(sideuv.x*18.0,2.0))*0.055 + noise(vec2f(sideuv.x*45.0,5.0))*0.02;
+    var thickness = 0.045+wave;
+    if(frong_edge_dis<thickness)
     {
-        var rock_uv = p_uv*7.0;
-        var vor = voronoi_cracks(rock_uv);
-        var crack_col = vec3f(0.08,0.09,0.04);
-        var stone_dark = vec3f(0.24,0.25,0.11);
-        var stone_light = vec3f(0.42,0.41,0.18);
-        var rock_col = mix(stone_light,stone_dark,smoothstep(0.1,0.65,vor.x));
-        rock_col = mix(crack_col,rock_col,smoothstep(0.02,0.12,vor.y));
-        var frong_edge_dis = meetup - p_uv.y;
-        var wave = noise(vec2f(p_uv.x*18.0,2.0))*0.055 + noise(vec2f(p_uv.x*45.0,5.0))*0.02;
-        var thickness = 0.045+wave;
-        if(frong_edge_dis<thickness)
-        {
-            var shadow = smoothstep(thickness,thickness-0.025,frong_edge_dis);
-            col = grass_col * mix(0.45,1.0,shadow);
-        }
-        else
-        {
-            var grass_shadow = smoothstep(thickness,thickness+0.06,frong_edge_dis);
-            col = rock_col * mix(0.45,1.0,grass_shadow);
-        }
+        var shadow = smoothstep(thickness,thickness-0.025,frong_edge_dis);
+        return grass_col * mix(0.45,1.0,shadow);
     }
-    return col;
+    else
+    {
+        var grass_shadow = smoothstep(thickness,thickness+0.06,frong_edge_dis);
+        return rock_col * mix(0.45,1.0,grass_shadow);
+    }
 }
 fn shape_union(d1: vec2f,d2: vec2f) -> vec2f
 {
@@ -379,6 +375,6 @@ fn hero_color(id: f32) -> vec3f
 fn calcNormal(p: vec3f) -> vec3f
 {
     let gap = vec2f(0.015,-0.015);
-    let normal = normalize(gap.xyy *hero(p+gap.xyy).dist + gap.yyx * hero(p+gap.yyx).dist + gap.xxx*hero(p+gap.xxx).dist + gap.yxy*hero(p+gap.yxy).dist);
+    let normal = normalize(gap.xyy *scene_sdf(p+gap.xyy).dist + gap.yyx * scene_sdf(p+gap.yyx).dist + gap.xxx*scene_sdf(p+gap.xxx).dist + gap.yxy*scene_sdf(p+gap.yxy).dist);
     return normal;
 }
