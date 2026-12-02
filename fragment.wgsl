@@ -382,9 +382,12 @@ fn slime(p: vec3f,r:f32) -> Hit
     sp.y += r*0.5;
     sp = vec3f(sp.x/strech,sp.y/squash,sp.z/strech);
     sp.y -= r*0.5;
+    sp.x += sin(sp.y*10.0+u.time*6.0)*0.015;
     var base = sd_sphere(r,sp*vec3f(0.85,1.15,0.85));
     var top = sd_sphere(r*0.72,sp-vec3f(0.0,r*0.35,0.0));
     var body = min(base,top);
+    var floor_cut = -(sp.y+r*0.45);
+    body = max(floor_cut,body);
     var res = Hit(body,21.0,-1);
     return res;
 }
