@@ -45,7 +45,11 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             let lightDir = normalize(vec3f(0.6,0.8,0.7));
             let diff = max(dot(norm,lightDir),0.0);
             var base_col = vec3f(0.0);
-            if(d.mat_id>19.5)
+            if(d.mat_id>20.5)
+            {
+                base_col = vec3f(0.1,0.3,0.56);
+            }
+            else if(d.mat_id>19.5)
             {
                 base_col = platformer(p,norm,u.platformers[d.plat_id]);
             }
@@ -85,6 +89,11 @@ fn scene_sdf(p: vec3f) -> Hit
         {
             best = Hit(d,20.0,i);
         }
+    }
+    h = slime(p-vec3f(),0.2);
+    if(h.dist<best.dist)
+    {
+        best = h;
     }
     return best;
 }
@@ -213,12 +222,12 @@ fn voronoi_cracks(p: vec2f) -> vec2f
     }
     return vec2f(length(v2),edge_dis);
 }
-fn sd_bottom(p: vec2f,cen: vec2f) -> f32
+fn sd_para(p: vec2f,cen: vec2f) -> f32
 {
     var d = abs(p) - cen;
     return length(max(d,vec2f(0.0))) + min(max(d.x,d.y),0.0);
 }
-fn sd_top(p: vec2f,width: f32,height: f32,skew: f32) -> f32
+fn sd_rect(p: vec2f,width: f32,height: f32,skew: f32) -> f32
 {
     var slant = vec2f(skew,height);
     var point = select(p,-p,p.y<0.0);
@@ -358,6 +367,15 @@ fn hero(p: vec3f) -> Hit
     res = shape_union(res,vec2f(min(collar,tail),9.0));
     return Hit(res.x,res.y,-1);
 }
+fn slime(p: vec3f,r:f32) -> Hit
+{
+    var sp = p;
+    var base = sd_sphere(r,sp*vec3f(0.85,1.15,0.85));
+    var top = sd_sphere(r*0.72,sp-vec3f(0.0,r*0.35,0.0));
+    var body = min(base,top);
+    var res = Hit(body,21.0,-1);
+    return res;
+}
 fn hero_color(id: f32) -> vec3f
 {
     if(id<1.5) { return vec3f(0.95,0.76,0.62); }
@@ -371,6 +389,10 @@ fn hero_color(id: f32) -> vec3f
     if(id<9.5) { return vec3f(0.84,0.12,0.16); }
     if(id<10.5) { return vec3f(0.10,0.16,0.34); }
     return vec3f(0.0);
+} 
+fn slime_col() -> vec3f
+{
+    return vec3f();
 }
 fn calcNormal(p: vec3f) -> vec3f
 {
