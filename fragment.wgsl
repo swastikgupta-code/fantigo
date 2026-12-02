@@ -376,6 +376,12 @@ fn hero(p: vec3f) -> Hit
 fn slime(p: vec3f,r:f32) -> Hit
 {
     var sp = p;
+    var bounce = sin(u.time*4.5);
+    var squash = 1.0 + bounce*0.14;
+    var strech = 1.0/sqrt(squash);
+    sp.y += r*0.5;
+    sp = vec3f(sp.x/strech,sp.y/squash,sp.z/strech);
+    sp.y -= r*0.5;
     var base = sd_sphere(r,sp*vec3f(0.85,1.15,0.85));
     var top = sd_sphere(r*0.72,sp-vec3f(0.0,r*0.35,0.0));
     var body = min(base,top);
@@ -395,10 +401,6 @@ fn hero_color(id: f32) -> vec3f
     if(id<9.5) { return vec3f(0.84,0.12,0.16); }
     if(id<10.5) { return vec3f(0.10,0.16,0.34); }
     return vec3f(0.0);
-} 
-fn slime_col() -> vec3f
-{
-    return vec3f();
 }
 fn calcNormal(p: vec3f) -> vec3f
 {
