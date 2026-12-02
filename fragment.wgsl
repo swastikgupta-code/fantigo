@@ -14,6 +14,11 @@ struct Uniforms
     anim_state : f32,
     anim_time: f32
 }
+struct Hit
+{
+    dist: f32,
+    mat_id: f32,
+}
 @group(0) @binding(0) var<uniform> u: Uniforms;
 @fragment
 fn frag_main(input: VertexOutput) -> @location(0) vec4f
@@ -36,15 +41,19 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     {
         var p = ro + rd*t;
         var d = hero(p);
-        if(d.x<0.001)
+        if(d.dist<0.001)
         {
             let norm = calcNormal(p);
             let lightDir = normalize(vec3f(0.6,0.8,0.7));
             let diff = max(dot(norm,lightDir),0.0);
-            col = vec4f(hero_color(d.y),1.0) * (0.32 + diff*0.75);
+            col = vec4f(hero_color(d.mat_id),1.0) * (0.32 + diff*0.75);
             return col;
         }
-        t += d.x;
+        t += d.dist;
+        if(t>=20.0)
+        {
+            break;
+        }
     }
     for(var i = 0;i<15;i++)
     {
@@ -270,7 +279,7 @@ fn sd_roundbox(p: vec3f,b: vec3f,r: f32) -> f32
     let d = abs(p) - b;
     return length(max(d,vec3f(0.0))) + min(max(d.x,max(d.y,d.z)),0.0) - r;
 }
-fn hero(p: vec3f) -> vec2f
+fn hero(p: vec3f) -> Hit
 {
     var h_uv = p;
     var is_run = (u.anim_state>0.5) && (u.anim_state<1.5);
@@ -339,7 +348,7 @@ fn hero(p: vec3f) -> vec2f
     tailP.y += sin(u.time*5.5-tailP.x*7.0)*0.045;
     var tail = sd_capsule(vec3f(0.0),vec3f(-0.4,-0.06,0.0),0.04,tailP);
     res = shape_union(res,vec2f(min(collar,tail),9.0));
-    return res;
+    return Hit(res.x,res.y);
 }
 fn hero_color(id: f32) -> vec3f
 {
@@ -358,6 +367,6 @@ fn hero_color(id: f32) -> vec3f
 fn calcNormal(p: vec3f) -> vec3f
 {
     let gap = vec2f(0.015,-0.015);
-    let normal = normalize(gap.xyy *hero(p+gap.xyy).x + gap.yyx * hero(p+gap.yyx).x + gap.xxx*hero(p+gap.xxx).x + gap.yxy*hero(p+gap.yxy).x);
+    let normal = normalize(gap.xyy *hero(p+gap.xyy).dist + gap.yyx * hero(p+gap.yyx).dist + gap.xxx*hero(p+gap.xxx).dist + gap.yxy*hero(p+gap.yxy).dist);
     return normal;
 }
