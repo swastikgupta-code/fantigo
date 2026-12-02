@@ -47,7 +47,13 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             var base_col = vec3f(0.0);
             if(d.mat_id>20.5)
             {
-                base_col = vec3f(0.1,0.3,0.56);
+                var viewdir = -rd;
+                var dir = normalize(lightDir+viewdir);
+                var fresnel = pow(1.0-max(dot(norm,viewdir),0.0),2.5);
+                var power = pow(max(dot(norm,dir),0.0),32.0);
+                var slime_core = vec3f(0.12,0.72,0.35);
+                var slime_outer = vec3f(0.45,1.0,0.65);
+                return vec4f(slime_core*(0.32+diff*0.65)+slime_outer*fresnel*0.55+0.8*vec3f(1.0)*power,1.0);
             }
             else if(d.mat_id>19.5)
             {
@@ -90,7 +96,7 @@ fn scene_sdf(p: vec3f) -> Hit
             best = Hit(d,20.0,i);
         }
     }
-    h = slime(p-vec3f(),0.2);
+    h = slime(p-vec3f(1.2,0.0,0.0),0.2);
     if(h.dist<best.dist)
     {
         best = h;
