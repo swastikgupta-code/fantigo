@@ -496,10 +496,10 @@ function render(time)
             fireballs[i].vel = new Vec(0.0,0.0);
         }
         fireballs[i].pos = fireballs[i].pos.add(fireballs[i].vel.scale(delta_time));
-        data[i*4+70] = fireballs[i].pos.x;
-        data[i*4+71] = fireballs[i].pos.y;
-        data[i*4+72] = fireballs[i].r;
-        data[i*4+73] = fireballs[i].height;
+        data[i*4+72] = fireballs[i].pos.x;
+        data[i*4+73] = fireballs[i].pos.y;
+        data[i*4+74] = fireballs[i].r;
+        data[i*4+75] = fireballs[i].height;
     }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
