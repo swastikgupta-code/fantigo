@@ -13,7 +13,7 @@ struct Uniforms
     platformers : array<vec4f,15>,
     anim_state : f32,
     anim_time: f32,
-    fireball: vec2f
+    fireballs: array<vec4f,5>
 }
 struct Hit
 {
@@ -107,10 +107,16 @@ fn scene_sdf(p: vec3f) -> Hit
     {
         best = h;
     }
-    h = fireball(p-vec3f(u.fireball.x,u.fireball.y,0.0),0.2,0.3);
-    if(h.dist<best.dist)
+    for(var i = 0;i<5;i++)
     {
-        best = h;
+        if(u.fireballs[i][2]<=0.0)
+        {
+            h = fireball(p-vec3f(u.fireballs[i].x,u.fireballs[i].y,0.0),0.2,0.3);
+            if(h.dist<best.dist)
+            {
+                best = h;
+            }
+        }
     }
     return best;
 }

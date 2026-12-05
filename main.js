@@ -386,13 +386,10 @@ let gravity = 1.2;
 let platforms = [];
 let can_y_control = true;
 let can_x_control = true;
+let sl_cap = new Capsule(new Vec(1.44,0.05),0.13,0.24,1.5707);
 let jumps = 0;
 let anim_state = 0.0;
 let anim_time = 0.0;
-let fb_vel = new Vec(0.3,0.0);
-let fb_pos = new Vec(0.3,0.0);
-let fb_cap = new Capsule(new Vec(0.46,0.0),0.12,0.17,0.0);
-let sl_cap = new Capsule(new Vec(1.44,0.05),0.13,0.24,1.5707);
 let fireballs = [];
 async function init()
 {
@@ -492,13 +489,17 @@ function render(time)
     data[7] = player.pos.y;
     data[68] = anim_state;
     data[69] = anim_time;
-    data[70] = fb_pos.x;
-    data[71] = fb_pos.y;
-    fb_pos = fb_pos.add(fb_vel.scale(delta_time));
-    fb_cap.pos = fb_cap.pos.add(fb_vel.scale(delta_time));
-    if(fb_cap.is_colliding(sl_cap).hit)
+    for(var i = 0;i<fireballs.length;i++)
     {
-        fb_vel = new Vec(0.0,0.0);
+        if(fireballs[i].is_colliding(sl_cap).hit)
+        {
+            fireballs[i].vel = new Vec(0.0,0.0);
+        }
+        fireballs[i].pos = fireballs[i].pos.add(fireballs[i].vel.scale(delta_time));
+        data[i*4+70] = fireballs[i].pos.x;
+        data[i*4+71] = fireballs[i].pos.y;
+        data[i*4+72] = fireballs[i].r;
+        data[i*4+73] = fireballs[i].height;
     }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
@@ -560,7 +561,7 @@ document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyF")
     {
         keypressed[3] = true;
-        //fireballs.push(new Vec(player.pos.x,player.pos.y));
+        fireballs.push(new Capsule(new Vec(player.pos.x,player.pos.y),0.12,0.17,1.5707));
     }
 })
 document.addEventListener("keyup",(event)=>{
