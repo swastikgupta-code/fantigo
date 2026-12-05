@@ -101,6 +101,11 @@ fn scene_sdf(p: vec3f) -> Hit
     {
         best = h;
     }
+    h = fireball(p-vec3f(0.3,0.0,0.0),0.2,0.3);
+    if(h.dist<best.dist)
+    {
+        best = h;
+    }
     return best;
 }
 fn background(uv: vec2f) -> vec4f
@@ -389,6 +394,15 @@ fn slime(p: vec3f,r:f32) -> Hit
     var floor_cut = -(sp.y+r*0.45);
     body = max(floor_cut,body);
     var res = Hit(body,21.0,-1);
+    return res;
+}
+fn fireball(p: vec3f,r: f32,dir: f32) -> Hit
+{
+    let n = noise(p.xy*14.0-vec2f(dir*u.time*12.0,u.time*4.0))*0.035;
+    let inner = sd_sphere(0.032,p)-n;
+    let tail_end = vec3f(-dir*r*2.2,sin(u.time*18.0+p.x*12.0)*0.02,0.0);
+    let tail = sd_capsule(vec3f(0.0),tail_end,r*0.55,p)-n*0.7;
+    let res = Hit(min(inner,tail),25.0,-1);
     return res;
 }
 fn hero_color(id: f32) -> vec3f
