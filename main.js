@@ -388,7 +388,7 @@ let can_x_control = true;
 let jumps = 0;
 let anim_state = 0.0;
 let anim_time = 0.0;
-let fb_vel = new Vec(0.3,0.04);
+let fb_vel = new Vec(0.0,0.0);
 let fb_pos = new Vec(0.3,0.0);
 async function init()
 {

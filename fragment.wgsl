@@ -78,6 +78,10 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             break;
         }
     }
+    if(capsule(vec2f(0.46,0.0),1.5707,0.12,0.17,input_uv)>0.5)
+    {
+        col = vec4f(0.0,0.0,1.0,1.0);
+    }
     return col;
 }
 fn scene_sdf(p: vec3f) -> Hit
