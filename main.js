@@ -105,7 +105,7 @@ class Sdf
         return Math.sqrt(closest.x)*Math.sign(-closest.y);
     }
 }
-class Player
+class Capsule
 {
     constructor(pos,r,h,a)
     {
@@ -114,9 +114,16 @@ class Player
         this.rad = r;
         this.height = h;
         this.an = a;
-        this.a = new Vec(pos.x+h*Math.sin(a)/2,pos.y+h*Math.cos(a)/2);
-        this.b = new Vec(pos.x-h*Math.sin(a)/2,pos.y-h*Math.cos(a)/2);
         this.blocked_dir = [false,false,false,false];
+        this.r = r;
+    }
+    get a()
+    {
+        return new Vec(this.pos.x-this.height*Math.sin(this.an)/2,this.pos.y+this.height*Math.cos(this.an)/2);
+    }
+    get b()
+    {
+        return new Vec(this.pos.x+this.height*Math.sin(this.an)/2,this.pos.y-this.height*Math.cos(this.an)/2);
     }
     get_closest(platform)
     {
@@ -303,10 +310,10 @@ class Player
             return { hit:true , dist: 0, depth: r, normal: null};
         }
         let points = [
-            [this.a, this.get_closest(this.a,c.a,c.b)],
-            [this.b, this.get_closest(this.b,c.a,c.b)],
-            [this.get_closest(c.a,this.a,this.b),c.a],
-            [this.get_closest(c.b,this.a,this.b),c.b]
+            [this.a, this.get_closest_to_segment(this.a,c.a,c.b)],
+            [this.b, this.get_closest_to_segment(this.b,c.a,c.b)],
+            [this.get_closest_to_segment(c.a,this.a,this.b),c.a],
+            [this.get_closest_to_segment(c.b,this.a,this.b),c.b]
         ];
         let bestp1 = points[0][0];
         let bestp2 = points[0][1];
@@ -373,7 +380,7 @@ let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
 let data = new Float32Array(128);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
-let player = new Player(new Vec(-0.83,0.3),0.28,1.0);
+let player = new Capsule(new Vec(-0.83,0.3),0.28,1.0,0.0);
 let keypressed = [false,false,false,false];
 let gravity = 1.2;
 let platforms = [];
@@ -384,8 +391,8 @@ let anim_state = 0.0;
 let anim_time = 0.0;
 let fb_vel = new Vec(0.3,0.0);
 let fb_pos = new Vec(0.3,0.0);
-let fb_cap = new Capsule(new Vec(0.375,0.0),new Vec(0.545,0.0),0.12);
-let sl_cap = new Capsule(new Vec(1.32,0.05),new Vec(1.56,0.05),0.13);
+let fb_cap = new Capsule(new Vec(0.46,0.0),0.12,0.17,0.0);
+let sl_cap = new Capsule(new Vec(1.44,0.05),0.13,0.24,1.5707);
 let fireballs = [];
 async function init()
 {
@@ -488,8 +495,7 @@ function render(time)
     data[70] = fb_pos.x;
     data[71] = fb_pos.y;
     fb_pos = fb_pos.add(fb_vel.scale(delta_time));
-    fb_cap.a = fb_cap.a.add(fb_vel.scale(delta_time));
-    fb_cap.b = fb_cap.b.add(fb_vel.scale(delta_time));
+    fb_cap.pos = fb_cap.pos.add(fb_vel.scale(delta_time));
     if(fb_cap.is_colliding(sl_cap).hit)
     {
         fb_vel = new Vec(0.0,0.0);
@@ -554,7 +560,7 @@ document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyF")
     {
         keypressed[3] = true;
-        fireballs.push(new Vec(player.pos.x,player.pos.y));
+        //fireballs.push(new Vec(player.pos.x,player.pos.y));
     }
 })
 document.addEventListener("keyup",(event)=>{
