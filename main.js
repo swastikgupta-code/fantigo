@@ -303,7 +303,34 @@ class Capsule
     }
     static is_colliding(c)
     {
-
+        let r = this.r + c.r;
+        if(Capsule.is_intersecting(c))
+        {
+            return { hit:true , dist: 0, depth: r, normal: null};
+        }
+        let points = [
+            [this.a, Capsule.get_closest(this.a,c.a,c.b)],
+            [this.b, Capsule.get_closest(this.b,c.a,c.b)],
+            [Capsule.get_closest(c.a,this.a,this.b),c.a],
+            [Capsule.get_closest(c.b,this.a,this.b),c.b]
+        ];
+        let bestp1 = points[0][0];
+        let bestp2 = points[0][1];
+        let mindis = bestp2.sub(bestp1).length*bestp2.sub(bestp1).length;
+        for(let i = 1;i<4;i++)
+        {
+            let d = points[i][0].sub(points[i][1]).length*points[i][0].sub(points[i][1]).length;
+            if(d<mindis)
+            {
+                bestp1 = points[i][0];
+                bestp2 = points[i][1];
+                mindis = d;
+            }
+        }
+        if(mindis>r*r) return {hit:false};
+        let dis = Math.sqrt(mindis);
+        let normal = dis>0 ? bestp2.sub(bestp1).scale(1/dis) : null;
+        return { hit: true, dist: dis,depth: r-dis,normal: normal};
     }
 }
 class Platformer
