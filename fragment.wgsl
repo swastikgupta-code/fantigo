@@ -45,7 +45,12 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             let lightDir = normalize(vec3f(0.6,0.8,0.7));
             let diff = max(dot(norm,lightDir),0.0);
             var base_col = vec3f(0.0);
-            if(d.mat_id>20.5)
+            if(d.mat_id>21.5)
+            {
+                let rim = 1.0-max(dot(norm,-rd),0.0);
+                return vec4f(mix(vec3f(1.0,0.95,0.55),vec3f(1.0,0.25,0.02),pow(rim,0.7)),1.0);
+            }
+            else if(d.mat_id>20.5)
             {
                 var viewdir = -rd;
                 var dir = normalize(lightDir+viewdir);
@@ -402,7 +407,7 @@ fn fireball(p: vec3f,r: f32,dir: f32) -> Hit
     let inner = sd_sphere(0.032,p)-n;
     let tail_end = vec3f(-dir*r*2.2,sin(u.time*18.0+p.x*12.0)*0.02,0.0);
     let tail = sd_capsule(vec3f(0.0),tail_end,r*0.55,p)-n*0.7;
-    let res = Hit(min(inner,tail),25.0,-1);
+    let res = Hit(min(inner,tail),22.0,-1);
     return res;
 }
 fn hero_color(id: f32) -> vec3f
