@@ -270,6 +270,42 @@ class Player
         return false;
     }
 }
+class Capsule
+{
+    contructor(a,b,r)
+    {
+        this.a = a;
+        this.b = b;
+        this.r = r;
+    }
+    static get_closest(p,a,b)
+    {
+        let ab = this.b.sub(this.a);
+        let ap = this.p.sub(this.a);
+        let lenSq = this.ab.length*this.ab.length;
+        let t = this.ab.dot(ap)/lenSq;
+        t = max(min(t,1.0),0.0);
+        return ab.scale(t).add(this.a);
+    }
+    static is_intersecting(c)
+    {
+        let d1 = this.b.sub(this.a);
+        let d2 = c.b.sub(c.a);
+        let d = d1.cross(d2);
+        if(d<0.001 && d>0.001)
+        {
+            return false;
+        }
+        let a1a2 = c.a.sub(this.a);
+        let t1 = a1a2.cross(d2)/d;
+        let t2 = a1a2.cross(d1)/d;
+        return t1>=0.0 && t<=1.0 && t2>=0.0 && t2<=1.0;
+    }
+    static is_colliding(c)
+    {
+
+    }
+}
 class Platformer
 {
     constructor(pos,width,height)
