@@ -272,47 +272,47 @@ class Player
 }
 class Capsule
 {
-    contructor(a,b,r)
+    constructor(a,b,r)
     {
         this.a = a;
         this.b = b;
         this.r = r;
     }
-    static get_closest(p,a,b)
+    get_closest(p,a,b)
     {
-        let ab = this.b.sub(this.a);
-        let ap = this.p.sub(this.a);
-        let lenSq = this.ab.length*this.ab.length;
-        let t = this.ab.dot(ap)/lenSq;
-        t = max(min(t,1.0),0.0);
-        return ab.scale(t).add(this.a);
+        let ab = b.sub(a);
+        let ap = p.sub(a);
+        let lenSq = ab.length*ab.length;
+        let t = ab.dot(ap)/lenSq;
+        t = Math.max(Math.min(t,1.0),0.0);
+        return ab.scale(t).add(a);
     }
-    static is_intersecting(c)
+    is_intersecting(c)
     {
         let d1 = this.b.sub(this.a);
         let d2 = c.b.sub(c.a);
         let d = d1.cross(d2);
-        if(d<0.001 && d>0.001)
+        if(d<0.001 && d>-0.001)
         {
             return false;
         }
         let a1a2 = c.a.sub(this.a);
         let t1 = a1a2.cross(d2)/d;
         let t2 = a1a2.cross(d1)/d;
-        return t1>=0.0 && t<=1.0 && t2>=0.0 && t2<=1.0;
+        return t1>=0.0 && t1<=1.0 && t2>=0.0 && t2<=1.0;
     }
-    static is_colliding(c)
+    is_colliding(c)
     {
         let r = this.r + c.r;
-        if(Capsule.is_intersecting(c))
+        if(this.is_intersecting(c))
         {
             return { hit:true , dist: 0, depth: r, normal: null};
         }
         let points = [
-            [this.a, Capsule.get_closest(this.a,c.a,c.b)],
-            [this.b, Capsule.get_closest(this.b,c.a,c.b)],
-            [Capsule.get_closest(c.a,this.a,this.b),c.a],
-            [Capsule.get_closest(c.b,this.a,this.b),c.b]
+            [this.a, this.get_closest(this.a,c.a,c.b)],
+            [this.b, this.get_closest(this.b,c.a,c.b)],
+            [this.get_closest(c.a,this.a,this.b),c.a],
+            [this.get_closest(c.b,this.a,this.b),c.b]
         ];
         let bestp1 = points[0][0];
         let bestp2 = points[0][1];
@@ -388,8 +388,10 @@ let can_x_control = true;
 let jumps = 0;
 let anim_state = 0.0;
 let anim_time = 0.0;
-let fb_vel = new Vec(0.0,0.0);
+let fb_vel = new Vec(0.3,0.0);
 let fb_pos = new Vec(0.3,0.0);
+let fb_cap = new Capsule(new Vec(0.375,0.0),new Vec(0.545,0.0),0.12);
+let sl_cap = new Capsule(new Vec(1.32,0.05),new Vec(1.56,0.05),0.13);
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -491,6 +493,12 @@ function render(time)
     data[70] = fb_pos.x;
     data[71] = fb_pos.y;
     fb_pos = fb_pos.add(fb_vel.scale(delta_time));
+    fb_cap.a = fb_cap.a.add(fb_vel.scale(delta_time));
+    fb_cap.b = fb_cap.b.add(fb_vel.scale(delta_time));
+    if(fb_cap.is_colliding(sl_cap).hit)
+    {
+        fb_vel = new Vec(0.0,0.0);
+    }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
@@ -559,7 +567,7 @@ document.addEventListener("keyup",(event)=>{
     {
         keypressed[1] = false;
         anim_state=0.0;
-    } 
+    }
     if(event.code=="Space")
     {
         keypressed[2] = false;
