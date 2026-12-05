@@ -388,6 +388,8 @@ let can_x_control = true;
 let jumps = 0;
 let anim_state = 0.0;
 let anim_time = 0.0;
+let fb_vel = new Vec(0.3,0.04);
+let fb_pos = new Vec(0.3,0.0);
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -486,6 +488,9 @@ function render(time)
     data[7] = player.pos.y;
     data[68] = anim_state;
     data[69] = anim_time;
+    data[70] = fb_pos.x;
+    data[71] = fb_pos.y;
+    fb_pos = fb_pos.add(fb_vel.scale(delta_time));
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();

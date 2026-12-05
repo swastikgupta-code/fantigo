@@ -12,7 +12,8 @@ struct Uniforms
     player: vec2f,
     platformers : array<vec4f,15>,
     anim_state : f32,
-    anim_time: f32
+    anim_time: f32,
+    fireball: vec2f
 }
 struct Hit
 {
@@ -106,7 +107,7 @@ fn scene_sdf(p: vec3f) -> Hit
     {
         best = h;
     }
-    h = fireball(p-vec3f(0.3,0.0,0.0),0.2,0.3);
+    h = fireball(p-vec3f(u.fireball.x,u.fireball.y,0.0),0.2,0.3);
     if(h.dist<best.dist)
     {
         best = h;
