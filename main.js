@@ -107,12 +107,15 @@ class Sdf
 }
 class Player
 {
-    constructor(pos,r,h)
+    constructor(pos,r,h,a)
     {
         this.pos = pos;
         this.vel = new Vec(1.0,0.0);
         this.rad = r;
         this.height = h;
+        this.an = a;
+        this.a = new Vec(pos.x+h*Math.sin(a)/2,pos.y+h*Math.cos(a)/2);
+        this.b = new Vec(pos.x-h*Math.sin(a)/2,pos.y-h*Math.cos(a)/2);
         this.blocked_dir = [false,false,false,false];
     }
     get_closest(platform)
@@ -269,16 +272,7 @@ class Player
         }
         return false;
     }
-}
-class Capsule
-{
-    constructor(a,b,r)
-    {
-        this.a = a;
-        this.b = b;
-        this.r = r;
-    }
-    get_closest(p,a,b)
+    get_closest_to_segment(p,a,b)
     {
         let ab = b.sub(a);
         let ap = p.sub(a);
@@ -380,7 +374,7 @@ let data = new Float32Array(128);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
 let player = new Player(new Vec(-0.83,0.3),0.28,1.0);
-let keypressed = [false,false,false];
+let keypressed = [false,false,false,false];
 let gravity = 1.2;
 let platforms = [];
 let can_y_control = true;
@@ -392,6 +386,7 @@ let fb_vel = new Vec(0.3,0.0);
 let fb_pos = new Vec(0.3,0.0);
 let fb_cap = new Capsule(new Vec(0.375,0.0),new Vec(0.545,0.0),0.12);
 let sl_cap = new Capsule(new Vec(1.32,0.05),new Vec(1.56,0.05),0.13);
+let fireballs = [];
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -555,6 +550,11 @@ document.addEventListener("keydown",(event)=>{
         jumps += 1;
         if(anim_state>2.5 || anim_state<1.5) anim_time=0.0;
         anim_state = 2.0;
+    }
+    if(event.code=="KeyF")
+    {
+        keypressed[3] = true;
+        fireballs.push(new Vec(player.pos.x,player.pos.y));
     }
 })
 document.addEventListener("keyup",(event)=>{
