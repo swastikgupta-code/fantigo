@@ -8,7 +8,10 @@ struct Fireball
     pos: vec2f,
     rad: f32,
     height: f32,
-    facing: f32
+    facing: f32,
+    pad1: f32,
+    pad2: f32,
+    pad3: f32,
 }
 struct Uniforms
 {
@@ -22,7 +25,7 @@ struct Uniforms
     anim_time: f32,
     facing: f32,
     pad: f32,
-    fireballs: array<Fireball,5>,
+    fireballs: array<Fireball,8>,
     slime: vec2f
 }
 struct Hit
@@ -124,7 +127,9 @@ fn scene_sdf(p: vec3f) -> Hit
         {
             continue;
         }
-        h = fireball(p-vec3f(u.fireballs[i].pos,0.0),0.2,0.3);
+        var fp = p-vec3f(u.fireballs[i].pos,0.0);
+        fp.x *= u.fireballs[i].facing;
+        h = fireball(fp,0.2,0.3);
         if(h.dist<best.dist)
         {
             best = h;

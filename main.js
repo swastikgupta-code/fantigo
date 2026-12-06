@@ -380,7 +380,7 @@ class Para
     }
 }
 let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
-let data = new Float32Array(128);
+let data = new Float32Array(256);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
 let player = new Capsule(new Vec(-0.83,0.3),0.28,1.0,0.0);
@@ -450,6 +450,11 @@ function render(time)
     let delta_time = Math.min(time - last_time,0.05);
     anim_time += delta_time;
     creatures[0].update_vel();
+    for(let i = 0;i<creatures.length;i++)
+    {
+        creatures[i].apply_physics(delta_time);
+        creatures[i].move(delta_time);
+    }
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
     data[2] = time;
@@ -499,11 +504,6 @@ function render(time)
         data[10+i*4] = platforms[i].width;
         data[11+i*4] = platforms[i].height;
     }
-    for(let i = 0;i<creatures.length;i++)
-    {
-        creatures[i].apply_physics(delta_time);
-        creatures[i].move(delta_time);
-    }
     if(creatures[0].vel.length <0.001 && creatures[0].vel.length >-0.001 && anim_state>0.5 && anim_state<1.5)
     {
         anim_state = 0.0;
@@ -520,34 +520,35 @@ function render(time)
             fireballs[i].vel = new Vec(0.0,0.0);
         }
         fireballs[i].pos = fireballs[i].pos.add(fireballs[i].vel.scale(delta_time));
-        data[i*5+72] = fireballs[i].pos.x;
-        data[i*5+73] = fireballs[i].pos.y;
-        data[i*5+74] = fireballs[i].r;
-        data[i*5+75] = fireballs[i].height;
-        data[i*5+76] = fireballs[i].facing;
+        data[i*8+72] = fireballs[i].pos.x;
+        data[i*8+73] = fireballs[i].pos.y;
+        data[i*8+74] = fireballs[i].r;
+        data[i*8+75] = fireballs[i].height;
+        data[i*8+76] = fireballs[i].facing;
+        data[i*8+77] = 0.0;
+        data[i*8+78] = 0.0;
+        data[i*8+79] = 0.0;
     }
     for(let i = fireballs.length-1;i>-1;i--)
     {
         if(fireballs[i].vel.length<=0.001 || fireballs[i].pos.sub(creatures[0].pos).length>=3.0)
         {
             fireballs.splice(i,1);
-            data[i*5+72] = 0.0;
-            data[i*5+73] = 0.0;
-            data[i*5+74] = 0.0;
-            data[i*5+75] = 0.0;
-            data[i*5+76] = 0.0;
         }
     }
     for(let i = fireballs.length;i<5;i++)
     {
-        data[i*5+72] = 0.0;
-        data[i*5+73] = 0.0;
-        data[i*5+74] = 0.0;
-        data[i*5+75] = 0.0;
-        data[i*5+76] = 0.0;
+        data[i*8+72] = 0.0;
+        data[i*8+73] = 0.0;
+        data[i*8+74] = 0.0;
+        data[i*8+75] = 0.0;
+        data[i*8+76] = 0.0;
+        data[i*8+77] = 0.0;
+        data[i*8+78] = 0.0;
+        data[i*8+79] = 0.0;
     }
-    data[97] = slime.pos.x;
-    data[98] = slime.pos.y;
+    data[136] = slime.pos.x;
+    data[137] = slime.pos.y;
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
