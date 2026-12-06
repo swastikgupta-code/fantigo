@@ -460,6 +460,15 @@ function render(time)
     {
         creatures[0].ani_state = 0.0;
     }
+    for(let i=1;i<creatures.length;i++)
+    {
+        if(creatures[i].pos.sub(creatures[0].pos).length<1.0)
+        {
+            creatures[i].ani_state = 1.0;
+            creatures[i].vel = new Vec(0.0,0.0);
+        }
+        if(creatures[i].ani_state>0.5) creatures[i].ani_time += delta_time;
+    }
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
     data[2] = time;
