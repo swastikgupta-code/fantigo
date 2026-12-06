@@ -462,10 +462,10 @@ function render(time)
     }
     for(let i=1;i<creatures.length;i++)
     {
-        if(creatures[i].pos.sub(creatures[0].pos).length<1.7 && creatures[i].ani_state<0.5)
+        if(creatures[i].pos.sub(creatures[0].pos).length<1.5 && creatures[i].ani_state<0.5)
         {
             creatures[i].ani_state = 1.0;
-            creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).normalize().scale(3.0);
+            creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec(0.0,1.1)).normalize().scale(1.8);
             console.log(creatures[i].vel.x);
             console.log(creatures[i].vel.y);
         }
@@ -661,7 +661,7 @@ function render(time)
         data[i*4+134] = creatures[i].rad;
         data[i*4+135] = creatures[i].ani_state;
         data[i*4+136] = creatures[i].ani_time;
-        data[i*4+137] = 0.0;
+        data[i*4+137] = creatures[i].pos.sub(creatures[0].pos);
         data[i*4+138] = 0.0;
         data[i*4+139] = 0.0;
     }
