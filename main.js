@@ -118,6 +118,8 @@ class Capsule
         this.r = r;
         this.health = 100.0;
         this.facing = 1.0;
+        this.ani_state = 0.0;
+        this.ani_time = 0.0;
     }
     get a()
     {
@@ -391,8 +393,6 @@ let platforms = [];
 let can_y_control = true;
 let can_x_control = true;
 let jumps = 0;
-let anim_state = 0.0;
-let anim_time = 0.0;
 let fireballs = [];
 let creatures = [player];
 let last_platfrom,first_platform;
@@ -449,16 +449,16 @@ function render(time)
     time = time * 0.001;
     if(last_time==0.0) last_time = time;
     let delta_time = Math.min(time - last_time,0.05);
-    anim_time += delta_time;
+    creatures[0].ani_time += delta_time;
     creatures[0].update_vel();
     for(let i = 0;i<creatures.length;i++)
     {
         creatures[i].apply_physics(delta_time);
         creatures[i].move(delta_time);
     }
-    if(anim_state==3.0 && anim_time>0.1)
+    if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
     {
-        anim_state = 0.0;
+        creatures[0].ani_state = 0.0;
     }
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
@@ -494,15 +494,15 @@ function render(time)
                         if(creatures[j].vel.y<=0.0) 
                         {
                             jumps = 0;
-                            if(anim_state>1.5 && anim_state<2.5)
+                            if(creatures[0].ani_state>1.5 && creatures[0].ani_state<2.5)
                             {
                                 if(creatures[j].vel.x<0.001 && creatures[j].vel.x>-0.001)
                                 {
-                                    anim_state = 0.0;
+                                    creatures[0].ani_state = 0.0;
                                 }
                                 else 
                                 {
-                                    anim_state = 1.0;
+                                    creatures[0].ani_state = 1.0;
                                 }
                             }
                         }
@@ -588,14 +588,14 @@ function render(time)
         data[10+i*4] = 0.0;
         data[11+i*4] = 0.0;
     }
-    if(creatures[0].vel.length <0.001 && creatures[0].vel.length >-0.001 && anim_state>0.5 && anim_state<1.5)
+    if(creatures[0].vel.length <0.001 && creatures[0].vel.length >-0.001 && creatures[0].ani_state>0.5 && creatures[0].ani_state<1.5)
     {
-        anim_state = 0.0;
+        creatures[0].ani_state = 0.0;
     }
     data[6] = creatures[0].pos.x;
     data[7] = creatures[0].pos.y;
-    data[68] = anim_state
-    data[69] = anim_time;
+    data[68] = creatures[0].ani_state
+    data[69] = creatures[0].ani_time;
     data[70] = creatures[0].facing;
     for(let i = 0;i<fireballs.length;i++)
     {
@@ -713,22 +713,22 @@ document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyA")
     {
         keypressed[0] = true;
-        if(anim_state>1.5 || anim_state<0.5) anim_time=0.0;
-        anim_state=1.0;
+        if(creatures[0].ani_state>1.5 || creatures[0].ani_state<0.5) creatures[0].ani_time=0.0;
+        creatures[0].ani_state=1.0;
     } 
     if(event.code=="KeyD")
     {
         keypressed[1] = true;
-        if(anim_state>1.5 || anim_state<0.5) anim_time=0.0;
-        anim_state=1.0;
+        if(creatures[0].ani_state>1.5 || creatures[0].ani_state<0.5) creatures[0].ani_time=0.0;
+        creatures[0].ani_state=1.0;
     } 
     if(event.code=="Space" && jumps<2) 
     {
         if(event.repeat) return;
         keypressed[2] = true;
         jumps += 1;
-        if(anim_state>2.5 || anim_state<1.5) anim_time=0.0;
-        anim_state = 2.0;
+        if(creatures[0].ani_state>2.5 || creatures[0].ani_state<1.5) creatures[0].ani_time=0.0;
+        creatures[0].ani_state = 2.0;
     }
     if(event.code=="KeyF")
     {
@@ -740,8 +740,8 @@ document.addEventListener("keydown",(event)=>{
             fireballs[fireballs.length-1].vel = new Vec(creatures[0].facing,0.0);
             fireballs[fireballs.length-1].facing = creatures[0].facing;
             player.pos.x -= player.facing*0.1;
-            anim_state = 3.0;
-            anim_time=0.0;
+            creatures[0].ani_state = 3.0;
+            creatures[0].ani_time=0.0;
         }
     }
 })
