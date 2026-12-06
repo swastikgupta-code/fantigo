@@ -120,6 +120,7 @@ class Capsule
         this.facing = 1.0;
         this.ani_state = 0.0;
         this.ani_time = 0.0;
+        this.mana = 100.0;
     }
     get a()
     {
@@ -458,20 +459,24 @@ function render(time)
     let delta_time = Math.min(time - last_time,0.05);
     creatures[0].ani_time += delta_time;
     creatures[0].update_vel();
+    for(let i=1;i<creatures.length;i++)
+    {
+        if(creatures[i].ani_state>1.5)
+        {
+            creatures[0].deplete_health(delta_time);
+        }
+    }
     for(let i = 0;i<creatures.length;i++)
     {
         if(creatures[i].ani_state>1.5 && i>0.0) continue;
         creatures[i].apply_physics(delta_time);
         creatures[i].move(delta_time);
-        if(i>0.5 && creatures[i].ani_state>1.5)
-        {
-            creatures[0].deplete_health(delta_time);
-        }
     }
-    creatures[0].deplete_health(delta_time);
+    creatures[0].mana += delta_time*10.0;
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
     {
-        creatures[0].ani_state = 0.0;
+        if(Math.abs(creatures[0].vel.x)<0.01)creatures[0].ani_state = 0.0;
+        else creatures[0].ani_state = 1.0;
     }
     for(let i = 0;i<creatures.length;i++)
     {
@@ -776,8 +781,9 @@ document.addEventListener("keydown",(event)=>{
     {
         if(event.repeat) return;
         keypressed[3] = true;
-        if(fireballs.length<5)
+        if(fireballs.length<5 && creatures[0].mana>=30.0)
         {
+            creatures[0].mana -= 30.0;
             fireballs.push(new Capsule(new Vec(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y),0.12,0.17,1.5707));
             fireballs[fireballs.length-1].vel = new Vec(creatures[0].facing,0.0);
             fireballs[fireballs.length-1].facing = creatures[0].facing;
