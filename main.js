@@ -476,7 +476,7 @@ function render(time)
         creatures[i].apply_physics(delta_time);
         creatures[i].move(delta_time);
     }
-    creatures[0].mana += delta_time*10.0;
+    if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
     {
         if(Math.abs(creatures[0].vel.x)<0.01)creatures[0].ani_state = 0.0;
