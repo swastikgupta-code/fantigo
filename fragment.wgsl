@@ -129,7 +129,7 @@ fn scene_sdf(p: vec3f) -> Hit
         }
         var fp = p-vec3f(u.fireballs[i].pos,0.0);
         fp.x *= u.fireballs[i].facing;
-        h = fireball(fp,0.2,0.3);
+        h = fireball(fp,u.fireballs[i].rad+0.08,0.3);
         if(h.dist<best.dist)
         {
             best = h;

@@ -440,6 +440,7 @@ async function init()
             }
         ]
     });
+    slime.vel = new Vec(0.3,0.0);
     create_environment();
     requestAnimationFrame(render);
 }
@@ -495,6 +496,21 @@ function render(time)
                 }
                 if(n.x < -0.5) creatures[j].blocked_dir[3] = true;
             }
+        }
+    }
+    for(let i = 1;i<creatures.length;i++)
+    {
+        if(creatures[i].vel.x>0.0 && creatures[i].blocked_dir[3])
+        {
+            creatures[i].vel.x*=-1.0;
+        }
+        if(creatures[i].vel.x<0.0 && creatures[i].blocked_dir[1])
+        {
+            creatures[i].vel.x*=-1.0;
+        }
+        if(!creatures[i].blocked_dir[2])
+        {
+            creatures[i].vel.x*=-1.0;
         }
     }
     for(let i =0;i<15;i++)
