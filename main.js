@@ -462,10 +462,12 @@ function render(time)
     }
     for(let i=1;i<creatures.length;i++)
     {
-        if(creatures[i].pos.sub(creatures[0].pos).length<1.0)
+        if(creatures[i].pos.sub(creatures[0].pos).length<1.7 && creatures[i].ani_state<0.5)
         {
             creatures[i].ani_state = 1.0;
-            creatures[i].vel = new Vec(0.0,0.0);
+            creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).normalize().scale(3.0);
+            console.log(creatures[i].vel.x);
+            console.log(creatures[i].vel.y);
         }
         if(creatures[i].ani_state>0.5) creatures[i].ani_time += delta_time;
     }
@@ -523,15 +525,15 @@ function render(time)
     }
     for(let i = 1;i<creatures.length;i++)
     {
-        if(creatures[i].vel.x>0.0 && creatures[i].blocked_dir[3])
+        if(creatures[i].vel.x>0.0 && creatures[i].blocked_dir[3] && creatures[i].ani_state<0.5)
         {
             creatures[i].vel.x*=-1.0;
         }
-        if(creatures[i].vel.x<0.0 && creatures[i].blocked_dir[1])
+        if(creatures[i].vel.x<0.0 && creatures[i].blocked_dir[1]&& creatures[i].ani_state<0.5)
         {
             creatures[i].vel.x*=-1.0;
         }
-        if(!creatures[i].blocked_dir[2])
+        if(!creatures[i].blocked_dir[2]&& creatures[i].ani_state<0.5)
         {
             creatures[i].vel.x*=-1.0;
         }

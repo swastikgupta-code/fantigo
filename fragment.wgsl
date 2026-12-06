@@ -444,8 +444,7 @@ fn slime(p: vec3f,r:f32,ani_state: f32,ani_time:f32) -> Hit
     var sp = p;
     if(ani_state>0.5)
     {
-        sp.x += ani_time*ani_time/10.0;  
-        sp.y += ani_time/5.0;  
+        
     }
     var bounce = sin(u.time*4.5);
     var squash = 1.0 + bounce*0.14;
