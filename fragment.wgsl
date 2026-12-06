@@ -115,20 +115,18 @@ fn scene_sdf(p: vec3f) -> Hit
     var height = 0.55;
     for(var i = 0;i<15;i++)
     {
-        var plat = u.platformers[i];
-        var d = sd_roundbox(p-vec3f(plat.xy,0.0),vec3f(0.65*plat.z,0.35*plat.w,height),0.03);
-        if(d<best.dist)
+        if(u.platformers[i].z<=0.01)
         {
-            best = Hit(d,20.0,i);
+            continue;
         }
-    }
-    for(var i = 0;i<15;i++)
-    {
-        var plat = u.platformers[i];
-        var d = sd_roundbox(p-vec3f(plat.xy,0.0),vec3f(0.65*plat.z,0.35*plat.w,height),0.03);
-        if(d<best.dist)
+        else
         {
-            best = Hit(d,20.0,i);
+            var plat = u.platformers[i];
+            var d = sd_roundbox(p-vec3f(plat.xy,0.0),vec3f(0.65*plat.z,0.35*plat.w,height),0.03);
+            if(d<best.dist)
+            {
+                best = Hit(d,20.0,i);
+            }
         }
     }
     for(var i = 0;i<15;i++)

@@ -526,12 +526,26 @@ function render(time)
             creatures[i].vel.x*=-1.0;
         }
     }
+    for(let i = platforms.length-1;i>-1;i--)
+    {
+        if(platforms[i].pos.sub(player.pos).length>=3.0)
+        {
+            platforms.splice(i,1);
+        }
+    }
     for(let i =0;i<platforms.length;i++)
     {
         data[8+i*4] = platforms[i].pos.x;
         data[9+i*4] = platforms[i].pos.y;
         data[10+i*4] = platforms[i].width;
         data[11+i*4] = platforms[i].height;
+    }
+    for(let i =platforms.length;i<15;i++)
+    {
+        data[8+i*4] = 0.0;
+        data[9+i*4] = 0.0;
+        data[10+i*4] = 0.0;
+        data[11+i*4] = 0.0;
     }
     if(creatures[0].vel.length <0.001 && creatures[0].vel.length >-0.001 && anim_state>0.5 && anim_state<1.5)
     {
