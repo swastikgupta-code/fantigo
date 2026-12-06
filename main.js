@@ -704,6 +704,8 @@ function render(time)
         data[i*8+134] = 0.0;
         data[i*8+135] = 0.0;
     }
+    data[247] = creatures[0].health;
+    data[248] = creatures[0].mana;
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();

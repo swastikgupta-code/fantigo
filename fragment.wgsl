@@ -36,7 +36,9 @@ struct Uniforms
     facing: f32,
     pad: f32,
     fireballs: array<Fireball,8>,
-    creatures: array<Creature,15>
+    creatures: array<Creature,15>,
+    health:f32,
+    mana:f32
 }
 struct Hit
 {
@@ -59,6 +61,18 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     var ro = vec3f(cam.x,cam.y+0.45,3.2);
     var rd = normalize(vec3f(world_uv,0.0)-ro);
     var t = 0.0;
+    var is_bar = false;
+    var bar_col = vec4f(0.0);
+    if(rectangle(-1.6,0.5,0.3,0.05,input_uv)>0.5 || rectangle(-1.6,0.35,0.3,0.05,input_uv)>0.5)
+    {
+        bar_col = vec4f(0.0,0.0,0.0,1.0);
+        is_bar=true;
+    }
+    if(rectangle(-1.6,0.5,0.3,0.05,input_uv)>0.5)
+    {
+        bar_col= vec4f(1.0,0.0,0.0,1.0);
+        is_bar = true;
+    }
     for(var i = 0;i<64;i++)
     {
         var p = ro + rd*t;
