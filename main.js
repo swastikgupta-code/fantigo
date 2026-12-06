@@ -458,7 +458,10 @@ function render(time)
     data[3] = delta_time;
     data[4] = mouse.x;
     data[5] = mouse.y;
-    creatures[0].blocked_dir = [false,false,false,false];
+    for(let i = 0;i<creatures.length;i++)
+    {
+        creatures[i].blocked_dir = [false,false,false,false];
+    }
     for(let j = 0;j<creatures.length;j++)
     {
         for(let i = 0;i<15;i++)
@@ -591,6 +594,7 @@ document.addEventListener("keydown",(event)=>{
         if(fireballs.length<5)
         {
             fireballs.push(new Capsule(new Vec(creatures[0].pos.x,creatures[0].pos.y),0.12,0.17,1.5707));
+            fireballs[fireballs.length-1].vel = new Vec(1.0,0.0);
         }
     }
 })
