@@ -503,10 +503,21 @@ function render(time)
     }
     for(var i = 0;i<fireballs.length;i++)
     {
-        if(fireballs[i].vel.length<=0.001)
+        if(fireballs[i].vel.length<=0.001 || fireballs[i].pos.sub(player.pos).length>=3.0)
         {
             fireballs.splice(i,1);
+            data[i*4+72] = 0.0;
+            data[i*4+73] = 0.0;
+            data[i*4+74] = 0.0;
+            data[i*4+75] = 0.0;
         }
+    }
+    for(var i = fireballs.length;i<5;i++)
+    {
+        data[i*4+72] = 0.0;
+        data[i*4+73] = 0.0;
+        data[i*4+74] = 0.0;
+        data[i*4+75] = 0.0;
     }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
