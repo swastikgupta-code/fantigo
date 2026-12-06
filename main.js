@@ -473,6 +473,10 @@ function render(time)
             creatures[i].ani_state = 1.0;
             creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec(0.0,1.1)).normalize().scale(1.8);
         }
+        if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && Math.abs(creatures[i].pos.sub(creatures[0].pos).x)<0.02)
+        {
+            creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).normalize().scale(1.8);
+        }
         if(creatures[i].ani_state>0.5) creatures[i].ani_time += delta_time;
         if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && creatures[i].pos.sub(creatures[0].pos).length<0.3)
         {
@@ -762,7 +766,7 @@ document.addEventListener("keydown",(event)=>{
         keypressed[3] = true;
         if(fireballs.length<5)
         {
-            fireballs.push(new Capsule(new Vec(creatures[0].pos.x+player.facing*0.4,creatures[0].pos.y),0.12,0.17,1.5707));
+            fireballs.push(new Capsule(new Vec(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y),0.12,0.17,1.5707));
             fireballs[fireballs.length-1].vel = new Vec(creatures[0].facing,0.0);
             fireballs[fireballs.length-1].facing = creatures[0].facing;
             player.pos.x -= player.facing*0.1;
