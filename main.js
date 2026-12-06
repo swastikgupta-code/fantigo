@@ -647,7 +647,7 @@ function render(time)
     {
         data[i*4+132] = creatures[i].pos.x;
         data[i*4+133] = creatures[i].pos.y;
-        data[i*4+134] = 0.0;
+        data[i*4+134] = creatures[i].rad;
         data[i*4+135] = 0.0;
     }
     for(let i = creatures.length;i<15;i++)

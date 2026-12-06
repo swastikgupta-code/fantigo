@@ -16,7 +16,7 @@ struct Fireball
 struct Creature
 {
     pos: vec2f,
-    pad1: f32,
+    rad: f32,
     pad2: f32
 }
 struct Uniforms
@@ -131,6 +131,10 @@ fn scene_sdf(p: vec3f) -> Hit
     }
     for(var i = 0;i<15;i++)
     {
+        if(u.creatures[i].rad<=0.0)
+        {
+            continue;
+        }
         h = slime(p-vec3f(u.creatures[i].pos.x-0.04,u.creatures[i].pos.y-0.02,0.0),0.2);
         if(h.dist<best.dist)
         {
