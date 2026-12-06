@@ -608,12 +608,23 @@ function render(time)
 }
 function create_environment()
 {
+    let prev_y = 0.0;
     for(let i = 0;i<15;i++)
     {
+        let y =0.0;
+        if(i==0)
+        {
+            y = -1.2;
+        }
+        else
+        {
+            if(Math.random()<0.5) y = prev_y+0.5;
+            else y = prev_y-0.5;
+        }
+        prev_y = y;
         let x = i*2.6-1.0;
-        let y = i*0.3-1.2;
         let width = 2.0;
-        let height = i+1.0;
+        let height = 1.0;
         platforms.push(new Platformer(new Vec(x,y),width,height));
         creatures.push(new Capsule(new Vec(x,y+height),0.12,0.24,1.5707));
         creatures[creatures.length-1].vel = new Vec(0.6,0.0);
