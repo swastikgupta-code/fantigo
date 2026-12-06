@@ -474,7 +474,7 @@ function render(time)
             creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec(0.0,1.1)).normalize().scale(1.8);
         }
         if(creatures[i].ani_state>0.5) creatures[i].ani_time += delta_time;
-        if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && creatures[i].is_colliding(creatures[0]).hit)
+        if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && creatures[i].pos.sub(creatures[0].pos).length<0.3)
         {
             creatures[i].ani_state = 2.0;
             creatures[i].pos = creatures[0].pos;

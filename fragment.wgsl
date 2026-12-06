@@ -451,9 +451,35 @@ fn slime(p: vec3f,r:f32,ani_state: f32,ani_time:f32,dis_to_player:f32) -> Hit
         hp.z = hpXZ.y;
         hp = hp*(2.0*dis_to_player+1.0);
         var res = hero(hp);
+        if(dis_to_player>0.1)
+        {
+            let sli = slime2(p,r);
+            if(res.dist>sli.dist)
+            {
+                res = sli;
+            }
+        }
         res.mat_id = 21.0;
         return res;
     }
+    var bounce = sin(u.time*4.5);
+    var squash = 1.0 + bounce*0.14;
+    var strech = 1.0/sqrt(squash);
+    sp.y += r*0.5;
+    sp = vec3f(sp.x/strech,sp.y/squash,sp.z/strech);
+    sp.y -= r*0.5;
+    sp.x += sin(sp.y*10.0+u.time*6.0)*0.015;
+    var base = sd_sphere(r,sp*vec3f(0.85,1.15,0.85));
+    var top = sd_sphere(r*0.72,sp-vec3f(0.0,r*0.35,0.0));
+    var body = min(base,top);
+    var floor_cut = -(sp.y+r*0.45);
+    body = max(floor_cut,body);
+    var res = Hit(body,21.0,-1);
+    return res;
+}
+fn slime2(p: vec3f,r:f32) -> Hit
+{
+    var sp = p;
     var bounce = sin(u.time*4.5);
     var squash = 1.0 + bounce*0.14;
     var strech = 1.0/sqrt(squash);
