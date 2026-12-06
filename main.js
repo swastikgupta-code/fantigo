@@ -529,20 +529,25 @@ function render(time)
     }
     for(let i = platforms.length-1;i>-1;i--)
     {
-        if(platforms[i].pos.sub(player.pos).length>=3.0)
+        if(platforms[i].pos.sub(player.pos).length>=10.0)
         {
-            if(platforms[i].pos.x<last_platfrom.pos.x)
-            {
-                last_platfrom = platforms[i];
-            }
-            if(platforms[i].pos.x>first_platform.pos.x)
-            {
-                first_platform = platforms[i];
-            }
             platforms.splice(i,1);
         }
     }
-    if(last_platfrom.pos.sub(player.pos).length<3.0)
+    last_platfrom = platforms[0];
+    first_platform = platforms[0];
+    for(let i = 0;i<platforms.length;i++)
+    {
+        if(platforms[i].pos.x>=last_platfrom.pos.x)
+        {
+            last_platfrom = platforms[i];
+        }
+        if(platforms[i].pos.x<=first_platform.pos.x)
+        {
+            first_platform = platforms[i];
+        }
+    }
+    if(last_platfrom.pos.sub(player.pos).length<10.0)
     {
         let y = last_platfrom.pos.y;
         if(Math.random()<0.5) y -= 0.5;
@@ -550,13 +555,13 @@ function render(time)
         platforms.push(new Platformer(new Vec(2.6+last_platfrom.pos.x,y),2.0,1.0));
         last_platfrom = platforms[platforms.length-1];
     }
-    if(first_platform.pos.sub(player.pos).length<3.0)
+    if(first_platform.pos.sub(player.pos).length<10.0)
     {
         let y = first_platform.pos.y;
         if(Math.random()<0.5) y -= 0.5;
         else y+=0.5;
-        platforms.push(new Platformer(new Vec(first_platfrom.pos.x-2.6,y),2.0,1.0));
-        first_platfrom = platforms[platforms.length-1];
+        platforms.push(new Platformer(new Vec(first_platform.pos.x-2.6,y),2.0,1.0));
+        first_platform = platforms[platforms.length-1];
     }
     for(let i =0;i<platforms.length;i++)
     {
@@ -631,6 +636,13 @@ function render(time)
     {
         data[i*4+132] = creatures[i].pos.x;
         data[i*4+133] = creatures[i].pos.y;
+        data[i*4+134] = 0.0;
+        data[i*4+135] = 0.0;
+    }
+    for(let i = creatures.length;i<15;i++)
+    {
+        data[i*4+132] = 0.0;
+        data[i*4+133] = 0.0;
         data[i*4+134] = 0.0;
         data[i*4+135] = 0.0;
     }
