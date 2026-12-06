@@ -501,6 +501,10 @@ function render(time)
         data[10+i*4] = platforms[i].width;
         data[11+i*4] = platforms[i].height;
     }
+    if(creatures[0].vel.length <0.001 && creatures[0].vel.length >-0.001 && anim_state>0.5 && anim_state<1.5)
+    {
+        anim_state = 0.0;
+    }
     data[6] = creatures[0].pos.x;
     data[7] = creatures[0].pos.y;
     data[68] = anim_state;
@@ -610,12 +614,10 @@ document.addEventListener("keyup",(event)=>{
     if(event.code=="KeyA")
     {
         keypressed[0] = false;
-        anim_state=0.0;
     } 
     if(event.code=="KeyD")
     {
         keypressed[1] = false;
-        anim_state=0.0;
     }
     if(event.code=="Space")
     {
