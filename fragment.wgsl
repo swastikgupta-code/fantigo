@@ -307,6 +307,11 @@ fn sd_rect(p: vec2f,width: f32,height: f32,skew: f32) -> f32
     closest = min(closest,side);
     return sqrt(closest.x)*sign(-closest.y);
 }
+fn smin(a: f32,b: f32,t: f32)-> f32
+{
+    let h = clamp(0.5+0.5*(b-a)/t,0.0,1.0);
+    return mix(b,a,h)-t*h*(1.0-h);
+}
 fn platformer(p: vec3f, norm: vec3f,plat: vec4f) -> vec3f
 {
     var height = 0.35* plat.w;
@@ -450,15 +455,20 @@ fn slime(p: vec3f,r:f32,ani_state: f32,ani_time:f32,dis_to_player:f32) -> Hit
         hp.x = hpXZ.x;
         hp.z = hpXZ.y;
         hp = hp*(2.0*dis_to_player+1.0);
+        let impact = exp(-ani_time*3.5)+sin(ani_time*24.0)*0.16;
+        let wobble = sin(u.time*7.0+hp.y*6.0)*0.04;
+        let squash = 1.0+impact+wobble;
+        let stretch = 1.0/sqrt(max(squash,0.4));
+        hp.y += 0.35;
+        hp = vec3f(hp.x/stretch,hp.y/squash,hp.z/stretch);
+        hp.y -= 0.35;
+        hp.x += sin(hp.y*11.0-u.time*8.0)*0.032;
+        hp.y += sin(hp.x*12.0+u.time*7.5)*0.02;
+        hp.z += cos(hp.y*9.0+u.time*6.5)*0.025;
         var res = hero(hp);
-        if(dis_to_player>0.1)
-        {
-            let sli = slime2(p,r);
-            if(res.dist>sli.dist)
-            {
-                res = sli;
-            }
-        }
+        res.dist /= (2.0*dis_to_player+1.0);
+        let sli = slime2(p,r);
+        res.dist = smin(res.dist,sli.dist,0.14);
         res.mat_id = 21.0;
         return res;
     }
