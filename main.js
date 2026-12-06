@@ -529,10 +529,16 @@ function render(time)
     }
     for(let i = platforms.length-1;i>-1;i--)
     {
-        if(platforms[i].pos.sub(player.pos).length>=10.0)
+        if(Math.abs(platforms[i].pos.sub(player.pos).x)>=10.0)
         {
-            creatures.splice(i+1,1);
             platforms.splice(i,1);
+        }
+    }
+    for(let i = creatures.length-1;i>0;i--)
+    {
+        if(Math.abs(creatures[i].pos.sub(player.pos).x)>=10.0)
+        {
+            creatures.splice(i,1);
         }
     }
     last_platfrom = platforms[0];
@@ -548,7 +554,7 @@ function render(time)
             first_platform = platforms[i];
         }
     }
-    if(last_platfrom.pos.sub(player.pos).length<9.0)
+    if(Math.abs(last_platfrom.pos.sub(player.pos).x)<9.0)
     {
         let y = last_platfrom.pos.y;
         if(Math.random()<0.5) y -= 0.5;
@@ -558,7 +564,7 @@ function render(time)
         last_platfrom = platforms[platforms.length-1];
         creatures[creatures.length-1].vel = new Vec(0.6,0.0);
     }
-    if(first_platform.pos.sub(player.pos).length<9.0)
+    if(Math.abs(first_platform.pos.sub(player.pos).x)<9.0)
     {
         let y = first_platform.pos.y;
         if(Math.random()<0.5) y -= 0.5;
