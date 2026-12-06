@@ -467,7 +467,7 @@ function render(time)
     }
     for(let j = 0;j<creatures.length;j++)
     {
-        for(let i = 0;i<15;i++)
+        for(let i = 0;i<platforms.length;i++)
         {
             if (creatures[j].is_colliding_platform(platforms[i]))
             {
@@ -512,7 +512,7 @@ function render(time)
             creatures[i].vel.x*=-1.0;
         }
     }
-    for(let i =0;i<15;i++)
+    for(let i =0;i<platforms.length;i++)
     {
         data[8+i*4] = platforms[i].pos.x;
         data[9+i*4] = platforms[i].pos.y;
@@ -535,6 +535,7 @@ function render(time)
             if(fireballs[i].is_colliding(creatures[j]).hit)
             {
                 creatures[j].health -= 50.0;
+                creatures[j].pos.x += 0.2*fireballs[i].facing;
                 fireballs[i].vel = new Vec(0.0,0.0);
             }
         }
@@ -649,6 +650,7 @@ document.addEventListener("keydown",(event)=>{
             fireballs.push(new Capsule(new Vec(creatures[0].pos.x,creatures[0].pos.y),0.12,0.17,1.5707));
             fireballs[fireballs.length-1].vel = new Vec(creatures[0].facing,0.0);
             fireballs[fireballs.length-1].facing = creatures[0].facing;
+            player.pos.x -= player.facing*0.1;
         }
     }
 })
