@@ -339,6 +339,11 @@ class Capsule
         let normal = dis>0 ? bestp2.sub(bestp1).scale(1/dis) : null;
         return { hit: true, dist: dis,depth: r-dis,normal: normal};
     }
+    deplete_health(delta_time)
+    {
+        this.health -= (delta_time*20.0);
+        if(this.health<=0.0) game_over=true;
+    }
 }
 class Platformer
 {
@@ -395,6 +400,7 @@ let can_x_control = true;
 let jumps = 0;
 let fireballs = [];
 let creatures = [player];
+let game_over = false;
 let last_platfrom,first_platform;
 async function init()
 {
@@ -446,6 +452,7 @@ async function init()
 }
 function render(time)
 {
+    if(game_over) return;
     time = time * 0.001;
     if(last_time==0.0) last_time = time;
     let delta_time = Math.min(time - last_time,0.05);
@@ -456,7 +463,12 @@ function render(time)
         if(creatures[i].ani_state>1.5 && i>0.0) continue;
         creatures[i].apply_physics(delta_time);
         creatures[i].move(delta_time);
+        if(i>0.5 && creatures[i].ani_state>1.5)
+        {
+            creatures[0].deplete_health(delta_time);
+        }
     }
+    creatures[0].deplete_health(delta_time);
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
     {
         creatures[0].ani_state = 0.0;
