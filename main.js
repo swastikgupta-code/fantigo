@@ -241,7 +241,7 @@ class Capsule
                 sdfd = Sdf.para(Vec.mix(pa,pb,d),width,height,skew);
             }
         }
-        return Math.min(sdfc,sdfd) < this.rad;
+        return Math.min(sdfc,sdfd) <= this.rad+0.005;
     }
     is_colliding_rect(cen,width,height)
     {
