@@ -648,7 +648,11 @@ function render(time)
         data[i*4+132] = creatures[i].pos.x;
         data[i*4+133] = creatures[i].pos.y;
         data[i*4+134] = creatures[i].rad;
-        data[i*4+135] = 0.0;
+        data[i*4+135] = creatures[i].ani_state;
+        data[i*4+136] = creatures[i].ani_time;
+        data[i*4+137] = 0.0;
+        data[i*4+138] = 0.0;
+        data[i*4+139] = 0.0;
     }
     for(let i = creatures.length;i<15;i++)
     {
@@ -656,6 +660,10 @@ function render(time)
         data[i*4+133] = 0.0;
         data[i*4+134] = 0.0;
         data[i*4+135] = 0.0;
+        data[i*4+136] = 0.0;
+        data[i*4+137] = 0.0;
+        data[i*4+138] = 0.0;
+        data[i*4+139] = 0.0;
     }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();

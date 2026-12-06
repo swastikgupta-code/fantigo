@@ -9,15 +9,19 @@ struct Fireball
     rad: f32,
     height: f32,
     facing: f32,
-    ani_state: f32,
+    pad1: f32,
     pad2: f32,
-    pad3: f32,
+    pad3: f32
 }
 struct Creature
 {
     pos: vec2f,
     rad: f32,
-    pad2: f32
+    ani_state: f32,
+    ani_time: f32,
+    pad1: f32,
+    pad2: f32,
+    pad3: f32
 }
 struct Uniforms
 {
