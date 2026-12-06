@@ -579,7 +579,10 @@ document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyF")
     {
         keypressed[3] = true;
-        fireballs.push(new Capsule(new Vec(player.pos.x,player.pos.y),0.12,0.17,1.5707));
+        if(fireballs.length<5)
+        {
+            fireballs.push(new Capsule(new Vec(player.pos.x,player.pos.y),0.12,0.17,1.5707));
+        }
     }
 })
 document.addEventListener("keyup",(event)=>{
