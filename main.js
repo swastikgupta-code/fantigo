@@ -563,8 +563,13 @@ function render(time)
         data[i*8+78] = 0.0;
         data[i*8+79] = 0.0;
     }
-    data[136] = slime.pos.x;
-    data[137] = slime.pos.y;
+    for(let i = 1;i<creatures.length;i++)
+    {
+        data[i*4+132] = creatures[i].pos.x;
+        data[i*4+133] = creatures[i].pos.y;
+        data[i*4+134] = 0.0;
+        data[i*4+135] = 0.0;
+    }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
@@ -595,6 +600,7 @@ function create_environment()
         let width = 2.0;
         let height = i+1.0;
         platforms.push(new Platformer(new Vec(x,y),width,height));
+        creatures.push(new Capsule(new Vec(x,y+height),0.12,0.24,1.5707));
     }
 }
 document.addEventListener("mousemove",(event)=>{

@@ -13,6 +13,12 @@ struct Fireball
     pad2: f32,
     pad3: f32,
 }
+struct Creature
+{
+    pos: vec2f,
+    pad1: f32,
+    pad2: f32
+}
 struct Uniforms
 {
     aspect: vec2f,
@@ -26,7 +32,7 @@ struct Uniforms
     facing: f32,
     pad: f32,
     fireballs: array<Fireball,8>,
-    slime: vec2f
+    creatures: array<Creature,15>
 }
 struct Hit
 {
@@ -116,10 +122,22 @@ fn scene_sdf(p: vec3f) -> Hit
             best = Hit(d,20.0,i);
         }
     }
-    h = slime(p-vec3f(u.slime.x-0.04,u.slime.y-0.02,0.0),0.2);
-    if(h.dist<best.dist)
+    for(var i = 0;i<15;i++)
     {
-        best = h;
+        var plat = u.platformers[i];
+        var d = sd_roundbox(p-vec3f(plat.xy,0.0),vec3f(0.65*plat.z,0.35*plat.w,height),0.03);
+        if(d<best.dist)
+        {
+            best = Hit(d,20.0,i);
+        }
+    }
+    for(var i = 0;i<15;i++)
+    {
+        h = slime(p-vec3f(u.creatures[i].pos.x-0.04,u.creatures[i].pos.y-0.02,0.0),0.2);
+        if(h.dist<best.dist)
+        {
+            best = h;
+        }
     }
     for(var i = 0;i<5;i++)
     {
