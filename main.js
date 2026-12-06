@@ -531,6 +531,7 @@ function render(time)
     {
         if(platforms[i].pos.sub(player.pos).length>=10.0)
         {
+            creatures.splice(i+1,1);
             platforms.splice(i,1);
         }
     }
@@ -547,21 +548,25 @@ function render(time)
             first_platform = platforms[i];
         }
     }
-    if(last_platfrom.pos.sub(player.pos).length<10.0)
+    if(last_platfrom.pos.sub(player.pos).length<9.0)
     {
         let y = last_platfrom.pos.y;
         if(Math.random()<0.5) y -= 0.5;
         else y+=0.5;
         platforms.push(new Platformer(new Vec(2.6+last_platfrom.pos.x,y),2.0,1.0));
+        creatures.push(new Capsule(new Vec(2.6+last_platfrom.pos.x,y+0.3),0.12,0.24,1.5707));
         last_platfrom = platforms[platforms.length-1];
+        creatures[creatures.length-1].vel = new Vec(0.6,0.0);
     }
-    if(first_platform.pos.sub(player.pos).length<10.0)
+    if(first_platform.pos.sub(player.pos).length<9.0)
     {
         let y = first_platform.pos.y;
         if(Math.random()<0.5) y -= 0.5;
         else y+=0.5;
         platforms.push(new Platformer(new Vec(first_platform.pos.x-2.6,y),2.0,1.0));
+        creatures.push(new Capsule(new Vec(first_platform.pos.x-2.6,y+0.3),0.12,0.24,1.5707));
         first_platform = platforms[platforms.length-1];
+        creatures[creatures.length-1].vel = new Vec(0.6,0.0);
     }
     for(let i =0;i<platforms.length;i++)
     {
@@ -725,7 +730,7 @@ document.addEventListener("keydown",(event)=>{
         keypressed[3] = true;
         if(fireballs.length<5)
         {
-            fireballs.push(new Capsule(new Vec(creatures[0].pos.x+player.facing*0.4,creatures[0].pos.y+0.1),0.12,0.17,1.5707));
+            fireballs.push(new Capsule(new Vec(creatures[0].pos.x+player.facing*0.4,creatures[0].pos.y),0.12,0.17,1.5707));
             fireballs[fireballs.length-1].vel = new Vec(creatures[0].facing,0.0);
             fireballs[fireballs.length-1].facing = creatures[0].facing;
             player.pos.x -= player.facing*0.1;
