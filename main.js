@@ -110,7 +110,7 @@ class Capsule
     constructor(pos,r,h,a)
     {
         this.pos = pos;
-        this.vel = new Vec(1.0,0.0);
+        this.vel = new Vec(0.0,0.0);
         this.rad = r;
         this.height = h;
         this.an = a;
@@ -391,7 +391,7 @@ let jumps = 0;
 let anim_state = 0.0;
 let anim_time = 0.0;
 let fireballs = [];
-let creatures = [player];
+let creatures = [player,slime];
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -446,7 +446,7 @@ function render(time)
     if(last_time==0.0) last_time = time;
     let delta_time = Math.min(time - last_time,0.05);
     anim_time += delta_time;
-    player.update_vel();
+    creatures[0].update_vel();
     for(let i = 0;i<creatures.length;i++)
     {
         creatures[i].apply_physics(delta_time);
@@ -458,39 +458,42 @@ function render(time)
     data[3] = delta_time;
     data[4] = mouse.x;
     data[5] = mouse.y;
-    player.blocked_dir = [false,false,false,false];
-    for(let i = 0;i<15;i++)
+    creatures[0].blocked_dir = [false,false,false,false];
+    for(let j = 0;j<creatures.length;j++)
     {
-        if (player.is_colliding_platform(platforms[i]))
+        for(let i = 0;i<15;i++)
         {
-            let closest = player.get_closest(platforms[i]);
-            let min_sdf = closest[1];
-            let playerpos = closest[0];
-            let small = 0.01;
-            let dx = platforms[i].sdf(playerpos.add(new Vec(small,0))) - platforms[i].sdf(playerpos.sub(new Vec(small,0)));
-            let dy = platforms[i].sdf(playerpos.add(new Vec(0,small))) - platforms[i].sdf(playerpos.sub(new Vec(0,small)));
-            let n = new Vec(dx,dy).normalize();
-            if(min_sdf<player.rad) player.pos = player.pos.add(n.scale(player.rad-min_sdf))
-            if(n.y < -0.5) player.blocked_dir[0] = true;
-            if(n.x > 0.5) player.blocked_dir[1] = true;
-            if(n.y > 0.5)
+            if (creatures[j].is_colliding_platform(platforms[i]))
             {
-                player.blocked_dir[2] = true;
-                if(player.vel.y<=0.0) 
+                let closest = creatures[j].get_closest(platforms[i]);
+                let min_sdf = closest[1];
+                let playerpos = closest[0];
+                let small = 0.01;
+                let dx = platforms[i].sdf(playerpos.add(new Vec(small,0))) - platforms[i].sdf(playerpos.sub(new Vec(small,0)));
+                let dy = platforms[i].sdf(playerpos.add(new Vec(0,small))) - platforms[i].sdf(playerpos.sub(new Vec(0,small)));
+                let n = new Vec(dx,dy).normalize();
+                if(min_sdf<creatures[j].rad) creatures[j].pos = creatures[j].pos.add(n.scale(creatures[j].rad-min_sdf))
+                if(n.y < -0.5) creatures[j].blocked_dir[0] = true;
+                if(n.x > 0.5) creatures[j].blocked_dir[1] = true;
+                if(n.y > 0.5)
                 {
-                    jumps = 0;
-                    if(anim_state>1.5 && anim_state<2.5) anim_state = 0.0;
+                    creatures[j].blocked_dir[2] = true;
+                    if(creatures[j].vel.y<=0.0) 
+                    {
+                        jumps = 0;
+                        if(anim_state>1.5 && anim_state<2.5) anim_state = 0.0;
+                    }
                 }
+                if(n.x < -0.5) creatures[j].blocked_dir[3] = true;
             }
-            if(n.x < -0.5) player.blocked_dir[3] = true;
+            data[8+i*4] = platforms[i].pos.x;
+            data[9+i*4] = platforms[i].pos.y;
+            data[10+i*4] = platforms[i].width;
+            data[11+i*4] = platforms[i].height;
         }
-        data[8+i*4] = platforms[i].pos.x;
-        data[9+i*4] = platforms[i].pos.y;
-        data[10+i*4] = platforms[i].width;
-        data[11+i*4] = platforms[i].height;
     }
-    data[6] = player.pos.x;
-    data[7] = player.pos.y;
+    data[6] = creatures[0].pos.x;
+    data[7] = creatures[0].pos.y;
     data[68] = anim_state;
     data[69] = anim_time;
     for(let i = 0;i<fireballs.length;i++)
@@ -507,7 +510,7 @@ function render(time)
     }
     for(let i = 0;i<fireballs.length;i++)
     {
-        if(fireballs[i].vel.length<=0.001 || fireballs[i].pos.sub(player.pos).length>=3.0)
+        if(fireballs[i].vel.length<=0.001 || fireballs[i].pos.sub(creatures[0].pos).length>=3.0)
         {
             fireballs.splice(i,1);
             data[i*4+72] = 0.0;
@@ -587,7 +590,7 @@ document.addEventListener("keydown",(event)=>{
         keypressed[3] = true;
         if(fireballs.length<5)
         {
-            fireballs.push(new Capsule(new Vec(player.pos.x,player.pos.y),0.12,0.17,1.5707));
+            fireballs.push(new Capsule(new Vec(creatures[0].pos.x,creatures[0].pos.y),0.12,0.17,1.5707));
         }
     }
 })
