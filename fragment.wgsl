@@ -68,10 +68,23 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
         bar_col = vec4f(0.0,0.0,0.0,1.0);
         is_bar=true;
     }
-    if(rectangle(-1.6,0.5,0.3,0.05,input_uv)>0.5)
+    var w = (u.health/100.0)*0.28;
+    var x = -1.6-(1.0-(u.health/100.0))*0.28;
+    if(rectangle(x,0.5,w,0.03,input_uv)>0.5)
     {
         bar_col= vec4f(1.0,0.0,0.0,1.0);
         is_bar = true;
+    }
+    w = (u.mana/100.0)*0.28;
+    x = -1.6-(1.0-(u.mana/100.0))*0.28;
+    if(rectangle(x,0.35,w,0.03,input_uv)>0.5)
+    {
+        bar_col= vec4f(0.0,0.0,1.0,1.0);
+        is_bar = true;
+    }
+    if(is_bar)
+    { 
+        return bar_col;
     }
     for(var i = 0;i<64;i++)
     {
