@@ -469,6 +469,8 @@ fn slime(p: vec3f,r:f32,ani_state: f32,ani_time:f32,dis_to_player:f32) -> Hit
         res.dist /= (2.0*dis_to_player+1.0);
         let sli = slime2(p,r);
         res.dist = smin(res.dist,sli.dist,0.14);
+        let ripple = sin(p.x*22.0+u.time*9.0)*cos(p.y*20.0-u.time*7.0)*0.008;
+        res.dist -= (0.022+ripple);
         res.mat_id = 21.0;
         return res;
     }
