@@ -395,6 +395,7 @@ let anim_state = 0.0;
 let anim_time = 0.0;
 let fireballs = [];
 let creatures = [player];
+let last_platfrom,first_platform;
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -495,7 +496,7 @@ function render(time)
                             jumps = 0;
                             if(anim_state>1.5 && anim_state<2.5)
                             {
-                                if(creatures[j]<0.001 && creatures[j]>-0.001)
+                                if(creatures[j].vel.x<0.001 && creatures[j].vel.x>-0.001)
                                 {
                                     anim_state = 0.0;
                                 }
@@ -530,8 +531,32 @@ function render(time)
     {
         if(platforms[i].pos.sub(player.pos).length>=3.0)
         {
+            if(platforms[i].pos.x<last_platfrom.pos.x)
+            {
+                last_platfrom = platforms[i];
+            }
+            if(platforms[i].pos.x>first_platform.pos.x)
+            {
+                first_platform = platforms[i];
+            }
             platforms.splice(i,1);
         }
+    }
+    if(last_platfrom.pos.sub(player.pos).length<3.0)
+    {
+        let y = last_platfrom.pos.y;
+        if(Math.random()<0.5) y -= 0.5;
+        else y+=0.5;
+        platforms.push(new Platformer(new Vec(2.6+last_platfrom.pos.x,y),2.0,1.0));
+        last_platfrom = platforms[platforms.length-1];
+    }
+    if(first_platform.pos.sub(player.pos).length<3.0)
+    {
+        let y = first_platform.pos.y;
+        if(Math.random()<0.5) y -= 0.5;
+        else y+=0.5;
+        platforms.push(new Platformer(new Vec(first_platfrom.pos.x-2.6,y),2.0,1.0));
+        first_platfrom = platforms[platforms.length-1];
     }
     for(let i =0;i<platforms.length;i++)
     {
@@ -653,6 +678,8 @@ function create_environment()
         creatures.push(new Capsule(new Vec(x,y+height),0.12,0.24,1.5707));
         creatures[creatures.length-1].vel = new Vec(0.6,0.0);
     }
+    last_platfrom = platforms[14];
+    first_platform = platforms[0];
 }
 document.addEventListener("mousemove",(event)=>{
     const aspect = window.innerWidth/window.innerHeight;
