@@ -759,6 +759,7 @@ function create_environment()
         creatures.push(new Capsule(new Vec(x,y+height),0.12,0.24,1.5707));
         creatures[creatures.length-1].vel = new Vec(0.6,0.0);
     }
+    creatures.splice(1,1);
     last_platfrom = platforms[14];
     first_platform = platforms[0];
 }
