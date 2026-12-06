@@ -146,8 +146,8 @@ class Capsule
                 skew = platform.para.s;
                 cen = platform.para.pos;
             }
-            let a = new Vec(this.pos.x,this.pos.y-this.height*0.5);
-            let b = new Vec(this.pos.x,this.pos.y+this.height*0.5);
+            let a = this.a;
+            let b = this.b;
             let pa = cen.sub(a);
             let pb = cen.sub(b);
             let t0 = 0.0;
@@ -206,8 +206,8 @@ class Capsule
     }
     is_colliding_para(cen,width,height,skew)
     {
-        let a = new Vec(this.pos.x,this.pos.y-this.height*0.5);
-        let b = new Vec(this.pos.x,this.pos.y+this.height*0.5);
+        let a = this.a;
+        let b = this.b;
         let pa = cen.sub(a);
         let pb = cen.sub(b);
         if(Colliders.is_inside_para(pa,width,height,skew) || Colliders.is_inside_para(pb,width,height,skew))
@@ -386,7 +386,7 @@ let gravity = 1.2;
 let platforms = [];
 let can_y_control = true;
 let can_x_control = true;
-let slime = new Capsule(new Vec(1.44,0.05),0.13,0.24,1.5707);
+let slime = new Capsule(new Vec(1.44,0.5),0.13,0.24,1.5707);
 let jumps = 0;
 let anim_state = 0.0;
 let anim_time = 0.0;
@@ -511,7 +511,7 @@ function render(time)
         data[i*4+74] = fireballs[i].r;
         data[i*4+75] = fireballs[i].height;
     }
-    for(let i = 0;i<fireballs.length;i++)
+    for(let i = fireballs.length-1;i>-1;i--)
     {
         if(fireballs[i].vel.length<=0.001 || fireballs[i].pos.sub(creatures[0].pos).length>=3.0)
         {
@@ -583,6 +583,7 @@ document.addEventListener("keydown",(event)=>{
     } 
     if(event.code=="Space" && jumps<2) 
     {
+        if(event.repeat) return;
         keypressed[2] = true;
         jumps += 1;
         if(anim_state>2.5 || anim_state<1.5) anim_time=0.0;
@@ -590,6 +591,7 @@ document.addEventListener("keydown",(event)=>{
     }
     if(event.code=="KeyF")
     {
+        if(event.repeat) return;
         keypressed[3] = true;
         if(fireballs.length<5)
         {
