@@ -3,6 +3,13 @@ struct VertexOutput
     @builtin(position) pos: vec4f,
     @location(0) ndc: vec2f
 }
+struct Fireball
+{
+    pos: vec2f,
+    rad: f32,
+    height: f32,
+    facing: f32
+}
 struct Uniforms
 {
     aspect: vec2f,
@@ -13,8 +20,9 @@ struct Uniforms
     platformers : array<vec4f,15>,
     anim_state : f32,
     anim_time: f32,
-    pad: vec2f,
-    fireballs: array<vec4f,5>,
+    facing: f32,
+    pad: f32,
+    fireballs: array<Fireball,5>,
     slime: vec2f
 }
 struct Hit
@@ -86,6 +94,7 @@ fn scene_sdf(p: vec3f) -> Hit
 {
     var best = Hit(10000.0,0.0,-1);
     var hp = p - vec3f(u.player,0.0);
+    hp.x *= u.facing;
     var hpXZ = rot_mat(0.22) * hp.xz;
     hp.x = hpXZ.x;
     hp.z = hpXZ.y;
@@ -111,11 +120,11 @@ fn scene_sdf(p: vec3f) -> Hit
     }
     for(var i = 0;i<5;i++)
     {
-        if(u.fireballs[i][2]<=0.0)
+        if(u.fireballs[i].rad<=0.0)
         {
             continue;
         }
-        h = fireball(p-vec3f(u.fireballs[i].x,u.fireballs[i].y,0.0),0.2,0.3);
+        h = fireball(p-vec3f(u.fireballs[i].pos,0.0),0.2,0.3);
         if(h.dist<best.dist)
         {
             best = h;

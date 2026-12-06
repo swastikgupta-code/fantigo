@@ -116,6 +116,7 @@ class Capsule
         this.an = a;
         this.blocked_dir = [false,false,false,false];
         this.r = r;
+        this.facing = 1.0;
     }
     get a()
     {
@@ -248,6 +249,8 @@ class Capsule
     }
     move(delta_time)
     {
+        if(this.vel.x<0.0) this.facing = -1.0;
+        if(this.vel.x>0.0) this.facing = 1.0;
         this.pos = this.pos.add(this.vel.scale(delta_time));
     }
     update_vel()
@@ -447,11 +450,6 @@ function render(time)
     let delta_time = Math.min(time - last_time,0.05);
     anim_time += delta_time;
     creatures[0].update_vel();
-    for(let i = 0;i<creatures.length;i++)
-    {
-        creatures[i].apply_physics(delta_time);
-        creatures[i].move(delta_time);
-    }
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
     data[2] = time;
@@ -501,6 +499,11 @@ function render(time)
         data[10+i*4] = platforms[i].width;
         data[11+i*4] = platforms[i].height;
     }
+    for(let i = 0;i<creatures.length;i++)
+    {
+        creatures[i].apply_physics(delta_time);
+        creatures[i].move(delta_time);
+    }
     if(creatures[0].vel.length <0.001 && creatures[0].vel.length >-0.001 && anim_state>0.5 && anim_state<1.5)
     {
         anim_state = 0.0;
@@ -509,6 +512,7 @@ function render(time)
     data[7] = creatures[0].pos.y;
     data[68] = anim_state;
     data[69] = anim_time;
+    data[70] = creatures[0].facing;
     for(let i = 0;i<fireballs.length;i++)
     {
         if(fireballs[i].is_colliding(slime).hit)
@@ -516,31 +520,34 @@ function render(time)
             fireballs[i].vel = new Vec(0.0,0.0);
         }
         fireballs[i].pos = fireballs[i].pos.add(fireballs[i].vel.scale(delta_time));
-        data[i*4+72] = fireballs[i].pos.x;
-        data[i*4+73] = fireballs[i].pos.y;
-        data[i*4+74] = fireballs[i].r;
-        data[i*4+75] = fireballs[i].height;
+        data[i*5+72] = fireballs[i].pos.x;
+        data[i*5+73] = fireballs[i].pos.y;
+        data[i*5+74] = fireballs[i].r;
+        data[i*5+75] = fireballs[i].height;
+        data[i*5+76] = fireballs[i].facing;
     }
     for(let i = fireballs.length-1;i>-1;i--)
     {
         if(fireballs[i].vel.length<=0.001 || fireballs[i].pos.sub(creatures[0].pos).length>=3.0)
         {
             fireballs.splice(i,1);
-            data[i*4+72] = 0.0;
-            data[i*4+73] = 0.0;
-            data[i*4+74] = 0.0;
-            data[i*4+75] = 0.0;
+            data[i*5+72] = 0.0;
+            data[i*5+73] = 0.0;
+            data[i*5+74] = 0.0;
+            data[i*5+75] = 0.0;
+            data[i*5+76] = 0.0;
         }
     }
     for(let i = fireballs.length;i<5;i++)
     {
-        data[i*4+72] = 0.0;
-        data[i*4+73] = 0.0;
-        data[i*4+74] = 0.0;
-        data[i*4+75] = 0.0;
+        data[i*5+72] = 0.0;
+        data[i*5+73] = 0.0;
+        data[i*5+74] = 0.0;
+        data[i*5+75] = 0.0;
+        data[i*5+76] = 0.0;
     }
-    data[92] = slime.pos.x;
-    data[93] = slime.pos.y;
+    data[97] = slime.pos.x;
+    data[98] = slime.pos.y;
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
@@ -606,7 +613,8 @@ document.addEventListener("keydown",(event)=>{
         if(fireballs.length<5)
         {
             fireballs.push(new Capsule(new Vec(creatures[0].pos.x,creatures[0].pos.y),0.12,0.17,1.5707));
-            fireballs[fireballs.length-1].vel = new Vec(1.0,0.0);
+            fireballs[fireballs.length-1].vel = new Vec(creatures[0].facing,0.0);
+            fireballs[fireballs.length-1].facing = creatures[0].facing;
         }
     }
 })
