@@ -14,7 +14,8 @@ struct Uniforms
     anim_state : f32,
     anim_time: f32,
     pad: vec2f,
-    fireballs: array<vec4f,5>
+    fireballs: array<vec4f,5>,
+    slime: vec2f
 }
 struct Hit
 {
@@ -103,7 +104,7 @@ fn scene_sdf(p: vec3f) -> Hit
             best = Hit(d,20.0,i);
         }
     }
-    h = slime(p-vec3f(1.2,0.0,0.0),0.2);
+    h = slime(p-vec3f(u.slime.x-0.04,u.slime.y-0.02,0.0),0.2);
     if(h.dist<best.dist)
     {
         best = h;

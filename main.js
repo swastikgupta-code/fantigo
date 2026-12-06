@@ -386,11 +386,12 @@ let gravity = 1.2;
 let platforms = [];
 let can_y_control = true;
 let can_x_control = true;
-let sl_cap = new Capsule(new Vec(1.44,0.05),0.13,0.24,1.5707);
+let slime = new Capsule(new Vec(1.44,0.05),0.13,0.24,1.5707);
 let jumps = 0;
 let anim_state = 0.0;
 let anim_time = 0.0;
 let fireballs = [];
+let creatures = [player];
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -446,8 +447,11 @@ function render(time)
     let delta_time = Math.min(time - last_time,0.05);
     anim_time += delta_time;
     player.update_vel();
-    player.apply_physics(delta_time);
-    player.move(delta_time);
+    for(let i = 0;i<creatures.length;i++)
+    {
+        creatures[i].apply_physics(delta_time);
+        creatures[i].move(delta_time);
+    }
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
     data[2] = time;
@@ -455,7 +459,7 @@ function render(time)
     data[4] = mouse.x;
     data[5] = mouse.y;
     player.blocked_dir = [false,false,false,false];
-    for(var i = 0;i<15;i++)
+    for(let i = 0;i<15;i++)
     {
         if (player.is_colliding_platform(platforms[i]))
         {
@@ -489,9 +493,9 @@ function render(time)
     data[7] = player.pos.y;
     data[68] = anim_state;
     data[69] = anim_time;
-    for(var i = 0;i<fireballs.length;i++)
+    for(let i = 0;i<fireballs.length;i++)
     {
-        if(fireballs[i].is_colliding(sl_cap).hit)
+        if(fireballs[i].is_colliding(slime).hit)
         {
             fireballs[i].vel = new Vec(0.0,0.0);
         }
@@ -501,7 +505,7 @@ function render(time)
         data[i*4+74] = fireballs[i].r;
         data[i*4+75] = fireballs[i].height;
     }
-    for(var i = 0;i<fireballs.length;i++)
+    for(let i = 0;i<fireballs.length;i++)
     {
         if(fireballs[i].vel.length<=0.001 || fireballs[i].pos.sub(player.pos).length>=3.0)
         {
@@ -512,13 +516,15 @@ function render(time)
             data[i*4+75] = 0.0;
         }
     }
-    for(var i = fireballs.length;i<5;i++)
+    for(let i = fireballs.length;i<5;i++)
     {
         data[i*4+72] = 0.0;
         data[i*4+73] = 0.0;
         data[i*4+74] = 0.0;
         data[i*4+75] = 0.0;
     }
+    data[92] = slime.pos.x;
+    data[93] = slime.pos.y;
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
@@ -542,12 +548,12 @@ function render(time)
 }
 function create_environment()
 {
-    for(var i = 0;i<15;i++)
+    for(let i = 0;i<15;i++)
     {
-        var x = i*2.6-1.0;
-        var y = i*0.3-1.2;
-        var width = 2.0;
-        var height = i+1.0;
+        let x = i*2.6-1.0;
+        let y = i*0.3-1.2;
+        let width = 2.0;
+        let height = i+1.0;
         platforms.push(new Platformer(new Vec(x,y),width,height));
     }
 }
