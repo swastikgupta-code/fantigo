@@ -453,7 +453,11 @@ async function init()
 }
 function render(time)
 {
-    if(game_over) return;
+    if(game_over)
+    {
+        game_over_screen();
+        return;
+    } 
     time = time * 0.001;
     if(last_time==0.0) last_time = time;
     let delta_time = Math.min(time - last_time,0.05);
@@ -726,6 +730,10 @@ function render(time)
     device.queue.submit([commandEncoder.finish()]);
     last_time=time;
     requestAnimationFrame(render);
+}
+function game_over_screen()
+{
+
 }
 function create_environment()
 {
