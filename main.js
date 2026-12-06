@@ -493,7 +493,17 @@ function render(time)
                         if(creatures[j].vel.y<=0.0) 
                         {
                             jumps = 0;
-                            if(anim_state>1.5 && anim_state<2.5) anim_state = 0.0;
+                            if(anim_state>1.5 && anim_state<2.5)
+                            {
+                                if(creatures[j]<0.001 && creatures[j]>-0.001)
+                                {
+                                    anim_state = 0.0;
+                                }
+                                else 
+                                {
+                                    anim_state = 1.0;
+                                }
+                            }
                         }
                     }
                 }
