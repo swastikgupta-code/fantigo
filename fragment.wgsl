@@ -359,6 +359,7 @@ fn hero(p: vec3f) -> Hit
     var h_uv = p;
     var is_run = (u.anim_state>0.5) && (u.anim_state<1.5);
     var is_jump = (u.anim_state>1.5) && (u.anim_state<2.5);
+    var is_firing = (u.anim_state>2.5) && (u.anim_state<3.5);
     var t = u.time;
     var at = u.anim_time;
     var breath = sin(t*2.8)*0.02;
@@ -379,6 +380,13 @@ fn hero(p: vec3f) -> Hit
         lean = 0.12;
         legSwing=0.50;
         armSwing=-0.55;
+    }
+    else if(is_firing)
+    {
+        breath = sin(at*4.0)*0.03;
+        lean = 0.12;
+        legSwing=0.50;
+        armSwing=1.05;
     }
     h_uv.y -= breath;
     var bodyXY = rot_mat(lean) * (h_uv.xy-vec2f(0.0,-0.14)) + vec2f(0.0,-0.14);

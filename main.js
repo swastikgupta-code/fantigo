@@ -455,6 +455,10 @@ function render(time)
         creatures[i].apply_physics(delta_time);
         creatures[i].move(delta_time);
     }
+    if(anim_state==3.0 && anim_time>0.1)
+    {
+        anim_state = 0.0;
+    }
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
     data[2] = time;
@@ -525,7 +529,7 @@ function render(time)
     }
     data[6] = creatures[0].pos.x;
     data[7] = creatures[0].pos.y;
-    data[68] = anim_state;
+    data[68] = anim_state
     data[69] = anim_time;
     data[70] = creatures[0].facing;
     for(let i = 0;i<fireballs.length;i++)
@@ -647,10 +651,12 @@ document.addEventListener("keydown",(event)=>{
         keypressed[3] = true;
         if(fireballs.length<5)
         {
-            fireballs.push(new Capsule(new Vec(creatures[0].pos.x,creatures[0].pos.y),0.12,0.17,1.5707));
+            fireballs.push(new Capsule(new Vec(creatures[0].pos.x+player.facing*0.4,creatures[0].pos.y+0.1),0.12,0.17,1.5707));
             fireballs[fireballs.length-1].vel = new Vec(creatures[0].facing,0.0);
             fireballs[fireballs.length-1].facing = creatures[0].facing;
             player.pos.x -= player.facing*0.1;
+            anim_state = 3.0;
+            anim_time=0.0;
         }
     }
 })
