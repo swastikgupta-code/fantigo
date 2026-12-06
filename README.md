@@ -9,13 +9,20 @@ play the game at https://swastikgupta-code.github.io/fantigo/
 - css
 - javascript
 - webgpu
-# Why is there so little Content
-The reason for so little content is cause this is the first week i am making the game and setting up web gpu for rendering takes time. Progress will be faster in next update cause functions for converting 3d to 2d, ray marching, signed distance for various shapes are already written.
 # Controls
 - A: for moving left
 - D: for moving right
+- F: for firing fireball
 - Space: to jump
 # Screenshots
 ![alt text](<Screenshot 2026-11-29 180427.png>)
+![alt text](<Screenshot 2026-12-07 011911.png>) 
+![alt text](<Screenshot 2026-12-07 011926.png>)
+![alt text](<Screenshot 2026-12-06 102542.png>)
+# What's new
+- upgraded player design
+- added monster: slime
+- added fireballs 
+- infinite slime and platforms generation
 # Future
 This is just the beginning, in future i am going to add various more characters , houses, story, etc so be tuned for the next update
