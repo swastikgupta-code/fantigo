@@ -383,7 +383,7 @@ class Para
     }
 }
 let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
-let data = new Float32Array(256);
+let data = new Float32Array(521);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
 let player = new Capsule(new Vec(-0.83,0.3),0.28,1.0,0.0);
@@ -453,7 +453,7 @@ function render(time)
     creatures[0].update_vel();
     for(let i = 0;i<creatures.length;i++)
     {
-        if(creatures[i].ani_state>0.5 && i>0.0) continue;
+        if(creatures[i].ani_state>1.5 && i>0.0) continue;
         creatures[i].apply_physics(delta_time);
         creatures[i].move(delta_time);
     }
@@ -463,7 +463,7 @@ function render(time)
     }
     for(let i = 0;i<creatures.length;i++)
     {
-        if(creatures[i].ani_state>0.5 && i>0.0) continue;
+        if(creatures[i].ani_state>1.5 && i>0.0) continue;
         creatures[i].blocked_dir = [false,false,false,false];
     }
     for(let i=1;i<creatures.length;i++)
@@ -472,22 +472,14 @@ function render(time)
         {
             creatures[i].ani_state = 1.0;
             creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec(0.0,1.1)).normalize().scale(1.8);
-            console.log(creatures[i].vel.x);
-            console.log(creatures[i].vel.y);
         }
         if(creatures[i].ani_state>0.5) creatures[i].ani_time += delta_time;
-        if(creatures[i].ani_state>0.5 && Math.abs(creatures[i].pos.x-creatures[0].pos.x)<0.01)
+        if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && creatures[i].is_colliding(creatures[0]).hit)
         {
-            creatures[i].blocked_dir[1] = true;
-            creatures[i].blocked_dir[3] = true;
-            creatures[i].pos.x = creatures[0].pos.x;
+            creatures[i].ani_state = 2.0;
+            creatures[i].pos = creatures[0].pos;
         }
-        if(creatures[i].ani_state>0.5 && Math.abs(creatures[i].pos.y-creatures[0].pos.y)<0.01)
-        {
-            creatures[i].blocked_dir[0] = true;
-            creatures[i].blocked_dir[2] = true;
-            creatures[i].pos.y = creatures[0].pos.y;
-        }
+        if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
     }
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
@@ -671,25 +663,25 @@ function render(time)
     }
     for(let i = 1;i<creatures.length;i++)
     {
-        data[i*4+132] = creatures[i].pos.x;
-        data[i*4+133] = creatures[i].pos.y;
-        data[i*4+134] = creatures[i].rad;
-        data[i*4+135] = creatures[i].ani_state;
-        data[i*4+136] = creatures[i].ani_time;
-        data[i*4+137] = creatures[i].pos.sub(creatures[0].pos);
-        data[i*4+138] = 0.0;
-        data[i*4+139] = 0.0;
+        data[i*8+128] = creatures[i].pos.x;
+        data[i*8+129] = creatures[i].pos.y;
+        data[i*8+130] = creatures[i].rad;
+        data[i*8+131] = creatures[i].ani_state;
+        data[i*8+132] = creatures[i].ani_time;
+        data[i*8+133] = creatures[i].pos.sub(creatures[0].pos).length;
+        data[i*8+134] = 0.0;
+        data[i*8+135] = 0.0;
     }
     for(let i = creatures.length;i<15;i++)
     {
-        data[i*4+132] = 0.0;
-        data[i*4+133] = 0.0;
-        data[i*4+134] = 0.0;
-        data[i*4+135] = 0.0;
-        data[i*4+136] = 0.0;
-        data[i*4+137] = 0.0;
-        data[i*4+138] = 0.0;
-        data[i*4+139] = 0.0;
+        data[i*8+128] = 0.0;
+        data[i*8+129] = 0.0;
+        data[i*8+130] = 0.0;
+        data[i*8+131] = 0.0;
+        data[i*8+132] = 0.0;
+        data[i*8+133] = 0.0;
+        data[i*8+134] = 0.0;
+        data[i*8+135] = 0.0;
     }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
