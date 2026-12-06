@@ -389,12 +389,11 @@ let gravity = 1.2;
 let platforms = [];
 let can_y_control = true;
 let can_x_control = true;
-let slime = new Capsule(new Vec(1.44,0.5),0.13,0.24,1.5707);
 let jumps = 0;
 let anim_state = 0.0;
 let anim_time = 0.0;
 let fireballs = [];
-let creatures = [player,slime];
+let creatures = [player];
 async function init()
 {
     canvas = document.getElementById("gpucanvas");
@@ -440,7 +439,6 @@ async function init()
             }
         ]
     });
-    slime.vel = new Vec(0.3,0.0);
     create_environment();
     requestAnimationFrame(render);
 }
@@ -531,9 +529,12 @@ function render(time)
     data[70] = creatures[0].facing;
     for(let i = 0;i<fireballs.length;i++)
     {
-        if(fireballs[i].is_colliding(slime).hit)
+        for(let j=1;j<creatures.length;j++)
         {
-            fireballs[i].vel = new Vec(0.0,0.0);
+            if(fireballs[i].is_colliding(creatures[j]).hit)
+            {
+                fireballs[i].vel = new Vec(0.0,0.0);
+            }
         }
         fireballs[i].pos = fireballs[i].pos.add(fireballs[i].vel.scale(delta_time));
         data[i*8+72] = fireballs[i].pos.x;
@@ -601,6 +602,7 @@ function create_environment()
         let height = i+1.0;
         platforms.push(new Platformer(new Vec(x,y),width,height));
         creatures.push(new Capsule(new Vec(x,y+height),0.12,0.24,1.5707));
+        creatures[creatures.length-1].vel = new Vec(0.6,0.0);
     }
 }
 document.addEventListener("mousemove",(event)=>{
