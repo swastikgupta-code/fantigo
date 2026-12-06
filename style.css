@@ -16,12 +16,22 @@ body{
 }
 #gameover
 {
-    display: flex;
+    display: none;
     inset: 0;
     z-index: 1;
+    flex-direction: column;
     position: fixed;
     justify-content: center;
     align-items: center;
-    font-size: 4rem;
+    font-size: 8rem;
     font-weight: bold;
+}
+#gameover div 
+{
+    margin-bottom: 50px;
+}
+#gameover button 
+{
+    margin-top: 50px;
+    font-size: 7.2rem;
 }

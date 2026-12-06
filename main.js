@@ -733,7 +733,8 @@ function render(time)
 }
 function game_over_screen()
 {
-
+    let gameover = document.getElementById("gameover");
+    gameover.style.display = "flex";
 }
 function create_environment()
 {
