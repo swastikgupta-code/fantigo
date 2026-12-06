@@ -501,6 +501,13 @@ function render(time)
         data[i*4+74] = fireballs[i].r;
         data[i*4+75] = fireballs[i].height;
     }
+    for(var i = 0;i<fireballs.length;i++)
+    {
+        if(fireballs[i].vel.length<=0.001)
+        {
+            fireballs.splice(i,1);
+        }
+    }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
