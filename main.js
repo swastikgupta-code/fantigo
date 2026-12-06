@@ -116,6 +116,7 @@ class Capsule
         this.an = a;
         this.blocked_dir = [false,false,false,false];
         this.r = r;
+        this.health = 100.0;
         this.facing = 1.0;
     }
     get a()
@@ -533,6 +534,7 @@ function render(time)
         {
             if(fireballs[i].is_colliding(creatures[j]).hit)
             {
+                creatures[j].health -= 50.0;
                 fireballs[i].vel = new Vec(0.0,0.0);
             }
         }
@@ -545,6 +547,13 @@ function render(time)
         data[i*8+77] = 0.0;
         data[i*8+78] = 0.0;
         data[i*8+79] = 0.0;
+    }
+    for(let j = creatures.length-1;j>=0.0;j--)
+    {
+        if(creatures[j].health<=0.0)
+        {
+            creatures.splice(j,1);
+        }
     }
     for(let i = fireballs.length-1;i>-1;i--)
     {
