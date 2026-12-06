@@ -453,12 +453,18 @@ function render(time)
     creatures[0].update_vel();
     for(let i = 0;i<creatures.length;i++)
     {
+        if(creatures[i].ani_state>0.5 && i>0.0) continue;
         creatures[i].apply_physics(delta_time);
         creatures[i].move(delta_time);
     }
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
     {
         creatures[0].ani_state = 0.0;
+    }
+    for(let i = 0;i<creatures.length;i++)
+    {
+        if(creatures[i].ani_state>0.5 && i>0.0) continue;
+        creatures[i].blocked_dir = [false,false,false,false];
     }
     for(let i=1;i<creatures.length;i++)
     {
@@ -470,6 +476,18 @@ function render(time)
             console.log(creatures[i].vel.y);
         }
         if(creatures[i].ani_state>0.5) creatures[i].ani_time += delta_time;
+        if(creatures[i].ani_state>0.5 && Math.abs(creatures[i].pos.x-creatures[0].pos.x)<0.01)
+        {
+            creatures[i].blocked_dir[1] = true;
+            creatures[i].blocked_dir[3] = true;
+            creatures[i].pos.x = creatures[0].pos.x;
+        }
+        if(creatures[i].ani_state>0.5 && Math.abs(creatures[i].pos.y-creatures[0].pos.y)<0.01)
+        {
+            creatures[i].blocked_dir[0] = true;
+            creatures[i].blocked_dir[2] = true;
+            creatures[i].pos.y = creatures[0].pos.y;
+        }
     }
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
@@ -477,12 +495,9 @@ function render(time)
     data[3] = delta_time;
     data[4] = mouse.x;
     data[5] = mouse.y;
-    for(let i = 0;i<creatures.length;i++)
-    {
-        creatures[i].blocked_dir = [false,false,false,false];
-    }
     for(let j = 0;j<creatures.length;j++)
     {
+        if(creatures[j].ani_state>0.5 && j>0.0) continue;
         for(let i = 0;i<platforms.length;i++)
         {
             if (creatures[j].is_colliding_platform(platforms[i]))

@@ -139,7 +139,7 @@ fn scene_sdf(p: vec3f) -> Hit
         {
             continue;
         }
-        h = slime(p-vec3f(u.creatures[i].pos.x-0.04,u.creatures[i].pos.y-0.02,0.0),0.2,u.creatures[i].ani_state,u.creatures[i].ani_time,u.creatures[i].dis_to_player,hp);
+        h = slime(p-vec3f(u.creatures[i].pos.x-0.04,u.creatures[i].pos.y-0.02,0.0),0.2,u.creatures[i].ani_state,u.creatures[i].ani_time,u.creatures[i].dis_to_player);
         if(h.dist<best.dist)
         {
             best = h;
@@ -439,12 +439,18 @@ fn hero(p: vec3f) -> Hit
     res = shape_union(res,vec2f(min(collar,tail),9.0));
     return Hit(res.x,res.y,-1);
 }
-fn slime(p: vec3f,r:f32,ani_state: f32,ani_time:f32,dis_to_player:f32,hp:vec3f) -> Hit
+fn slime(p: vec3f,r:f32,ani_state: f32,ani_time:f32,dis_to_player:f32) -> Hit
 {
     var sp = p;
     if(ani_state>0.5)
     {
-        var res = hero(hp-p);
+        var hp = p;
+        hp.x *= u.facing;
+        var hpXZ = rot_mat(0.22) * hp.xz;
+        hp.x = hpXZ.x;
+        hp.z = hpXZ.y;
+        hp = hp*(2.0*dis_to_player+1.0);
+        var res = hero(hp);
         res.mat_id = 21.0;
         return res;
     }
