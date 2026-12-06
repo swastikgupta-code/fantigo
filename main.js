@@ -481,19 +481,25 @@ function render(time)
                 if(n.y > 0.5)
                 {
                     creatures[j].blocked_dir[2] = true;
-                    if(creatures[j].vel.y<=0.0) 
+                    if(j==0)
                     {
-                        jumps = 0;
-                        if(anim_state>1.5 && anim_state<2.5) anim_state = 0.0;
+                        if(creatures[j].vel.y<=0.0) 
+                        {
+                            jumps = 0;
+                            if(anim_state>1.5 && anim_state<2.5) anim_state = 0.0;
+                        }
                     }
                 }
                 if(n.x < -0.5) creatures[j].blocked_dir[3] = true;
             }
-            data[8+i*4] = platforms[i].pos.x;
-            data[9+i*4] = platforms[i].pos.y;
-            data[10+i*4] = platforms[i].width;
-            data[11+i*4] = platforms[i].height;
         }
+    }
+    for(let i =0;i<15;i++)
+    {
+        data[8+i*4] = platforms[i].pos.x;
+        data[9+i*4] = platforms[i].pos.y;
+        data[10+i*4] = platforms[i].width;
+        data[11+i*4] = platforms[i].height;
     }
     data[6] = creatures[0].pos.x;
     data[7] = creatures[0].pos.y;
