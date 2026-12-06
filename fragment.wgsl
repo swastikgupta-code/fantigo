@@ -44,9 +44,9 @@ struct Hit
 @fragment
 fn frag_main(input: VertexOutput) -> @location(0) vec4f
 {
-    var deadzone = vec2f(0.6,0.4);
+    var deadzone = vec2f(0.6,0.0);
     var cam = u.player - clamp(u.player,-deadzone,deadzone);
-    var input_uv = input.ndc*u.aspect;
+    var input_uv = input.ndc*u.aspect-vec2f(0.0,0.4);
     var world_uv = input_uv + cam;
     var col = background(input_uv);
     var rect_col = vec4f(0.7,0.2,0.3,1.0);
