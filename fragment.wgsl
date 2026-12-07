@@ -96,7 +96,11 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             let lightDir = normalize(vec3f(0.6,0.8,0.7));
             let diff = max(dot(norm,lightDir),0.0);
             var base_col = vec3f(0.0);
-            if(d.mat_id>21.5)
+            if(d.mat_id>22.5)
+            {
+                base_col = vec3f(0.32,0.45,0.87);
+            }
+            else if(d.mat_id>21.5)
             {
                 let rim = 1.0-max(dot(norm,-rd),0.0);
                 return vec4f(mix(vec3f(1.0,0.95,0.55),vec3f(1.0,0.25,0.02),pow(rim,0.7)),1.0);
@@ -185,6 +189,11 @@ fn scene_sdf(p: vec3f) -> Hit
         {
             best = h;
         }
+    }
+    h = house(p-vec3f(0.5,0.2,-0.55));
+    if(h.dist<best.dist)
+    {
+        best = h;
     }
     return best;
 }
@@ -562,4 +571,8 @@ fn calcNormal(p: vec3f) -> vec3f
     let gap = vec2f(0.015,-0.015);
     let normal = normalize(gap.xyy *scene_sdf(p+gap.xyy).dist + gap.yyx * scene_sdf(p+gap.yyx).dist + gap.xxx*scene_sdf(p+gap.xxx).dist + gap.yxy*scene_sdf(p+gap.yxy).dist);
     return normal;
+}
+fn house(p: vec3f) -> Hit
+{
+    return Hit(1000.0,22.0,-1);
 }
