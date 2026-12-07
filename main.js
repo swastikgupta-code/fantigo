@@ -580,14 +580,14 @@ function render(time)
     }
     for(let i = platforms.length-1;i>-1;i--)
     {
-        if(Math.abs(platforms[i].pos.sub(player.pos).x)>=12.5)
+        if(Math.abs(platforms[i].pos.sub(creatures[0].pos).x)>=12.5)
         {
             platforms.splice(i,1);
         }
     }
     for(let i = creatures.length-1;i>0;i--)
     {
-        if(Math.abs(creatures[i].pos.sub(player.pos).x)>=12.5)
+        if(Math.abs(creatures[i].pos.sub(creatures[0].pos).x)>=12.5)
         {
             creatures.splice(i,1);
         }
@@ -605,7 +605,7 @@ function render(time)
             first_platform = platforms[i];
         }
     }
-    if(Math.abs(last_platfrom.pos.sub(player.pos).x)<9.0)
+    if(Math.abs(last_platfrom.pos.sub(creatures[0].pos).x)<9.0)
     {
         let y = last_platfrom.pos.y;
         if(Math.random()<0.5) y -= 0.5;
@@ -615,7 +615,7 @@ function render(time)
         last_platfrom = platforms[platforms.length-1];
         creatures[creatures.length-1].vel = new Vec(0.6,0.0);
     }
-    if(Math.abs(first_platform.pos.sub(player.pos).x)<9.0)
+    if(Math.abs(first_platform.pos.sub(creatures[0].pos).x)<9.0)
     {
         let y = first_platform.pos.y;
         if(Math.random()<0.5) y -= 0.5;
@@ -807,7 +807,7 @@ document.addEventListener("keydown",(event)=>{
             fireballs.push(new Capsule(new Vec(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y),0.12,0.17,1.5707));
             fireballs[fireballs.length-1].vel = new Vec(creatures[0].facing,0.0);
             fireballs[fireballs.length-1].facing = creatures[0].facing;
-            player.pos.x -= player.facing*0.1;
+            creatures[0].pos.x -= creatures[0].facing*0.1;
             creatures[0].ani_state = 3.0;
             creatures[0].ani_time=0.0;
         }
