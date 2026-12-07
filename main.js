@@ -580,14 +580,14 @@ function render(time)
     }
     for(let i = platforms.length-1;i>-1;i--)
     {
-        if(Math.abs(platforms[i].pos.sub(player.pos).x)>=10.0)
+        if(Math.abs(platforms[i].pos.sub(player.pos).x)>=12.5)
         {
             platforms.splice(i,1);
         }
     }
     for(let i = creatures.length-1;i>0;i--)
     {
-        if(Math.abs(creatures[i].pos.sub(player.pos).x)>=10.0)
+        if(Math.abs(creatures[i].pos.sub(player.pos).x)>=12.5)
         {
             creatures.splice(i,1);
         }
@@ -611,7 +611,7 @@ function render(time)
         if(Math.random()<0.5) y -= 0.5;
         else y+=0.5;
         platforms.push(new Platformer(new Vec(2.6+last_platfrom.pos.x,y),2.0,1.0));
-        creatures.push(new Capsule(new Vec(2.6+last_platfrom.pos.x,y+0.3),0.12,0.24,1.5707));
+        creatures.push(new Capsule(new Vec(2.6+last_platfrom.pos.x,y+1.0),0.12,0.24,1.5707));
         last_platfrom = platforms[platforms.length-1];
         creatures[creatures.length-1].vel = new Vec(0.6,0.0);
     }
@@ -621,7 +621,7 @@ function render(time)
         if(Math.random()<0.5) y -= 0.5;
         else y+=0.5;
         platforms.push(new Platformer(new Vec(first_platform.pos.x-2.6,y),2.0,1.0));
-        creatures.push(new Capsule(new Vec(first_platform.pos.x-2.6,y+0.3),0.12,0.24,1.5707));
+        creatures.push(new Capsule(new Vec(first_platform.pos.x-2.6,y+1.0),0.12,0.24,1.5707));
         first_platform = platforms[platforms.length-1];
         creatures[creatures.length-1].vel = new Vec(0.6,0.0);
     }
