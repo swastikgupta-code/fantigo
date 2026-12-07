@@ -592,11 +592,16 @@ fn house(p: vec3f) -> Hit
     let knob = sd_sphere(0.03,dp-vec3f(0.12,-0.02,0.035));
     res = shape_union(res,vec2f(knob,26.0));
     let wp = p - vec3f(0.35,0.08,size.z+0.01);
-    var frame = sd_roundbox(wp,vec3f(0.22,0.2,0.03),0.01);
-    let glass = sd_roundbox(wp-vec3f(0.0,0.0,0.01),vec3f(0.17,0.15,0.03),0.001);
-    res = shape_union(res,vec2f(frame,25.0));
+    let glass = sd_roundbox(wp+vec3f(0.0,0.0,0.01),vec3f(0.17,0.15,0.03),0.001);
     res = shape_union(res,vec2f(glass,27.0));
-    frame = sd_roundbox(wp,vec3f(0.22,0.2,0.03),0.01);
+    for(var i =0;i<3;i++)
+    {
+        var fi = f32(i);
+        var frame = sd_roundbox(wp+vec3f(-0.2+fi*0.2,0.0,0.0),vec3f(0.02,0.21,0.03),0.01);
+        res = shape_union(res,vec2f(frame,25.0));
+        frame = sd_roundbox(wp+vec3f(0.0,-0.2+fi*0.2,0.0),vec3f(0.21,0.02,0.03),0.01);
+        res = shape_union(res,vec2f(frame,25.0));
+    }
     return Hit(res.x,res.y,-1);
 }
 fn house_color(p: vec3f,id:f32)-> vec3f
