@@ -98,7 +98,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             var base_col = vec3f(0.0);
             if(d.mat_id>22.5)
             {
-                base_col = vec3f(0.32,0.45,0.87);
+                base_col = house_color(p,d.mat_id);
             }
             else if(d.mat_id>21.5)
             {
@@ -190,7 +190,7 @@ fn scene_sdf(p: vec3f) -> Hit
             best = h;
         }
     }
-    h = house(p-vec3f(0.5,0.2,-0.55));
+    h = house(p-vec3f(1.5,0.4,-0.55));
     if(h.dist<best.dist)
     {
         best = h;
@@ -580,6 +580,17 @@ fn house(p: vec3f) -> Hit
     let outer = sd_roundbox(p,size,0.02);
     let inner = sd_roundbox(p-vec3f(0.0,0.0,0.05),size-vec3f(wall_t),0.01);
     var walls = max(outer,-inner);
-    res = shape_union(res,vec2f(walls,22.0));
+    res = shape_union(res,vec2f(walls,23.0));
     return Hit(res.x,res.y,-1);
+}
+fn house_color(p: vec3f,id:f32)-> vec3f
+{
+    if(id<23.5)
+    {
+        let n = noise(p.xy*12.0)*0.12;
+        let is_inside = p.z<-0.55;
+        let base = select(vec3f(0.76,0.7,0.58),vec3f(0.42,0.34,0.26),is_inside);
+        return base - vec3f(n);
+    }
+    return vec3f(0.0);
 }
