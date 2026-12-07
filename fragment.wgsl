@@ -193,7 +193,7 @@ fn scene_sdf(p: vec3f) -> Hit
     h = house(p-vec3f(1.5,0.4,-0.55));
     if(h.dist<best.dist)
     {
-        best = h;
+        //best = h;
     }
     return best;
 }
