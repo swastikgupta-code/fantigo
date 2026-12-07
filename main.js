@@ -121,6 +121,7 @@ class Capsule
         this.ani_state = 0.0;
         this.ani_time = 0.0;
         this.mana = 100.0;
+        this.gravity = 1.2;
     }
     get a()
     {
@@ -272,7 +273,7 @@ class Capsule
     }
     apply_physics(delta_time)
     {
-        this.vel.y = this.vel.y - gravity*delta_time;
+        this.vel.y = this.vel.y - this.gravity*delta_time;
         if(this.blocked_dir[0] && this.vel.y>0)  this.vel.y = 0.0;
         if(this.blocked_dir[1] && this.vel.x<0)  this.vel.x = 0.0;
         if(this.blocked_dir[2] && this.vel.y<0)  this.vel.y = 0.0;
@@ -394,7 +395,6 @@ let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
 let player = new Capsule(new Vec(-0.83,0.3),0.28,1.0,0.0);
 let keypressed = [false,false,false,false];
-let gravity = 1.2;
 let platforms = [];
 let can_y_control = true;
 let can_x_control = true;
@@ -504,6 +504,7 @@ function render(time)
             creatures[i].ani_state = 2.0;
             creatures[i].pos = creatures[0].pos;
         }
+        if(creatures[i].ani_state>0.5 && creatures[i].vel.y<0.0) creatures[i].gravity = 0.0;
         if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
     }
     data[0] = canvas.width/canvas.height;
