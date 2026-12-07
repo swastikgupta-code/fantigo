@@ -490,7 +490,7 @@ function render(time)
     }
     for(let i=1;i<creatures.length;i++)
     {
-        if(creatures[i].pos.sub(creatures[0].pos).length<1.5 && creatures[i].ani_state<0.5)
+        if(creatures[i].pos.sub(creatures[0].pos).length<2.0 && creatures[i].ani_state<0.5)
         {
             creatures[i].ani_state = 1.0;
             creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec(0.0,1.1)).normalize().scale(1.8);
@@ -507,7 +507,7 @@ function render(time)
             creatures[i].pos = creatures[0].pos;
         }
         if(creatures[i].ani_state>0.5 && creatures[i].vel.y<0.0) creatures[i].gravity = 0.0;
-        if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>1.6 && creatures[i].ani_state<1.5) creatures[i].ani_state = 0.0;
+        if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>3.4 && creatures[i].ani_state<1.5) creatures[i].ani_state = 0.0;
         if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
     }
     data[0] = canvas.width/canvas.height;
@@ -522,12 +522,13 @@ function render(time)
         {
             if (creatures[j].is_colliding_platform(platforms[i]))
             {
-                if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5 && creatures[j].ani_time>1.4)
+                if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5 && creatures[j].ani_time>3.0)
                 {
                     creatures[j].ani_state = 0.0;
                     creatures[j].vel = creatures[j].vel.normalize().scale(0.5);
                     creatures[j].gravity = 1.2;
                 }
+                else if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5) continue;
                 let closest = creatures[j].get_closest(platforms[i]);
                 let min_sdf = closest[1];
                 let playerpos = closest[0];

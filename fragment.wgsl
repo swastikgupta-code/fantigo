@@ -574,5 +574,12 @@ fn calcNormal(p: vec3f) -> vec3f
 }
 fn house(p: vec3f) -> Hit
 {
-    return Hit(1000.0,22.0,-1);
+    var res = vec2f(1000.0,22.0);
+    let size = vec3f(0.95,0.65,0.45);
+    let wall_t = 0.08;
+    let outer = sd_roundbox(p,size,0.02);
+    let inner = sd_roundbox(p-vec3f(0.0,0.0,0.05),size-vec3f(wall_t),0.01);
+    var walls = max(outer,-inner);
+    res = shape_union(res,vec2f(walls,22.0));
+    return Hit(res.x,res.y,-1);
 }
