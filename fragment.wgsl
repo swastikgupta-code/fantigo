@@ -586,6 +586,9 @@ fn house(p: vec3f) -> Hit
     var roofrot = rot_mat(0.48)*(rp.xy-vec2f(0.45,0.0));
     var roof = sd_roundbox(vec3f(roofrot.x,roofrot.y,rp.z),vec3f(0.72,0.07,size.z+0.14),0.02);
     res = shape_union(res,vec2f(roof,24.0));
+    let dp = p-vec3f(-0.35,-0.25,size.z+0.01);
+    let door = sd_roundbox(dp,vec3f(0.2,0.36,0.03),0.03);
+    res = shape_union(res,vec2f(door,25.0));
     return Hit(res.x,res.y,-1);
 }
 fn house_color(p: vec3f,id:f32)-> vec3f
@@ -601,6 +604,10 @@ fn house_color(p: vec3f,id:f32)-> vec3f
     {
         var roof = step(0.5,fract(p.y*14.0))*0.08;
         return vec3f(0.52,0.16,0.12)-vec3f(roof);
+    }
+    else if(id<25.5)
+    {
+        return vec3f(0.36,0.2,0.1);
     }
     return vec3f(0.0);
 }
