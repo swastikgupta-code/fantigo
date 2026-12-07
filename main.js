@@ -477,6 +477,7 @@ function render(time)
         creatures[i].move(delta_time);
     }
     if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
+    if(creatures[0].health<100.0) creatures[0].health += delta_time*3.0;
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
     {
         if(Math.abs(creatures[0].vel.x)<0.01)creatures[0].ani_state = 0.0;
@@ -506,7 +507,7 @@ function render(time)
             creatures[i].pos = creatures[0].pos;
         }
         if(creatures[i].ani_state>0.5 && creatures[i].vel.y<0.0) creatures[i].gravity = 0.0;
-        if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>1.6 && creatures[i].ani_time<1.5) creatures[i].ani_state = 0.0;
+        if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>1.6 && creatures[i].ani_state<1.5) creatures[i].ani_state = 0.0;
         if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
     }
     data[0] = canvas.width/canvas.height;
