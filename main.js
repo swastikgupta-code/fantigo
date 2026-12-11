@@ -838,6 +838,12 @@ document.addEventListener("keyup",(event)=>{
     }
 })
 document.addEventListener("mousedown",(event)=>{
+    if(is_inside==1)
+    {
+        if(event.repeat) return;
+        is_inside=0;
+        door_open=0.0;
+    }
     if(door_open>=1.0)
     {
         is_inside = 1;
