@@ -586,6 +586,8 @@ fn house(p: vec3f) -> Hit
     var roofrot = rot_mat(0.48)*(rp.xy-vec2f(0.45,0.0));
     var roof = sd_roundbox(vec3f(roofrot.x,roofrot.y,rp.z),vec3f(0.72,0.07,size.z+0.14),0.02);
     res = shape_union(res,vec2f(roof,24.0));
+    var topwall = sd_roundbox(vec3f(roofrot.x,roofrot.y+0.3,rp.z),vec3f(0.72,0.3,size.z),0.02);
+    res = shape_union(res,vec2f(topwall,23.0));
     let dp = p-vec3f(-0.35,-0.25,size.z+0.01);
     let door = sd_roundbox(dp,vec3f(0.2,0.36,0.03),0.03);
     res = shape_union(res,vec2f(door,25.0));
