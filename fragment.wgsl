@@ -190,7 +190,7 @@ fn scene_sdf(p: vec3f) -> Hit
             best = h;
         }
     }
-    h = house(p-vec3f(1.5,0.4,-0.55));
+    h = house(p-vec3f(1.5,0.4,-0.55),1.0);
     if(h.dist<best.dist)
     {
         best = h;
@@ -572,7 +572,7 @@ fn calcNormal(p: vec3f) -> vec3f
     let normal = normalize(gap.xyy *scene_sdf(p+gap.xyy).dist + gap.yyx * scene_sdf(p+gap.yyx).dist + gap.xxx*scene_sdf(p+gap.xxx).dist + gap.yxy*scene_sdf(p+gap.yxy).dist);
     return normal;
 }
-fn house(p: vec3f) -> Hit
+fn house(p: vec3f,open: f32) -> Hit
 {
     var res = vec2f(1000.0,22.0);
     let size = vec3f(0.95,0.65,0.45);
@@ -580,20 +580,22 @@ fn house(p: vec3f) -> Hit
     let outer = sd_roundbox(p,size,0.02);
     let inner = sd_roundbox(p-vec3f(0.0,0.0,0.05),size-vec3f(wall_t),0.01);
     var walls = max(outer,-inner);
-    res = shape_union(res,vec2f(walls,23.0));
+    let cut_y = mix(size.y+0.1,-size.y-0.1,open);
+    let front_cut = sd_roundbox(p-vec3f(0.0,cut_y+size.y,size.y),vec3f(size.x-wall_t,size.y,0.25),0.01);
+    res = shape_union(res,vec2f(max(walls,-front_cut),23.0));
     var rp = p-vec3f(0.0,size.y+0.22,0.0);
     rp.x = abs(rp.x);
     var roofrot = rot_mat(0.48)*(rp.xy-vec2f(0.45,0.0));
     var roof = sd_roundbox(vec3f(roofrot.x,roofrot.y,rp.z),vec3f(0.72,0.07,size.z+0.14),0.02);
     res = shape_union(res,vec2f(roof,24.0));
     var topwall = sd_roundbox(vec3f(roofrot.x,roofrot.y+0.3,rp.z),vec3f(0.72,0.3,size.z),0.02);
-    res = shape_union(res,vec2f(topwall,23.0));
-    let dp = p-vec3f(-0.35,-0.25,size.z+0.01);
+    res = shape_union(res,vec2f(max(topwall,-front_cut),23.0));
+    let dp = p-vec3f(-0.35,-0.25+open*1.4,size.z+0.01);
     let door = sd_roundbox(dp,vec3f(0.2,0.36,0.03),0.03);
     res = shape_union(res,vec2f(door,25.0));
     let knob = sd_sphere(0.03,dp-vec3f(0.12,-0.02,0.035));
     res = shape_union(res,vec2f(knob,26.0));
-    let wp = p - vec3f(0.35,0.08,size.z+0.01);
+    let wp = p - vec3f(0.35,0.08+open*1.4,size.z+0.01);
     let glass = sd_roundbox(wp+vec3f(0.0,0.0,0.01),vec3f(0.17,0.15,0.03),0.001);
     res = shape_union(res,vec2f(glass,27.0));
     for(var i =0;i<3;i++)
