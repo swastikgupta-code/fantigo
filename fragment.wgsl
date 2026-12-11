@@ -34,7 +34,7 @@ struct Uniforms
     anim_state : f32,
     anim_time: f32,
     facing: f32,
-    pad: f32,
+    door_open: f32,
     fireballs: array<Fireball,8>,
     creatures: array<Creature,15>,
     health:f32,
@@ -190,7 +190,7 @@ fn scene_sdf(p: vec3f) -> Hit
             best = h;
         }
     }
-    h = house(p-vec3f(1.5,0.4,-0.55),1.0);
+    h = house(p-vec3f(1.5,0.4,-0.55),u.door_open);
     if(h.dist<best.dist)
     {
         best = h;

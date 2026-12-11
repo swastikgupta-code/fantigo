@@ -399,6 +399,7 @@ let platforms = [];
 let can_y_control = true;
 let can_x_control = true;
 let jumps = 0;
+let door_open = 0.0;
 let fireballs = [];
 let creatures = [player];
 let game_over = false;
@@ -509,6 +510,10 @@ function render(time)
         if(creatures[i].ani_state>0.5 && creatures[i].vel.y<0.0) creatures[i].gravity = 0.0;
         if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>3.4 && creatures[i].ani_state<1.5) creatures[i].ani_state = 0.0;
         if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
+    }
+    if(Math.abs(player.pos.x-1.2)<0.1)
+    {
+        door_open = Math.min(1.0,door_open+delta_time);
     }
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
@@ -650,6 +655,7 @@ function render(time)
     data[68] = creatures[0].ani_state
     data[69] = creatures[0].ani_time;
     data[70] = creatures[0].facing;
+    data[71] = door_open;
     for(let i = 0;i<fireballs.length;i++)
     {
         for(let j=1;j<creatures.length;j++)
