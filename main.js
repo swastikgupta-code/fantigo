@@ -133,8 +133,6 @@ class Capsule
     }
     get_closest(platform)
     {
-        var closest_point = new Vec(0,0);
-        var closest_sdf = 1000;
         let a = this.a;
         let b = this.b;
         let t0 = 0.0;
@@ -321,10 +319,10 @@ class Platformer
         let po = p.sub(this.pos);
         let dimen = new Vec(0.65*this.width,0.35*this.height);
         let rad = 0.03;
-        let d = {x: Math.abs(po.x)-dimen.x,y: Math.abs(po.y)-dimen.y,z: -0.55}
-        let outer = {x: Math.max(d.x,0.0), y: Math.max(d.y,0.0),z: Math.max(d.z,0.0)}
-        let out_len = Math.sqrt(outer.x*outer.x + outer.y*outer.y + outer.z*outer.z);
-        let inner = Math.min(Math.max(d.x,Math.max(d.y,d.z)),0.0) - rad;
+        let d = {x: Math.abs(po.x)-dimen.x,y: Math.abs(po.y)-dimen.y}
+        let outer = {x: Math.max(d.x,0.0), y: Math.max(d.y,0.0)}
+        let out_len = Math.sqrt(outer.x*outer.x + outer.y*outer.y);
+        let inner = Math.min(Math.max(d.x,d.y),0.0) - rad;
         return out_len + inner;
     }
 }
@@ -449,7 +447,7 @@ function render(time)
         }
         for(let i=1;i<creatures.length;i++)
         {
-            if(creatures[i].pos.sub(creatures[0].pos).length<2.0 && creatures[i].ani_state<0.5)
+            if(creatures[i].pos.sub(creatures[0].pos).length<1.5 && creatures[i].ani_state<0.5)
             {
                 creatures[i].ani_state = 1.0;
                 creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec(0.0,1.1)).normalize().scale(1.8);
@@ -466,7 +464,7 @@ function render(time)
                 creatures[i].pos = creatures[0].pos;
             }
             if(creatures[i].ani_state>0.5 && creatures[i].vel.y<0.0) creatures[i].gravity = 0.0;
-            if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>3.4 && creatures[i].ani_state<1.5) creatures[i].ani_state = 0.0;
+            if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>2.4 && creatures[i].ani_state<1.5) creatures[i].ani_state = 0.0;
             if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
         }
         for(let j = 0;j<creatures.length;j++)
@@ -520,17 +518,30 @@ function render(time)
         }
         for(let i = 1;i<creatures.length;i++)
         {
-            if(creatures[i].vel.x>0.0 && creatures[i].blocked_dir[3] && creatures[i].ani_state<0.5)
+            if(creatures[i].ani_state>0.5) continue;
+            if(creatures[i].vel.x>0.0 && creatures[i].blocked_dir[3])
             {
                 creatures[i].vel.x*=-1.0;
             }
-            if(creatures[i].vel.x<0.0 && creatures[i].blocked_dir[1]&& creatures[i].ani_state<0.5)
+            if(creatures[i].vel.x<0.0 && creatures[i].blocked_dir[1])
             {
                 creatures[i].vel.x*=-1.0;
             }
-            if(!creatures[i].blocked_dir[2]&& creatures[i].ani_state<0.5)
+            if(creatures[i].blocked_dir[2])
             {
-                creatures[i].vel.x*=-1.0;
+                let dir = Math.sign(creatures[i].vel.x);
+                let width = creatures[i].height*0.5+creatures[i].rad;
+                let po = new Vec(creatures[i].pos.x + width*dir,creatures[i].pos.y - creatures[i].rad -0.1);
+                let ground = false;
+                for(let i=0;i<platforms.length;i++)
+                {
+                    if(platforms[i].sdf(po)<=0.01)
+                    {
+                        ground = true;
+                        break;
+                    }
+                }
+                if(!ground) creatures[i].vel.x *= -1.0;
             }
         }
         for(let i = platforms.length-1;i>-1;i--)
