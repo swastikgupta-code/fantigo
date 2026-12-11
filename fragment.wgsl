@@ -158,47 +158,50 @@ fn scene_sdf(p: vec3f) -> Hit
     {
         best = h;
     }
-    var height = 0.55;
-    for(var i = 0;i<15;i++)
+    if(u.is_inside<0.5)
     {
-        if(u.platformers[i].z<=0.01)
+        var height = 0.55;
+        for(var i = 0;i<15;i++)
         {
-            continue;
-        }
-        else
-        {
-            var plat = u.platformers[i];
-            var d = sd_roundbox(p-vec3f(plat.xy,0.0),vec3f(0.65*plat.z,0.35*plat.w,height),0.03);
-            if(d<best.dist)
+            if(u.platformers[i].z<=0.01)
             {
-                best = Hit(d,20.0,i);
+                continue;
+            }
+            else
+            {
+                var plat = u.platformers[i];
+                var d = sd_roundbox(p-vec3f(plat.xy,0.0),vec3f(0.65*plat.z,0.35*plat.w,height),0.03);
+                if(d<best.dist)
+                {
+                    best = Hit(d,20.0,i);
+                }
             }
         }
-    }
-    for(var i = 0;i<15;i++)
-    {
-        if(u.creatures[i].rad<=0.0)
+        for(var i = 0;i<15;i++)
         {
-            continue;
+            if(u.creatures[i].rad<=0.0)
+            {
+                continue;
+            }
+            h = slime(p-vec3f(u.creatures[i].pos.x-0.04,u.creatures[i].pos.y-0.02,0.0),0.2,u.creatures[i].ani_state,u.creatures[i].ani_time,u.creatures[i].dis_to_player);
+            if(h.dist<best.dist)
+            {
+                best = h;
+            }
         }
-        h = slime(p-vec3f(u.creatures[i].pos.x-0.04,u.creatures[i].pos.y-0.02,0.0),0.2,u.creatures[i].ani_state,u.creatures[i].ani_time,u.creatures[i].dis_to_player);
-        if(h.dist<best.dist)
+        for(var i = 0;i<5;i++)
         {
-            best = h;
-        }
-    }
-    for(var i = 0;i<5;i++)
-    {
-        if(u.fireballs[i].rad<=0.0)
-        {
-            continue;
-        }
-        var fp = p-vec3f(u.fireballs[i].pos,0.0);
-        fp.x *= u.fireballs[i].facing;
-        h = fireball(fp,u.fireballs[i].rad+0.08,0.3);
-        if(h.dist<best.dist)
-        {
-            best = h;
+            if(u.fireballs[i].rad<=0.0)
+            {
+                continue;
+            }
+            var fp = p-vec3f(u.fireballs[i].pos,0.0);
+            fp.x *= u.fireballs[i].facing;
+            h = fireball(fp,u.fireballs[i].rad+0.08,0.3);
+            if(h.dist<best.dist)
+            {
+                best = h;
+            }
         }
     }
     h = house(p-vec3f(1.5,0.4,-0.55),u.door_open);

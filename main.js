@@ -465,18 +465,162 @@ function render(time)
     let delta_time = Math.min(time - last_time,0.05);
     creatures[0].ani_time += delta_time;
     creatures[0].update_vel();
-    for(let i=1;i<creatures.length;i++)
-    {
-        if(creatures[i].ani_state>1.5)
-        {
-            creatures[0].deplete_health(delta_time);
-        }
-    }
+    creatures[0].apply_physics(delta_time);
+    creatures[0].move(delta_time);
     for(let i = 0;i<creatures.length;i++)
     {
         if(creatures[i].ani_state>1.5 && i>0.0) continue;
-        creatures[i].apply_physics(delta_time);
-        creatures[i].move(delta_time);
+        creatures[i].blocked_dir = [false,false,false,false];
+    }
+    if(is_inside<0.5)
+    {
+        for(let i=1;i<creatures.length;i++)
+        {
+            if(creatures[i].ani_state>1.5)
+            {
+                creatures[0].deplete_health(delta_time);
+            }
+        }
+        for(let i = 0;i<creatures.length;i++)
+        {
+            if(i<0.5) continue;
+            if(creatures[i].ani_state>1.5 && i>0.0) continue;
+            creatures[i].apply_physics(delta_time);
+            creatures[i].move(delta_time);
+        }
+        for(let i=1;i<creatures.length;i++)
+        {
+            if(creatures[i].pos.sub(creatures[0].pos).length<2.0 && creatures[i].ani_state<0.5)
+            {
+                creatures[i].ani_state = 1.0;
+                creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec(0.0,1.1)).normalize().scale(1.8);
+            }
+            if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && Math.abs(creatures[i].pos.sub(creatures[0].pos).x)<0.02)
+            {
+                creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).normalize().scale(1.8);
+                creatures[i].pos.x = creatures[0].pos.x;
+            }
+            if(creatures[i].ani_state>0.5) creatures[i].ani_time += delta_time;
+            if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && creatures[i].pos.sub(creatures[0].pos).length<0.3)
+            {
+                creatures[i].ani_state = 2.0;
+                creatures[i].pos = creatures[0].pos;
+            }
+            if(creatures[i].ani_state>0.5 && creatures[i].vel.y<0.0) creatures[i].gravity = 0.0;
+            if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>3.4 && creatures[i].ani_state<1.5) creatures[i].ani_state = 0.0;
+            if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
+        }
+        for(let j = 0;j<creatures.length;j++)
+        {
+            for(let i = 0;i<platforms.length;i++)
+            {
+                if (creatures[j].is_colliding_platform(platforms[i]))
+                {
+                    if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5 && creatures[j].ani_time>3.0)
+                    {
+                        creatures[j].ani_state = 0.0;
+                        creatures[j].vel = creatures[j].vel.normalize().scale(0.5);
+                        creatures[j].gravity = 1.2;
+                    }
+                    else if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5) continue;
+                    let closest = creatures[j].get_closest(platforms[i]);
+                    let min_sdf = closest[1];
+                    let playerpos = closest[0];
+                    let small = 0.01;
+                    let dx = platforms[i].sdf(playerpos.add(new Vec(small,0))) - platforms[i].sdf(playerpos.sub(new Vec(small,0)));
+                    let dy = platforms[i].sdf(playerpos.add(new Vec(0,small))) - platforms[i].sdf(playerpos.sub(new Vec(0,small)));
+                    let n = new Vec(dx,dy).normalize();
+                    if(min_sdf<creatures[j].rad) creatures[j].pos = creatures[j].pos.add(n.scale(creatures[j].rad-min_sdf))
+                    if(n.y < -0.5) creatures[j].blocked_dir[0] = true;
+                    if(n.x > 0.5) creatures[j].blocked_dir[1] = true;
+                    if(n.y > 0.5)
+                    {
+                        creatures[j].blocked_dir[2] = true;
+                        if(j==0)
+                        {
+                            if(creatures[j].vel.y<=0.0) 
+                            {
+                                jumps = 0;
+                                if(creatures[0].ani_state>1.5 && creatures[0].ani_state<2.5)
+                                {
+                                    if(creatures[j].vel.x<0.001 && creatures[j].vel.x>-0.001)
+                                    {
+                                        creatures[0].ani_state = 0.0;
+                                    }
+                                    else 
+                                    {
+                                        creatures[0].ani_state = 1.0;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if(n.x < -0.5) creatures[j].blocked_dir[3] = true;
+                }
+            }
+        }
+        for(let i = 1;i<creatures.length;i++)
+        {
+            if(creatures[i].vel.x>0.0 && creatures[i].blocked_dir[3] && creatures[i].ani_state<0.5)
+            {
+                creatures[i].vel.x*=-1.0;
+            }
+            if(creatures[i].vel.x<0.0 && creatures[i].blocked_dir[1]&& creatures[i].ani_state<0.5)
+            {
+                creatures[i].vel.x*=-1.0;
+            }
+            if(!creatures[i].blocked_dir[2]&& creatures[i].ani_state<0.5)
+            {
+                creatures[i].vel.x*=-1.0;
+            }
+        }
+        for(let i = platforms.length-1;i>-1;i--)
+        {
+            if(Math.abs(platforms[i].pos.sub(creatures[0].pos).x)>=12.5)
+            {
+                platforms.splice(i,1);
+            }
+        }
+        for(let i = creatures.length-1;i>0;i--)
+        {
+            if(Math.abs(creatures[i].pos.sub(creatures[0].pos).x)>=12.5)
+            {
+                creatures.splice(i,1);
+            }
+        }
+        last_platfrom = platforms[0];
+        first_platform = platforms[0];
+        for(let i = 0;i<platforms.length;i++)
+        {
+            if(platforms[i].pos.x>=last_platfrom.pos.x)
+            {
+                last_platfrom = platforms[i];
+            }
+            if(platforms[i].pos.x<=first_platform.pos.x)
+            {
+                first_platform = platforms[i];
+            }
+        }
+        if(Math.abs(last_platfrom.pos.sub(creatures[0].pos).x)<9.0)
+        {
+            let y = last_platfrom.pos.y;
+            if(Math.random()<0.5) y -= 0.5;
+            else y+=0.5;
+            platforms.push(new Platformer(new Vec(2.6+last_platfrom.pos.x,y),2.0,1.0));
+            creatures.push(new Capsule(new Vec(2.6+last_platfrom.pos.x,y+1.0),0.12,0.24,1.5707));
+            last_platfrom = platforms[platforms.length-1];
+            creatures[creatures.length-1].vel = new Vec(0.6,0.0);
+        }
+        if(Math.abs(first_platform.pos.sub(creatures[0].pos).x)<9.0)
+        {
+            let y = first_platform.pos.y;
+            if(Math.random()<0.5) y -= 0.5;
+            else y+=0.5;
+            platforms.push(new Platformer(new Vec(first_platform.pos.x-2.6,y),2.0,1.0));
+            creatures.push(new Capsule(new Vec(first_platform.pos.x-2.6,y+1.0),0.12,0.24,1.5707));
+            first_platform = platforms[platforms.length-1];
+            creatures[creatures.length-1].vel = new Vec(0.6,0.0);
+        }
     }
     if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
     if(creatures[0].health<100.0) creatures[0].health += delta_time*3.0;
@@ -484,33 +628,6 @@ function render(time)
     {
         if(Math.abs(creatures[0].vel.x)<0.01)creatures[0].ani_state = 0.0;
         else creatures[0].ani_state = 1.0;
-    }
-    for(let i = 0;i<creatures.length;i++)
-    {
-        if(creatures[i].ani_state>1.5 && i>0.0) continue;
-        creatures[i].blocked_dir = [false,false,false,false];
-    }
-    for(let i=1;i<creatures.length;i++)
-    {
-        if(creatures[i].pos.sub(creatures[0].pos).length<2.0 && creatures[i].ani_state<0.5)
-        {
-            creatures[i].ani_state = 1.0;
-            creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec(0.0,1.1)).normalize().scale(1.8);
-        }
-        if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && Math.abs(creatures[i].pos.sub(creatures[0].pos).x)<0.02)
-        {
-            creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).normalize().scale(1.8);
-            creatures[i].pos.x = creatures[0].pos.x;
-        }
-        if(creatures[i].ani_state>0.5) creatures[i].ani_time += delta_time;
-        if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && creatures[i].pos.sub(creatures[0].pos).length<0.3)
-        {
-            creatures[i].ani_state = 2.0;
-            creatures[i].pos = creatures[0].pos;
-        }
-        if(creatures[i].ani_state>0.5 && creatures[i].vel.y<0.0) creatures[i].gravity = 0.0;
-        if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>3.4 && creatures[i].ani_state<1.5) creatures[i].ani_state = 0.0;
-        if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
     }
     if(Math.abs(player.pos.x-1.2)<0.1)
     {
@@ -522,117 +639,6 @@ function render(time)
     data[3] = delta_time;
     data[4] = mouse.x;
     data[5] = mouse.y;
-    for(let j = 0;j<creatures.length;j++)
-    {
-        for(let i = 0;i<platforms.length;i++)
-        {
-            if (creatures[j].is_colliding_platform(platforms[i]))
-            {
-                if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5 && creatures[j].ani_time>3.0)
-                {
-                    creatures[j].ani_state = 0.0;
-                    creatures[j].vel = creatures[j].vel.normalize().scale(0.5);
-                    creatures[j].gravity = 1.2;
-                }
-                else if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5) continue;
-                let closest = creatures[j].get_closest(platforms[i]);
-                let min_sdf = closest[1];
-                let playerpos = closest[0];
-                let small = 0.01;
-                let dx = platforms[i].sdf(playerpos.add(new Vec(small,0))) - platforms[i].sdf(playerpos.sub(new Vec(small,0)));
-                let dy = platforms[i].sdf(playerpos.add(new Vec(0,small))) - platforms[i].sdf(playerpos.sub(new Vec(0,small)));
-                let n = new Vec(dx,dy).normalize();
-                if(min_sdf<creatures[j].rad) creatures[j].pos = creatures[j].pos.add(n.scale(creatures[j].rad-min_sdf))
-                if(n.y < -0.5) creatures[j].blocked_dir[0] = true;
-                if(n.x > 0.5) creatures[j].blocked_dir[1] = true;
-                if(n.y > 0.5)
-                {
-                    creatures[j].blocked_dir[2] = true;
-                    if(j==0)
-                    {
-                        if(creatures[j].vel.y<=0.0) 
-                        {
-                            jumps = 0;
-                            if(creatures[0].ani_state>1.5 && creatures[0].ani_state<2.5)
-                            {
-                                if(creatures[j].vel.x<0.001 && creatures[j].vel.x>-0.001)
-                                {
-                                    creatures[0].ani_state = 0.0;
-                                }
-                                else 
-                                {
-                                    creatures[0].ani_state = 1.0;
-                                }
-                            }
-                        }
-                    }
-                }
-                if(n.x < -0.5) creatures[j].blocked_dir[3] = true;
-            }
-        }
-    }
-    for(let i = 1;i<creatures.length;i++)
-    {
-        if(creatures[i].vel.x>0.0 && creatures[i].blocked_dir[3] && creatures[i].ani_state<0.5)
-        {
-            creatures[i].vel.x*=-1.0;
-        }
-        if(creatures[i].vel.x<0.0 && creatures[i].blocked_dir[1]&& creatures[i].ani_state<0.5)
-        {
-            creatures[i].vel.x*=-1.0;
-        }
-        if(!creatures[i].blocked_dir[2]&& creatures[i].ani_state<0.5)
-        {
-            creatures[i].vel.x*=-1.0;
-        }
-    }
-    for(let i = platforms.length-1;i>-1;i--)
-    {
-        if(Math.abs(platforms[i].pos.sub(creatures[0].pos).x)>=12.5)
-        {
-            platforms.splice(i,1);
-        }
-    }
-    for(let i = creatures.length-1;i>0;i--)
-    {
-        if(Math.abs(creatures[i].pos.sub(creatures[0].pos).x)>=12.5)
-        {
-            creatures.splice(i,1);
-        }
-    }
-    last_platfrom = platforms[0];
-    first_platform = platforms[0];
-    for(let i = 0;i<platforms.length;i++)
-    {
-        if(platforms[i].pos.x>=last_platfrom.pos.x)
-        {
-            last_platfrom = platforms[i];
-        }
-        if(platforms[i].pos.x<=first_platform.pos.x)
-        {
-            first_platform = platforms[i];
-        }
-    }
-    if(Math.abs(last_platfrom.pos.sub(creatures[0].pos).x)<9.0)
-    {
-        let y = last_platfrom.pos.y;
-        if(Math.random()<0.5) y -= 0.5;
-        else y+=0.5;
-        platforms.push(new Platformer(new Vec(2.6+last_platfrom.pos.x,y),2.0,1.0));
-        creatures.push(new Capsule(new Vec(2.6+last_platfrom.pos.x,y+1.0),0.12,0.24,1.5707));
-        last_platfrom = platforms[platforms.length-1];
-        creatures[creatures.length-1].vel = new Vec(0.6,0.0);
-    }
-    if(Math.abs(first_platform.pos.sub(creatures[0].pos).x)<9.0)
-    {
-        let y = first_platform.pos.y;
-        if(Math.random()<0.5) y -= 0.5;
-        else y+=0.5;
-        platforms.push(new Platformer(new Vec(first_platform.pos.x-2.6,y),2.0,1.0));
-        creatures.push(new Capsule(new Vec(first_platform.pos.x-2.6,y+1.0),0.12,0.24,1.5707));
-        first_platform = platforms[platforms.length-1];
-        creatures[creatures.length-1].vel = new Vec(0.6,0.0);
-    }
     for(let i =0;i<platforms.length;i++)
     {
         data[8+i*4] = platforms[i].pos.x;
