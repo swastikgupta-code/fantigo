@@ -365,11 +365,17 @@ class Platformer
     }
     sdf(p)
     {
-        let d1 = Sdf.para(p.sub(this.para.pos),this.para.w,this.para.h,this.para.s);
-        let d2 = Sdf.para(p.sub(this.rect.pos),this.rect.w,this.rect.h,0.0);
-        return Math.min(d1,d2);
+        let po = p.sub(this.pos);
+        let dimen = new Vec(0.65*this.width,0.35*this.height);
+        let rad = 0.03;
+        let d = {x: Math.abs(po.x)-dimen.x,y: Math.abs(po.y)-dimen.x,z: -0.55}
+        let outer = {x: Math.max(d.x,0.0), y: Math.max(d.y,0.0),z: Math.max(d.z,0.0)}
+        let out_len = Math.sqrt(outer.x*outer.x + outer.y*outer.y + outer.z*outer.z);
+        let inner = Math.min(Math.max(d.x,Math.max(d.y,d.z)),0.0) - rad;
+        return out_len + inner;
     }
 }
+
 class Rect
 {
     constructor(pos,w,h)
