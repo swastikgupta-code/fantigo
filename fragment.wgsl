@@ -586,24 +586,30 @@ fn calcNormal(p: vec3f) -> vec3f
 }
 fn house(p: vec3f,open: f32) -> Hit
 {
+    var scale = 1.0;
+    if(u.is_inside>0.5)
+    {
+        scale = 1.8;
+    }
+    var hp = (p+vec3f(0.0,0.45,0.0))/scale-vec3f(0.0,0.45,0.0);
     var res = vec2f(1000.0,22.0);
     let size = vec3f(0.95,0.65,0.45);
     let wall_t = 0.08;
-    let outer = sd_roundbox(p,size,0.02);
-    let inner = sd_roundbox(p-vec3f(0.0,0.0,0.05),size-vec3f(wall_t),0.01);
+    let outer = sd_roundbox(hp,size,0.02);
+    let inner = sd_roundbox(hp-vec3f(0.0,0.0,0.05),size-vec3f(wall_t),0.01);
     var walls = max(outer,-inner);
-    var rp = p-vec3f(0.0,size.y+0.22,0.0);
+    var rp = hp-vec3f(0.0,size.y+0.22,0.0);
     rp.x = abs(rp.x);
     var roofrot = rot_mat(0.48)*(rp.xy-vec2f(0.45,0.0));
     var roof = sd_roundbox(vec3f(roofrot.x,roofrot.y,rp.z),vec3f(0.72,0.07,size.z+0.14),0.02);
     res = shape_union(res,vec2f(roof,24.0));
     if(u.is_inside>0.5)
     {
-        walls = max(walls,p.z-(size.z-wall_t));
+        walls = max(walls,hp.z-(size.z-wall_t));
     }
     else
     {
-        let dp = p-vec3f(-0.35,-0.25,size.z+0.01);
+        let dp = hp-vec3f(-0.35,-0.25,size.z+0.01);
         let door_gap = sd_roundbox(dp,vec3f(0.2,0.36,0.03),0.06);
         walls = max(walls,-door_gap);
         let hinge = vec2f(-0.23,0.0);
@@ -614,7 +620,7 @@ fn house(p: vec3f,open: f32) -> Hit
         let knob_rot = rot_mat(1.5707-open*1.5707)*vec2f(0.12,0.035);
         let knob = sd_sphere(0.03,vec3f(door_p.x-0.13,door_p.y+0.02,abs(door_p.z)-0.065));
         res = shape_union(res,vec2f(knob,26.0));
-        let wp = p - vec3f(0.35,0.08,size.z+0.01);
+        let wp = hp - vec3f(0.35,0.08,size.z+0.01);
         let glass = sd_roundbox(wp+vec3f(0.0,0.0,0.01),vec3f(0.17,0.15,0.03),0.001);
         res = shape_union(res,vec2f(glass,27.0));
         for(var i =0;i<3;i++)
@@ -629,7 +635,7 @@ fn house(p: vec3f,open: f32) -> Hit
         res = shape_union(res,vec2f(topwall,23.0));
     }
     res = shape_union(res,vec2f(walls,23.0));
-    return Hit(res.x,res.y,-1);
+    return Hit(res.x*scale,res.y,-1);
 }
 fn house_color(p: vec3f,id:f32)-> vec3f
 {
