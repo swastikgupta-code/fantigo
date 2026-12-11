@@ -190,7 +190,7 @@ fn scene_sdf(p: vec3f) -> Hit
             best = h;
         }
     }
-    h = house(p-vec3f(1.5,0.4,-0.55),0.0);
+    h = house(p-vec3f(1.5,0.4,-0.55),1.0);
     if(h.dist<best.dist)
     {
         best = h;
@@ -580,6 +580,9 @@ fn house(p: vec3f,open: f32) -> Hit
     let outer = sd_roundbox(p,size,0.02);
     let inner = sd_roundbox(p-vec3f(0.0,0.0,0.05),size-vec3f(wall_t),0.01);
     var walls = max(outer,-inner);
+    let dp = p-vec3f(-0.35,-0.25,size.z+0.01);
+    let door_gap = sd_roundbox(dp,vec3f(0.2,0.36,0.03),0.03);
+    walls = max(walls,-door_gap);
     res = shape_union(res,vec2f(walls,23.0));
     var rp = p-vec3f(0.0,size.y+0.22,0.0);
     rp.x = abs(rp.x);
@@ -588,14 +591,13 @@ fn house(p: vec3f,open: f32) -> Hit
     res = shape_union(res,vec2f(roof,24.0));
     var topwall = sd_roundbox(vec3f(roofrot.x,roofrot.y+0.3,rp.z),vec3f(0.72,0.3,size.z),0.02);
     res = shape_union(res,vec2f(topwall,23.0));
-    let dp = p-vec3f(-0.35,-0.25,size.z+0.01);
-    let door_rot = rot_mat(-open*1.5707)*(dp.xz+vec2f(0.15,0.2));
-    let door_gap = sd_roundbox(dp,vec3f(0.2,0.36,0.03),0.03);
-    res = select(res,vec2f(1000.0,22.0),res.x>door_gap);
-    let door = sd_roundbox(vec3f(door_rot.x,dp.y,door_rot.y),vec3f(0.2,0.36,0.03),0.03);
+    let hinge = vec2f(-0.23,0.0);
+    let door_rot = rot_mat(open*1.5707)*(dp.xz-hinge)+hinge;
+    let door_p = vec3f(door_rot.x,dp.y,door_rot.y);
+    let door = sd_roundbox(door_p,vec3f(0.2,0.36,0.03),0.03);
     res = shape_union(res,vec2f(door,25.0));
     let knob_rot = rot_mat(1.5707-open*1.5707)*vec2f(0.12,0.035);
-    let knob = sd_sphere(0.03,vec3f(door_rot.x,dp.y,door_rot.y)-vec3f(knob_rot.x,-0.02,knob_rot.y));
+    let knob = sd_sphere(0.03,vec3f(door_p.x-0.13,door_p.y+0.02,abs(door_p.z)-0.065));
     res = shape_union(res,vec2f(knob,26.0));
     let wp = p - vec3f(0.35,0.08,size.z+0.01);
     let glass = sd_roundbox(wp+vec3f(0.0,0.0,0.01),vec3f(0.17,0.15,0.03),0.001);
