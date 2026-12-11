@@ -403,6 +403,7 @@ let door_open = 0.0;
 let fireballs = [];
 let creatures = [player];
 let game_over = false;
+let is_inside = 0;
 let last_platfrom,first_platform;
 async function init()
 {
@@ -726,6 +727,7 @@ function render(time)
     }
     data[256] = creatures[0].health;
     data[257] = creatures[0].mana;
+    data[258] = is_inside;
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
@@ -835,4 +837,10 @@ document.addEventListener("keyup",(event)=>{
         keypressed[2] = false;
     }
 })
+document.addEventListener("mousedown",(event)=>{
+    if(door_open>=1.0)
+    {
+        is_inside = 1;
+    }
+});
 init();

@@ -38,7 +38,8 @@ struct Uniforms
     fireballs: array<Fireball,8>,
     creatures: array<Creature,15>,
     health:f32,
-    mana:f32
+    mana:f32,
+    is_inside:f32
 }
 struct Hit
 {
@@ -59,7 +60,13 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     var flower_col = vec4f(0.3,0.3,0.5,1.0);
     var polygon_col = vec4f(0.3,0.3,0.5,1.0);
     var ro = vec3f(cam.x,cam.y+0.45,3.2);
-    var rd = normalize(vec3f(world_uv,0.0)-ro);
+    var tar = vec3f(world_uv,0.0);
+    if(u.is_inside>0.5)
+    {
+        ro = vec3f(u.player.x,u.player.y+0.25,0.15);
+        tar = vec3f(input_uv+u.player,-0.55);
+    }
+    var rd = normalize(tar-ro);
     var t = 0.0;
     var is_bar = false;
     var bar_col = vec4f(0.0);
@@ -138,6 +145,10 @@ fn scene_sdf(p: vec3f) -> Hit
 {
     var best = Hit(10000.0,0.0,-1);
     var hp = p - vec3f(u.player,0.0);
+    if(u.is_inside>0.5) 
+    {
+        hp = p - vec3f(u.player.x,u.player.y,-0.55);
+    }
     hp.x *= u.facing;
     var hpXZ = rot_mat(0.22) * hp.xz;
     hp.x = hpXZ.x;
@@ -580,36 +591,43 @@ fn house(p: vec3f,open: f32) -> Hit
     let outer = sd_roundbox(p,size,0.02);
     let inner = sd_roundbox(p-vec3f(0.0,0.0,0.05),size-vec3f(wall_t),0.01);
     var walls = max(outer,-inner);
-    let dp = p-vec3f(-0.35,-0.25,size.z+0.01);
-    let door_gap = sd_roundbox(dp,vec3f(0.2,0.36,0.03),0.03);
-    walls = max(walls,-door_gap);
-    res = shape_union(res,vec2f(walls,23.0));
     var rp = p-vec3f(0.0,size.y+0.22,0.0);
     rp.x = abs(rp.x);
     var roofrot = rot_mat(0.48)*(rp.xy-vec2f(0.45,0.0));
     var roof = sd_roundbox(vec3f(roofrot.x,roofrot.y,rp.z),vec3f(0.72,0.07,size.z+0.14),0.02);
     res = shape_union(res,vec2f(roof,24.0));
-    var topwall = sd_roundbox(vec3f(roofrot.x,roofrot.y+0.3,rp.z),vec3f(0.72,0.3,size.z),0.02);
-    res = shape_union(res,vec2f(topwall,23.0));
-    let hinge = vec2f(-0.23,0.0);
-    let door_rot = rot_mat(open*1.5707)*(dp.xz-hinge)+hinge;
-    let door_p = vec3f(door_rot.x,dp.y,door_rot.y);
-    let door = sd_roundbox(door_p,vec3f(0.2,0.36,0.03),0.03);
-    res = shape_union(res,vec2f(door,25.0));
-    let knob_rot = rot_mat(1.5707-open*1.5707)*vec2f(0.12,0.035);
-    let knob = sd_sphere(0.03,vec3f(door_p.x-0.13,door_p.y+0.02,abs(door_p.z)-0.065));
-    res = shape_union(res,vec2f(knob,26.0));
-    let wp = p - vec3f(0.35,0.08,size.z+0.01);
-    let glass = sd_roundbox(wp+vec3f(0.0,0.0,0.01),vec3f(0.17,0.15,0.03),0.001);
-    res = shape_union(res,vec2f(glass,27.0));
-    for(var i =0;i<3;i++)
+    if(u.is_inside>0.5)
     {
-        var fi = f32(i);
-        var frame = sd_roundbox(wp+vec3f(-0.2+fi*0.2,0.0,0.0),vec3f(0.02,0.21,0.03),0.01);
-        res = shape_union(res,vec2f(frame,25.0));
-        frame = sd_roundbox(wp+vec3f(0.0,-0.2+fi*0.2,0.0),vec3f(0.21,0.02,0.03),0.01);
-        res = shape_union(res,vec2f(frame,25.0));
+        walls = max(walls,p.z-(size.z-wall_t));
     }
+    else
+    {
+        let dp = p-vec3f(-0.35,-0.25,size.z+0.01);
+        let door_gap = sd_roundbox(dp,vec3f(0.2,0.36,0.03),0.06);
+        walls = max(walls,-door_gap);
+        let hinge = vec2f(-0.23,0.0);
+        let door_rot = rot_mat(open*1.5707)*(dp.xz-hinge)+hinge;
+        let door_p = vec3f(door_rot.x,dp.y,door_rot.y);
+        let door = sd_roundbox(door_p,vec3f(0.2,0.36,0.03),0.03);
+        res = shape_union(res,vec2f(door,25.0));
+        let knob_rot = rot_mat(1.5707-open*1.5707)*vec2f(0.12,0.035);
+        let knob = sd_sphere(0.03,vec3f(door_p.x-0.13,door_p.y+0.02,abs(door_p.z)-0.065));
+        res = shape_union(res,vec2f(knob,26.0));
+        let wp = p - vec3f(0.35,0.08,size.z+0.01);
+        let glass = sd_roundbox(wp+vec3f(0.0,0.0,0.01),vec3f(0.17,0.15,0.03),0.001);
+        res = shape_union(res,vec2f(glass,27.0));
+        for(var i =0;i<3;i++)
+        {
+            var fi = f32(i);
+            var frame = sd_roundbox(wp+vec3f(-0.2+fi*0.2,0.0,0.0),vec3f(0.02,0.21,0.03),0.01);
+            res = shape_union(res,vec2f(frame,25.0));
+            frame = sd_roundbox(wp+vec3f(0.0,-0.2+fi*0.2,0.0),vec3f(0.21,0.02,0.03),0.01);
+            res = shape_union(res,vec2f(frame,25.0));
+        }
+        var topwall = sd_roundbox(vec3f(roofrot.x,roofrot.y+0.3,rp.z),vec3f(0.72,0.3,size.z),0.02);
+        res = shape_union(res,vec2f(topwall,23.0));
+    }
+    res = shape_union(res,vec2f(walls,23.0));
     return Hit(res.x,res.y,-1);
 }
 fn house_color(p: vec3f,id:f32)-> vec3f
