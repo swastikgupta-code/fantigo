@@ -414,7 +414,8 @@ fn sd_roundbox(p: vec3f,b: vec3f,r: f32) -> f32
 }
 fn hero(p: vec3f) -> Hit
 {
-    var h_uv = p;
+    let scale = 1.8;
+    var h_uv = p*scale;
     var is_run = (u.anim_state>0.5) && (u.anim_state<1.5);
     var is_jump = (u.anim_state>1.5) && (u.anim_state<2.5);
     var is_firing = (u.anim_state>2.5) && (u.anim_state<3.5);
@@ -489,7 +490,7 @@ fn hero(p: vec3f) -> Hit
     tailP.y += sin(u.time*5.5-tailP.x*7.0)*0.045;
     var tail = sd_capsule(vec3f(0.0),vec3f(-0.4,-0.06,0.0),0.04,tailP);
     res = shape_union(res,vec2f(min(collar,tail),9.0));
-    return Hit(res.x,res.y,-1);
+    return Hit(res.x/scale,res.y,-1);
 }
 fn slime(p: vec3f,r:f32,ani_state: f32,ani_time:f32,dis_to_player:f32) -> Hit
 {

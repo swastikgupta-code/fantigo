@@ -393,7 +393,7 @@ let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
 let data = new Float32Array(521);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
-let player = new Capsule(new Vec(-0.83,0.3),0.28,1.0,0.0);
+let player = new Capsule(new Vec(-0.83,0.3),0.15,0.55,0.0);
 let keypressed = [false,false,false,false];
 let platforms = [];
 let can_y_control = true;
