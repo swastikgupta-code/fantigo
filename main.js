@@ -135,80 +135,36 @@ class Capsule
     {
         var closest_point = new Vec(0,0);
         var closest_sdf = 1000;
-        var width,height,skew,cen;
-        for(var j = 0;j<2;j++)
+        let a = this.a;
+        let b = this.b;
+        let t0 = 0.0;
+        let t1 = 1.0;
+        let inv_phi = 0.61803398875;
+        let c = t1 - inv_phi*(t1-t0);
+        let d = t0 + inv_phi*(t1-t0);
+        let sdfc = platform.sdf(Vec.mix(a,b,c));
+        let sdfd = platform.sdf(Vec.mix(a,b,d));
+        for(var i = 0;i<15;i++)
         {
-            if(j==0)
-            {
-                width = platform.rect.w;
-                height = platform.rect.h;
-                skew = 0.0;
-                cen = platform.rect.pos;
-            }
-            else if(j==1)
-            {
-                width = platform.para.w;
-                height = platform.para.h;
-                skew = platform.para.s;
-                cen = platform.para.pos;
-            }
-            let a = this.a;
-            let b = this.b;
-            let pa = cen.sub(a);
-            let pb = cen.sub(b);
-            let t0 = 0.0;
-            let t1 = 1.0;
-            let inv_phi = 0.61803398875;
-            let c = t1 - inv_phi*(t1-t0);
-            let d = t0 + inv_phi*(t1-t0);
-            let sdfc = Sdf.para(Vec.mix(pa,pb,c),width,height,skew);
-            let sdfd = Sdf.para(Vec.mix(pa,pb,d),width,height,skew);
-            for(var i = 0;i<15;i++)
-            {
-                if(sdfc<sdfd)
-                {
-                    t1 = d;
-                    d=c;
-                    sdfd = sdfc;
-                    c = t1 - inv_phi*(t1-t0);
-                    sdfc = Sdf.para(Vec.mix(pa,pb,c),width,height,skew);
-                }
-                else
-                {
-                    t0 = c;
-                    c=d;
-                    sdfc = sdfd;
-                    d = t0 + inv_phi*(t1-t0);
-                    sdfd = Sdf.para(Vec.mix(pa,pb,d),width,height,skew);
-                }
-            }
-            var closest_sdf2 = 0;
-            var closest_point2 = 0;
             if(sdfc<sdfd)
             {
-                closest_point2 = Vec.mix(a,b,c);
-                closest_sdf2 = sdfc;
+                t1 = d;
+                d=c;
+                sdfd = sdfc;
+                c = t1 - inv_phi*(t1-t0);
+                sdfc = platform.sdf(Vec.mix(a,b,c));
             }
             else
             {
-                closest_point2 = Vec.mix(a,b,d);
-                closest_sdf2 = sdfd;
-            }
-            if(j==0)
-            {
-                closest_point = closest_point2;
-                closest_sdf = closest_sdf2;
-            }
-            else
-            {
-                if(closest_sdf>closest_sdf2)
-                {
-                    closest_sdf = closest_sdf2;
-                    closest_point = closest_point2;
-                }
+                t0 = c;
+                c=d;
+                sdfc = sdfd;
+                d = t0 + inv_phi*(t1-t0);
+                sdfd = platform.sdf(Vec.mix(a,b,d));
             }
         }
-        return [closest_point,closest_sdf];
+        if(sdfc<sdfd) return [Vec.mix(a,b,c),sdfc];
+        else return [Vec.mix(a,b,d),sdfd];
     }
     is_colliding_para(cen,width,height,skew)
     {
@@ -281,11 +237,8 @@ class Capsule
     }
     is_colliding_platform(platform)
     {
-        if(this.is_colliding_rect(platform.rect.pos,platform.rect.w,platform.rect.h) || this.is_colliding_para(platform.para.pos,platform.para.w,platform.para.h,platform.para.s))
-        {
-            return true;
-        }
-        return false;
+        let [point,sdf] = this.get_closest(platform);
+        return sdf<=this.rad+0.005;
     }
     get_closest_to_segment(p,a,b)
     {
@@ -368,7 +321,7 @@ class Platformer
         let po = p.sub(this.pos);
         let dimen = new Vec(0.65*this.width,0.35*this.height);
         let rad = 0.03;
-        let d = {x: Math.abs(po.x)-dimen.x,y: Math.abs(po.y)-dimen.x,z: -0.55}
+        let d = {x: Math.abs(po.x)-dimen.x,y: Math.abs(po.y)-dimen.y,z: -0.55}
         let outer = {x: Math.max(d.x,0.0), y: Math.max(d.y,0.0),z: Math.max(d.z,0.0)}
         let out_len = Math.sqrt(outer.x*outer.x + outer.y*outer.y + outer.z*outer.z);
         let inner = Math.min(Math.max(d.x,Math.max(d.y,d.z)),0.0) - rad;
