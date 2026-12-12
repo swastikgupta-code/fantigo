@@ -104,6 +104,32 @@ class Sdf
         closest = Vec.min(closest,side);
         return Math.sqrt(closest.x)*Math.sign(-closest.y);
     }
+    static roundbox(p,b,r)
+    {
+        let d = {x: Math.abs(p.x)-b.x,y: Math.abs(p.y)-b.y,z: Math.abs(p.z)-b.z};
+        let outer = {x: Math.max(d.x,0.0), y: Math.max(dis.y,0.0),z: Math.max(dis.z,0.0)};
+        let out_len = Math.sqrt(outer.x*outer.x + outer.y*outer.y + outer.z*outer.z);
+        let inner = Math.min(Math.max(d.x,Math.max(d.y,d.z)),0.0);
+        return out_len + inner-r;
+    }
+}
+class House
+{
+    constructor(pos,scale)
+    {
+        this.pos = pos;
+        this.scale = scale;
+    }
+    sdf(p)
+    {
+        let hp = {x: (p.x-this.pos.x)/this.scale,y: (p.y-this.this.pos.y+0.45)/this.scale - 0.45,z: -this.pos.z/this.scale}
+        let size = {x: 0.95,y: 0.65,z: 0.45};
+        let wt = 0.08;
+        let outer = Sdf.roundbox(hp,size,0.02);
+        hp.z -= 0.05;
+        let inner = Sdf.roundbox(hp,{x: size.x-wt,y: size.y-wt,z: size.z-wt},0.01);
+        return Math.max(outer,-inner);
+    }
 }
 class Capsule
 {
