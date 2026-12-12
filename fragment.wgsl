@@ -148,7 +148,7 @@ fn scene_sdf(p: vec3f) -> Hit
     var hp = p - vec3f(u.player,u.pz);
     if(u.is_inside>0.5) 
     {
-        hp = p - vec3f(u.player.x,u.player.y,-0.85+u.pz);
+        hp = p - vec3f(u.player.x,u.player.y,u.pz);
     }
     var hpXZ = rot_mat(-u.yaw) * hp.xz;
     hp.x = hpXZ.x;

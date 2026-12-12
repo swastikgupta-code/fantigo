@@ -950,11 +950,11 @@ document.addEventListener("keydown",(event)=>{
     }
     if(event.code=="KeyW")
     {
-        keypressed[3] = true;
+        if(is_inside>0.5) keypressed[3] = true;
     }
     if(event.code=="KeyS")
     {
-        keypressed[4] = true;
+        if(is_inside>0.5) keypressed[4] = true;
     }
 })
 document.addEventListener("keyup",(event)=>{
@@ -984,11 +984,13 @@ document.addEventListener("mousedown",(event)=>{
     {
         if(event.repeat) return;
         is_inside=0;
+        creatures[0].pos.z = 0.0;
         door_open=0.0;
     }
     if(door_open>=1.0)
     {
         is_inside = 1;
+        creatures[0].pos.z -= 0.85;
     }
 });
 init();
