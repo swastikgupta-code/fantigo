@@ -208,6 +208,7 @@ class Capsule
         this.ani_state = 0.0;
         this.ani_time = 0.0;
         this.mana = 100.0;
+        this.yaw = 0.0;
         this.gravity = 1.2;
     }
     get a()
@@ -297,6 +298,14 @@ class Capsule
     {
         if(this.vel.x<0.0) this.facing = -1.0;
         if(this.vel.x>0.0) this.facing = 1.0;
+        let speedXZ = Math.hypot(this.vel.x,this.vel.z);
+        if(speedXZ>0.001)
+        {
+            let new_angle = Math.atan2(this.vel.z,this.vel.x);
+            let diff = Math.atan2(Math.sin(new_angle-this.yaw),Math.cos(new_angle-this.yaw));
+            let turnspeed = 12.0;
+            this.yaw += diff*Math.min(1.0,turnspeed*delta_time);
+        }
         this.pos = this.pos.add(this.vel.scale(delta_time));
     }
     update_vel()
@@ -309,8 +318,8 @@ class Capsule
             this.vel.y = 1.0;
             keypressed[2] = false;
         }
-        if(keypressed[3]) change.z = 1.0;
-        if(keypressed[4]) change.z = -1.0;
+        if(keypressed[3]) change.z = -1.0;
+        if(keypressed[4]) change.z = 1.0;
         change = change.normalize();
         if(can_x_control) this.vel.x = change.x;
         this.vel.z = change.z;
@@ -750,9 +759,18 @@ function render(time)
         data[10+i*4] = 0.0;
         data[11+i*4] = 0.0;
     }
-    if(creatures[0].vel.length <0.001 && creatures[0].vel.length >-0.001 && creatures[0].ani_state>0.5 && creatures[0].ani_state<1.5)
+    let velXZ = Math.hypot(creatures[0].vel.x,creatures[0].vel.z);
+    if(creatures[0].ani_state<1.5)
     {
-        creatures[0].ani_state = 0.0;
+        if(velXZ>0.001)
+        {
+            if(creatures[0].ani_state<0.5) creatures[0].ani_time=0.0;
+            creatures[0].ani_state = 1.0;
+        }
+        else
+        {
+            creatures[0].ani_state = 0.0;
+        }
     }
     data[6] = creatures[0].pos.x;
     data[7] = creatures[0].pos.y;
@@ -894,14 +912,10 @@ document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyA")
     {
         keypressed[0] = true;
-        if(creatures[0].ani_state>1.5 || creatures[0].ani_state<0.5) creatures[0].ani_time=0.0;
-        creatures[0].ani_state=1.0;
     } 
     if(event.code=="KeyD")
     {
         keypressed[1] = true;
-        if(creatures[0].ani_state>1.5 || creatures[0].ani_state<0.5) creatures[0].ani_time=0.0;
-        creatures[0].ani_state=1.0;
     } 
     if(event.code=="Space" && jumps<2) 
     {
