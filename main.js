@@ -59,6 +59,68 @@ class Vec
         return new Vec(this.x/this.length,this.y/this.length);
     }
 }
+class Vec3
+{
+    constructor(x,y,z)
+    {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+    }
+    get length()
+    {
+        return Math.hypot(this.x,this.y,this.z);
+    }
+    add(v)
+    {
+        return new Vec3(this.x+v.x,this.y+v.y,this.z+v.z);
+    }
+    sub(v)
+    {
+        return new Vec3(this.x-v.x,this.y-v.y,this.z-v.z);
+    }
+    mul(v)
+    {
+        return new Vec3(this.x*v.x,this.y*v.y,this.z*v.z);
+    }
+    div(v)
+    {
+        return new Vec3(this.x/v.x,this.y/v.y,this.z/v.z);
+    }
+    dot(v)
+    {
+        return (this.x*v.x+this.y*v.y+this.z*v.z);
+    }
+    cross(v)
+    {
+        return new Vec3(this.y*v.z-this.z*v.y,this.z*v.x-this.x*v.z,this.x*v.y-this.y*v.x);
+    }
+    abs()
+    {
+        return new Vec3(Math.abs(this.x),Math.abs(this.y),Math.abs(this.z));
+    }
+    scale(s)
+    {
+        return new Vec3(this.x*s,this.y*s,this.z*s);
+    }
+    static min(v1,v2)
+    {
+        return new Vec3(Math.min(v1.x,v2.x),Math.min(v1.y,v2.y),Math.min(v1.z,v2.z));
+    }
+    static max(v1,v2)
+    {
+        return new Vec3(Math.max(v1.x,v2.x),Math.max(v1.y,v2.y),Math.max(v1.z,v2.z));
+    }
+    static mix(v1,v2,t)
+    {
+        return new Vec3(v1.x*(1.0-t)+v2.x*t,v1.y*(1.0-t)+v2.y*t,v1.z*(1.0-t)+v2.z*t);
+    }
+    normalize()
+    {
+        if(this.length==0.0) return new Vec3(0.0,0.0);
+        return new Vec3(this.x/this.length,this.y/this.length,this.z/this.length);
+    }
+}
 class Colliders
 {
     static is_inside_rect(p,b)
