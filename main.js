@@ -687,7 +687,7 @@ function render(time)
             if(Math.random()<0.5) y -= 0.5;
             else y+=0.5;
             platforms.push(new Platformer(new Vec(first_platform.pos.x-2.6,y),2.0,1.0));
-            creatures.push(new Capsule(new Vec(first_platform.pos.x-2.6,y+1.0),0.12,0.24,1.5707));
+            creatures.push(new Capsule(new Vec3(first_platform.pos.x-2.6,y+1.0,0.0),0.12,0.24,1.5707));
             first_platform = platforms[platforms.length-1];
             creatures[creatures.length-1].vel = new Vec(0.6,0.0);
         }
@@ -828,12 +828,12 @@ function render(time)
     {
         data[i*8+128] = creatures[i].pos.x;
         data[i*8+129] = creatures[i].pos.y;
-        data[i*8+129] = creatures[i].pos.z;
-        data[i*8+130] = creatures[i].rad;
-        data[i*8+131] = creatures[i].ani_state;
-        data[i*8+132] = creatures[i].ani_time;
-        data[i*8+133] = creatures[i].pos.sub(creatures[0].pos).length;
-        data[i*8+134] = 0.0;
+        data[i*8+130] = creatures[i].pos.z;
+        data[i*8+131] = creatures[i].rad;
+        data[i*8+132] = creatures[i].ani_state;
+        data[i*8+133] = creatures[i].ani_time;
+        data[i*8+134] = creatures[i].pos.sub(creatures[0].pos).length;
+        data[i*8+135] = 0.0;
     }
     for(let i = creatures.length;i<15;i++)
     {
