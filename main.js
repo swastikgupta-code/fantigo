@@ -228,8 +228,8 @@ class Capsule
         let inv_phi = 0.61803398875;
         let c = t1 - inv_phi*(t1-t0);
         let d = t0 + inv_phi*(t1-t0);
-        let sdfc = platform.sdf(Vec.mix(a,b,c));
-        let sdfd = platform.sdf(Vec.mix(a,b,d));
+        let sdfc = platform.sdf(Vec3.mix(a,b,c));
+        let sdfd = platform.sdf(Vec3.mix(a,b,d));
         for(var i = 0;i<15;i++)
         {
             if(sdfc<sdfd)
@@ -238,7 +238,7 @@ class Capsule
                 d=c;
                 sdfd = sdfc;
                 c = t1 - inv_phi*(t1-t0);
-                sdfc = platform.sdf(Vec.mix(a,b,c));
+                sdfc = platform.sdf(Vec3.mix(a,b,c));
             }
             else
             {
@@ -246,7 +246,7 @@ class Capsule
                 c=d;
                 sdfc = sdfd;
                 d = t0 + inv_phi*(t1-t0);
-                sdfd = platform.sdf(Vec.mix(a,b,d));
+                sdfd = platform.sdf(Vec3.mix(a,b,d));
             }
         }
         if(sdfc<sdfd) return [Vec3.mix(a,b,c),sdfc];
@@ -358,8 +358,8 @@ class Capsule
             return false;
         }
         let a1a2 = c.a.sub(this.a);
-        let t1 = a1a2.cross(d2)/d;
-        let t2 = a1a2.cross(d1)/d;
+        let t1 = a1a2.cross(d2)/d.z;
+        let t2 = a1a2.cross(d1)/d.z;
         return t1>=0.0 && t1<=1.0 && t2>=0.0 && t2<=1.0;
     }
     is_colliding(c)
@@ -589,7 +589,7 @@ function render(time)
                     let dx = platforms[i].sdf(playerpos.add(new Vec3(small,0,0))) - platforms[i].sdf(playerpos.sub(new Vec3(small,0,0)));
                     let dy = platforms[i].sdf(playerpos.add(new Vec3(0,small,0))) - platforms[i].sdf(playerpos.sub(new Vec3(0,small,0)));
                     let dz = platforms[i].sdf(playerpos.add(new Vec3(0,0,small))) - platforms[i].sdf(playerpos.sub(new Vec3(0,0,small)));
-                    let n = new Vec(dx,dy,dz).normalize();
+                    let n = new Vec3(dx,dy,dz).normalize();
                     if(min_sdf<creatures[j].rad) creatures[j].pos = creatures[j].pos.add(n.scale(creatures[j].rad-min_sdf))
                     if(n.y < -0.5) creatures[j].blocked_dir[0] = true;
                     if(n.x > 0.5) creatures[j].blocked_dir[1] = true;
@@ -616,8 +616,8 @@ function render(time)
                         }
                     }
                     if(n.x < -0.5) creatures[j].blocked_dir[3] = true;
-                    if(n.z<-0.5) creatures[j].blocked_dir[4] = true;
-                    if(n.z>0.5) creatures[j].blocked_dir[5] = true;
+                    if(n.z<-0.5) creatures[j].blocked_dir[5] = true;
+                    if(n.z>0.5) creatures[j].blocked_dir[4] = true;
                 }
             }
         }
@@ -732,8 +732,8 @@ function render(time)
                 }
             }
             if(n.x < -0.5) creatures[0].blocked_dir[3] = true;
-            if(n.z<-0.5) creatures[0].blocked_dir[4] = true;
-            if(n.z>0.5) creatures[0].blocked_dir[5] = true;
+            if(n.z<-0.5) creatures[0].blocked_dir[5] = true;
+            if(n.z>0.5) creatures[0].blocked_dir[4] = true;
         }
     }
     if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
@@ -906,7 +906,7 @@ function create_environment()
         let height = 1.0;
         platforms.push(new Platformer(new Vec(x,y),width,height));
         creatures.push(new Capsule(new Vec3(x,y+height,0.0),0.12,0.24,1.5707));
-        creatures[creatures.length-1].vel = new Vec(0.6,0.0);
+        creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
     }
     creatures.splice(1,1);
     last_platfrom = platforms[14];
@@ -940,8 +940,8 @@ document.addEventListener("keydown",(event)=>{
         if(fireballs.length<5 && creatures[0].mana>=30.0)
         {
             creatures[0].mana -= 30.0;
-            fireballs.push(new Capsule(new Vec(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y),0.12,0.17,1.5707));
-            fireballs[fireballs.length-1].vel = new Vec(creatures[0].facing,0.0);
+            fireballs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
+            fireballs[fireballs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);
             fireballs[fireballs.length-1].facing = creatures[0].facing;
             creatures[0].pos.x -= creatures[0].facing*0.1;
             creatures[0].ani_state = 3.0;
