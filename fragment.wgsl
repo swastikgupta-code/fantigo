@@ -15,12 +15,11 @@ struct Fireball
 }
 struct Creature
 {
-    pos: vec2f,
+    pos: vec3f,
     rad: f32,
     ani_state: f32,
     ani_time: f32,
     dis_to_player: f32,
-    pad2: f32,
     pad3: f32
 }
 struct Uniforms
@@ -39,7 +38,8 @@ struct Uniforms
     creatures: array<Creature,15>,
     health:f32,
     mana:f32,
-    is_inside:f32
+    is_inside:f32,
+    pz: f32
 }
 struct Hit
 {
@@ -144,10 +144,10 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
 fn scene_sdf(p: vec3f) -> Hit
 {
     var best = Hit(10000.0,0.0,-1);
-    var hp = p - vec3f(u.player,0.0);
+    var hp = p - vec3f(u.player,u.pz);
     if(u.is_inside>0.5) 
     {
-        hp = p - vec3f(u.player.x,u.player.y,-0.85);
+        hp = p - vec3f(u.player.x,u.player.y,-0.85+u.pz);
     }
     hp.x *= u.facing;
     var hpXZ = rot_mat(0.22) * hp.xz;

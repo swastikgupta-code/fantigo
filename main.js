@@ -73,23 +73,23 @@ class Vec3
     }
     add(v)
     {
-        return new Vec3(this.x+v.x,this.y+v.y,this.z+v.z);
+        return new Vec3(this.x+v.x,this.y+v.y,this.z+(v.z??0.0));
     }
     sub(v)
     {
-        return new Vec3(this.x-v.x,this.y-v.y,this.z-v.z);
+        return new Vec3(this.x-v.x,this.y-v.y,this.z-(v.z??0.0));
     }
     mul(v)
     {
-        return new Vec3(this.x*v.x,this.y*v.y,this.z*v.z);
+        return new Vec3(this.x*v.x,this.y*v.y,this.z*(v.z??0.0));
     }
     div(v)
     {
-        return new Vec3(this.x/v.x,this.y/v.y,this.z/v.z);
+        return new Vec3(this.x/v.x,this.y/v.y,this.z/(v.z??0.0));
     }
     dot(v)
     {
-        return (this.x*v.x+this.y*v.y+this.z*v.z);
+        return (this.x*v.x+this.y*v.y+this.z*(v.z??0.0));
     }
     cross(v)
     {
@@ -117,7 +117,7 @@ class Vec3
     }
     normalize()
     {
-        if(this.length==0.0) return new Vec3(0.0,0.0);
+        if(this.length==0.0) return new Vec3(0.0,0.0,0.0);
         return new Vec3(this.x/this.length,this.y/this.length,this.z/this.length);
     }
 }
@@ -197,11 +197,11 @@ class Capsule
     constructor(pos,r,h,a)
     {
         this.pos = pos;
-        this.vel = new Vec(0.0,0.0);
+        this.vel = new Vec3(0.0,0.0,0.0);
         this.rad = r;
         this.height = h;
         this.an = a;
-        this.blocked_dir = [false,false,false,false];
+        this.blocked_dir = [false,false,false,false,false,false]; // top left down right inwards outwards
         this.r = r;
         this.health = 100.0;
         this.facing = 1.0;
@@ -301,7 +301,7 @@ class Capsule
     }
     update_vel()
     {
-        let change = new Vec(0.0,0.0)
+        let change = new Vec3(0.0,0.0,0.0)
         if(keypressed[0]) change.x = -1.0;
         if(keypressed[1]) change.x = 1.0;
         if(keypressed[2] && can_y_control) 
@@ -309,8 +309,11 @@ class Capsule
             this.vel.y = 1.0;
             keypressed[2] = false;
         }
+        if(keypressed[3]) change.z = 1.0;
+        if(keypressed[4]) change.z = -1.0;
         change = change.normalize();
         if(can_x_control) this.vel.x = change.x;
+        this.vel.z = change.z;
     }
     apply_physics(delta_time)
     {
@@ -437,8 +440,8 @@ let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
 let data = new Float32Array(521);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
-let player = new Capsule(new Vec(-0.83,0.3),0.15,0.55,0.0);
-let keypressed = [false,false,false,false];
+let player = new Capsule(new Vec3(-0.83,0.3,0.0),0.15,0.55,0.0);
+let keypressed = [false,false,false,false,false];
 let platforms = [];
 let can_y_control = true;
 let can_x_control = true;
@@ -515,7 +518,7 @@ function render(time)
     for(let i = 0;i<creatures.length;i++)
     {
         if(creatures[i].ani_state>1.5 && i>0.0) continue;
-        creatures[i].blocked_dir = [false,false,false,false];
+        creatures[i].blocked_dir = [false,false,false,false,false,false];
     }
     if(is_inside<0.5)
     {
@@ -807,12 +810,12 @@ function render(time)
     {
         data[i*8+128] = creatures[i].pos.x;
         data[i*8+129] = creatures[i].pos.y;
+        data[i*8+129] = creatures[i].pos.z;
         data[i*8+130] = creatures[i].rad;
         data[i*8+131] = creatures[i].ani_state;
         data[i*8+132] = creatures[i].ani_time;
         data[i*8+133] = creatures[i].pos.sub(creatures[0].pos).length;
         data[i*8+134] = 0.0;
-        data[i*8+135] = 0.0;
     }
     for(let i = creatures.length;i<15;i++)
     {
@@ -828,6 +831,7 @@ function render(time)
     data[256] = creatures[0].health;
     data[257] = creatures[0].mana;
     data[258] = is_inside;
+    data[259] = creatures[0].pos.z;
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
@@ -910,7 +914,6 @@ document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyF")
     {
         if(event.repeat) return;
-        keypressed[3] = true;
         if(fireballs.length<5 && creatures[0].mana>=30.0)
         {
             creatures[0].mana -= 30.0;
@@ -921,6 +924,14 @@ document.addEventListener("keydown",(event)=>{
             creatures[0].ani_state = 3.0;
             creatures[0].ani_time=0.0;
         }
+    }
+    if(event.code=="KeyW")
+    {
+        keypressed[3] = true;
+    }
+    if(event.code=="KeyS")
+    {
+        keypressed[4] = true;
     }
 })
 document.addEventListener("keyup",(event)=>{
@@ -935,6 +946,14 @@ document.addEventListener("keyup",(event)=>{
     if(event.code=="Space")
     {
         keypressed[2] = false;
+    }
+    if(event.code=="KeyW")
+    {
+        keypressed[3] = false;
+    }
+    if(event.code=="KeyS")
+    {
+        keypressed[4] = false;
     }
 })
 document.addEventListener("mousedown",(event)=>{
