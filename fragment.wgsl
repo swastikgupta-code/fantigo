@@ -611,6 +611,10 @@ fn house(p: vec3f,open: f32) -> Hit
         walls = max(walls,hp.z-(size.z-wall_t));
         let mat = sd_roundbox(hp-vec3f(0.0,-0.568,-0.02),vec3f(0.34,0.008,0.18),0.004);
         res = shape_union(res,vec2f(mat,28.0));
+        let table = sd_roundbox(hp-vec3f(-0.45,-0.37,-0.02),vec3f(0.11,0.02,0.07),0.01);
+        let leg_p = vec3f(abs(hp.x+0.45)-0.07,hp.y+0.44,abs(hp.z+0.02)-0.05);
+        let legs = sd_roundbox(leg_p,vec3f(0.02,0.1,0.02),0.0005);
+        res = shape_union(res,vec2f(min(legs,table),25.0));
     }
     else
     {
