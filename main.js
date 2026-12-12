@@ -677,7 +677,7 @@ function render(time)
             if(Math.random()<0.5) y -= 0.5;
             else y+=0.5;
             platforms.push(new Platformer(new Vec(2.6+last_platfrom.pos.x,y),2.0,1.0));
-            creatures.push(new Capsule(new Vec(2.6+last_platfrom.pos.x,y+1.0),0.12,0.24,1.5707));
+            creatures.push(new Capsule(new Vec3(2.6+last_platfrom.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
             last_platfrom = platforms[platforms.length-1];
             creatures[creatures.length-1].vel = new Vec(0.6,0.0);
         }
@@ -732,7 +732,7 @@ function render(time)
     if(creatures[0].health<100.0) creatures[0].health += delta_time*3.0;
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
     {
-        if(Math.abs(creatures[0].vel.x)<0.01)creatures[0].ani_state = 0.0;
+        if(Math.hypot(creatures[0].vel.x,creatures[0].vel.z)<0.01)creatures[0].ani_state = 0.0;
         else creatures[0].ani_state = 1.0;
     }
     if(Math.abs(player.pos.x-1.2)<0.1)
@@ -850,6 +850,7 @@ function render(time)
     data[257] = creatures[0].mana;
     data[258] = is_inside;
     data[259] = creatures[0].pos.z;
+    data[260] = creatures[0].yaw;
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
@@ -896,7 +897,7 @@ function create_environment()
         let width = 2.0;
         let height = 1.0;
         platforms.push(new Platformer(new Vec(x,y),width,height));
-        creatures.push(new Capsule(new Vec(x,y+height),0.12,0.24,1.5707));
+        creatures.push(new Capsule(new Vec3(x,y+height,0.0),0.12,0.24,1.5707));
         creatures[creatures.length-1].vel = new Vec(0.6,0.0);
     }
     creatures.splice(1,1);

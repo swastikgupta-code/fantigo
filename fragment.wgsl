@@ -39,7 +39,8 @@ struct Uniforms
     health:f32,
     mana:f32,
     is_inside:f32,
-    pz: f32
+    pz: f32,
+    yaw: f32
 }
 struct Hit
 {
@@ -149,8 +150,7 @@ fn scene_sdf(p: vec3f) -> Hit
     {
         hp = p - vec3f(u.player.x,u.player.y,-0.85+u.pz);
     }
-    hp.x *= u.facing;
-    var hpXZ = rot_mat(0.22) * hp.xz;
+    var hpXZ = rot_mat(-u.yaw) * hp.xz;
     hp.x = hpXZ.x;
     hp.z = hpXZ.y;
     var h = hero(hp);
@@ -501,8 +501,7 @@ fn slime(p: vec3f,r:f32,ani_state: f32,ani_time:f32,dis_to_player:f32) -> Hit
     if(ani_state>0.5)
     {
         var hp = p;
-        hp.x *= u.facing;
-        var hpXZ = rot_mat(0.22) * hp.xz;
+        var hpXZ = rot_mat(-u.yaw) * hp.xz;
         hp.x = hpXZ.x;
         hp.z = hpXZ.y;
         hp = hp*(2.0*dis_to_player+1.0);
