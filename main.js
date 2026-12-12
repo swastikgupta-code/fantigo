@@ -122,13 +122,12 @@ class House
     }
     sdf(p)
     {
-        let hp = {x: (p.x-this.pos.x)/this.scale,y: (p.y-this.pos.y+0.45)/this.scale - 0.45,z: -this.pos.z/this.scale}
-        let size = {x: 0.95,y: 0.65,z: 0.45};
+        let hp = {x: (p.x-this.pos.x)/this.scale,y: (p.y-this.pos.y+0.45)/this.scale - 0.45,z: 0.0}
+        let size = {x: 0.95,y: 0.65,z:1.0};
         let wt = 0.08;
         let outer = Sdf.roundbox(hp,size,0.02);
-        hp.z -= 0.05;
-        let inner = Sdf.roundbox(hp,{x: size.x-wt,y: size.y-wt,z: size.z-wt},0.01);
-        return Math.max(outer,-inner);
+        let inner = Sdf.roundbox(hp,{x: size.x-wt,y: size.y-wt,z: 1.0},0.01);
+        return Math.max(outer,-inner)*this.scale;
     }
 }
 class Capsule
