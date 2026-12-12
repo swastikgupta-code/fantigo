@@ -184,11 +184,11 @@ class House
     }
     sdf(p)
     {
-        let hp = {x: (p.x-this.pos.x)/this.scale,y: (p.y-this.pos.y+0.45)/this.scale - 0.45,z: 0.0}
-        let size = {x: 0.95,y: 0.65,z:1.0};
+        let hp = {x: (p.x-this.pos.x)/this.scale,y: (p.y-this.pos.y+0.45)/this.scale - 0.45,z: (p.z-this.pos.z)/this.scale}
+        let size = {x: 0.95,y: 0.65,z:0.45};
         let wt = 0.08;
         let outer = Sdf.roundbox(hp,size,0.02);
-        let inner = Sdf.roundbox(hp,{x: size.x-wt,y: size.y-wt,z: 1.0},0.01);
+        let inner = Sdf.roundbox(hp,{x: size.x-wt,y: size.y-wt,z: size.z-wt},0.01);
         return Math.max(outer,-inner)*this.scale;
     }
 }
@@ -213,11 +213,11 @@ class Capsule
     }
     get a()
     {
-        return new Vec(this.pos.x-this.height*Math.sin(this.an)/2,this.pos.y+this.height*Math.cos(this.an)/2);
+        return new Vec3(this.pos.x-this.height*Math.sin(this.an)/2,this.pos.y+this.height*Math.cos(this.an)/2,this.pos.z ??0.0);
     }
     get b()
     {
-        return new Vec(this.pos.x+this.height*Math.sin(this.an)/2,this.pos.y-this.height*Math.cos(this.an)/2);
+        return new Vec3(this.pos.x+this.height*Math.sin(this.an)/2,this.pos.y-this.height*Math.cos(this.an)/2,this.pos.z??0.0);
     }
     get_closest(platform)
     {
@@ -249,8 +249,8 @@ class Capsule
                 sdfd = platform.sdf(Vec.mix(a,b,d));
             }
         }
-        if(sdfc<sdfd) return [Vec.mix(a,b,c),sdfc];
-        else return [Vec.mix(a,b,d),sdfd];
+        if(sdfc<sdfd) return [Vec3.mix(a,b,c),sdfc];
+        else return [Vec3.mix(a,b,d),sdfd];
     }
     is_colliding_para(cen,width,height,skew)
     {
@@ -331,6 +331,8 @@ class Capsule
         if(this.blocked_dir[1] && this.vel.x<0)  this.vel.x = 0.0;
         if(this.blocked_dir[2] && this.vel.y<0)  this.vel.y = 0.0;
         if(this.blocked_dir[3] && this.vel.x>0)  this.vel.x = 0.0;
+        if(this.blocked_dir[4] && this.vel.z<0)  this.vel.z = 0.0;
+        if(this.blocked_dir[5] && this.vel.z>0)  this.vel.z = 0.0;
     }
     is_colliding_platform(platform)
     {
@@ -350,7 +352,7 @@ class Capsule
     {
         let d1 = this.b.sub(this.a);
         let d2 = c.b.sub(c.a);
-        let d = d1.cross(d2);
+        let d = d1.cross(d2).z;
         if(d<0.001 && d>-0.001)
         {
             return false;
@@ -584,9 +586,10 @@ function render(time)
                     let min_sdf = closest[1];
                     let playerpos = closest[0];
                     let small = 0.01;
-                    let dx = platforms[i].sdf(playerpos.add(new Vec(small,0))) - platforms[i].sdf(playerpos.sub(new Vec(small,0)));
-                    let dy = platforms[i].sdf(playerpos.add(new Vec(0,small))) - platforms[i].sdf(playerpos.sub(new Vec(0,small)));
-                    let n = new Vec(dx,dy).normalize();
+                    let dx = platforms[i].sdf(playerpos.add(new Vec3(small,0,0))) - platforms[i].sdf(playerpos.sub(new Vec3(small,0,0)));
+                    let dy = platforms[i].sdf(playerpos.add(new Vec3(0,small,0))) - platforms[i].sdf(playerpos.sub(new Vec3(0,small,0)));
+                    let dz = platforms[i].sdf(playerpos.add(new Vec3(0,0,small))) - platforms[i].sdf(playerpos.sub(new Vec3(0,0,small)));
+                    let n = new Vec(dx,dy,dz).normalize();
                     if(min_sdf<creatures[j].rad) creatures[j].pos = creatures[j].pos.add(n.scale(creatures[j].rad-min_sdf))
                     if(n.y < -0.5) creatures[j].blocked_dir[0] = true;
                     if(n.x > 0.5) creatures[j].blocked_dir[1] = true;
@@ -613,6 +616,8 @@ function render(time)
                         }
                     }
                     if(n.x < -0.5) creatures[j].blocked_dir[3] = true;
+                    if(n.z<-0.5) creatures[j].blocked_dir[4] = true;
+                    if(n.z>0.5) creatures[j].blocked_dir[5] = true;
                 }
             }
         }
@@ -700,9 +705,10 @@ function render(time)
             let min_sdf = closest[1];
             let playerpos = closest[0];
             let small = 0.01;
-            let dx = house.sdf(playerpos.add(new Vec(small,0))) - house.sdf(playerpos.sub(new Vec(small,0)));
-            let dy = house.sdf(playerpos.add(new Vec(0,small))) - house.sdf(playerpos.sub(new Vec(0,small)));
-            let n = new Vec(dx,dy).normalize();
+            let dx = house.sdf(playerpos.add(new Vec3(small,0,0))) - house.sdf(playerpos.sub(new Vec3(small,0,0)));
+            let dy = house.sdf(playerpos.add(new Vec3(0,small,0))) - house.sdf(playerpos.sub(new Vec3(0,small,0)));
+            let dz = house.sdf(playerpos.add(new Vec3(0,0,small))) - house.sdf(playerpos.sub(new Vec3(0,0,small)));
+            let n = new Vec3(dx,dy,dz).normalize();
             if(min_sdf<creatures[0].rad) creatures[0].pos = creatures[0].pos.add(n.scale(creatures[0].rad-min_sdf))
             if(n.y < -0.5) creatures[0].blocked_dir[0] = true;
             if(n.x > 0.5) creatures[0].blocked_dir[1] = true;
@@ -726,6 +732,8 @@ function render(time)
                 }
             }
             if(n.x < -0.5) creatures[0].blocked_dir[3] = true;
+            if(n.z<-0.5) creatures[0].blocked_dir[4] = true;
+            if(n.z>0.5) creatures[0].blocked_dir[5] = true;
         }
     }
     if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
