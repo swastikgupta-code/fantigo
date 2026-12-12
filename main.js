@@ -107,7 +107,7 @@ class Sdf
     static roundbox(p,b,r)
     {
         let d = {x: Math.abs(p.x)-b.x,y: Math.abs(p.y)-b.y,z: Math.abs(p.z)-b.z};
-        let outer = {x: Math.max(d.x,0.0), y: Math.max(dis.y,0.0),z: Math.max(dis.z,0.0)};
+        let outer = {x: Math.max(d.x,0.0), y: Math.max(d.y,0.0),z: Math.max(d.z,0.0)};
         let out_len = Math.sqrt(outer.x*outer.x + outer.y*outer.y + outer.z*outer.z);
         let inner = Math.min(Math.max(d.x,Math.max(d.y,d.z)),0.0);
         return out_len + inner-r;
@@ -122,7 +122,7 @@ class House
     }
     sdf(p)
     {
-        let hp = {x: (p.x-this.pos.x)/this.scale,y: (p.y-this.this.pos.y+0.45)/this.scale - 0.45,z: -this.pos.z/this.scale}
+        let hp = {x: (p.x-this.pos.x)/this.scale,y: (p.y-this.pos.y+0.45)/this.scale - 0.45,z: -this.pos.z/this.scale}
         let size = {x: 0.95,y: 0.65,z: 0.45};
         let wt = 0.08;
         let outer = Sdf.roundbox(hp,size,0.02);
@@ -387,6 +387,7 @@ let fireballs = [];
 let creatures = [player];
 let game_over = false;
 let is_inside = 0;
+let house = new House({x: 1.5,y: 0.4,z:-0.55},1.8);
 let last_platfrom,first_platform;
 async function init()
 {
@@ -616,6 +617,42 @@ function render(time)
             creatures.push(new Capsule(new Vec(first_platform.pos.x-2.6,y+1.0),0.12,0.24,1.5707));
             first_platform = platforms[platforms.length-1];
             creatures[creatures.length-1].vel = new Vec(0.6,0.0);
+        }
+    }
+    else
+    {
+        if (creatures[0].is_colliding_platform(house))
+        {
+            let closest = creatures[0].get_closest(house);
+            let min_sdf = closest[1];
+            let playerpos = closest[0];
+            let small = 0.01;
+            let dx = house.sdf(playerpos.add(new Vec(small,0))) - house.sdf(playerpos.sub(new Vec(small,0)));
+            let dy = house.sdf(playerpos.add(new Vec(0,small))) - house.sdf(playerpos.sub(new Vec(0,small)));
+            let n = new Vec(dx,dy).normalize();
+            if(min_sdf<creatures[0].rad) creatures[0].pos = creatures[0].pos.add(n.scale(creatures[0].rad-min_sdf))
+            if(n.y < -0.5) creatures[0].blocked_dir[0] = true;
+            if(n.x > 0.5) creatures[0].blocked_dir[1] = true;
+            if(n.y > 0.5)
+            {
+                creatures[0].blocked_dir[2] = true;
+                if(creatures[0].vel.y<=0.0) 
+                {
+                    jumps = 0;
+                    if(creatures[0].ani_state>1.5 && creatures[0].ani_state<2.5)
+                    {
+                        if(creatures[0].vel.x<0.001 && creatures[0].vel.x>-0.001)
+                        {
+                            creatures[0].ani_state = 0.0;
+                        }
+                        else 
+                        {
+                            creatures[0].ani_state = 1.0;
+                        }
+                    }
+                }
+            }
+            if(n.x < -0.5) creatures[0].blocked_dir[3] = true;
         }
     }
     if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
