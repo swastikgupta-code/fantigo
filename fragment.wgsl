@@ -64,7 +64,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     if(u.is_inside>0.5)
     {
         ro = vec3f(u.player.x,u.player.y+0.25,0.15);
-        tar = vec3f(input_uv+u.player,-0.55);
+        tar = vec3f(input_uv+u.player,-0.95);
     }
     var rd = normalize(tar-ro);
     var t = 0.0;
@@ -147,7 +147,7 @@ fn scene_sdf(p: vec3f) -> Hit
     var hp = p - vec3f(u.player,0.0);
     if(u.is_inside>0.5) 
     {
-        hp = p - vec3f(u.player.x,u.player.y,-0.55);
+        hp = p - vec3f(u.player.x,u.player.y,-0.85);
     }
     hp.x *= u.facing;
     var hpXZ = rot_mat(0.22) * hp.xz;
@@ -609,6 +609,8 @@ fn house(p: vec3f,open: f32) -> Hit
     if(u.is_inside>0.5)
     {
         walls = max(walls,hp.z-(size.z-wall_t));
+        let mat = sd_roundbox(hp-vec3f(0.0,-0.568,-0.02),vec3f(0.34,0.008,0.18),0.004);
+        res = shape_union(res,vec2f(mat,28.0));
     }
     else
     {
@@ -660,5 +662,10 @@ fn house_color(p: vec3f,id:f32)-> vec3f
     }
     else if(id<26.5) { return vec3f(0.92,0.75,0.22); }
     else if(id<27.5) { return vec3f(1.00,0.88,0.48); }
+    else if(id<28.5) 
+    {
+        let stripe = step(0.5,fract(p.x*8.0));
+        return vec3f(0.965,0.694,0.396)-vec3f(stripe*0.13,stripe*0.16,stripe*0.05);
+    }
     return vec3f(0.0);
 }
