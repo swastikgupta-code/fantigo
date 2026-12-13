@@ -660,7 +660,7 @@ function render(time)
         }
         for(let i = houses.length-1;i>-1;i--)
         {
-            if(Math.abs(house[i].pos.sub(creatures[0].pos).x)>=12.5)
+            if(Math.abs(houses[i].pos.sub(creatures[0].pos).x)>=12.5)
             {
                 houses.splice(i,1);
             }
@@ -711,7 +711,7 @@ function render(time)
             else y+=0.5;
             platforms.push(new Platformer(new Vec3(first_platform.pos.x-2.6,y,0.0),2.0,1.0,prev_id));
             first_platform = platforms[platforms.length-1];
-            if(prev_id%10==1)
+            if(((prev_id%10)+10)%10==1)
             {
                 spawn_house(first_platform);
             }
