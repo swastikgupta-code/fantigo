@@ -684,7 +684,6 @@ function render(time)
             if(Math.random()<0.5) y -= 0.5;
             else y+=0.5;
             let next_id = last_platfrom.index + 1;
-            let plat = 
             platforms.push(new Platformer(new Vec3(2.6+last_platfrom.pos.x,y,0.0),2.0,1.0,next_id));
             last_platfrom = platforms[platforms.length-1];
             if(next_id%10==1)
@@ -693,7 +692,7 @@ function render(time)
             }
             else
             {
-                creatures.push(new Capsule(new Vec3(2.6+last_platfrom.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
+                creatures.push(new Capsule(new Vec3(last_platfrom.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
                 creatures[creatures.length-1].vel = new Vec(0.6,0.0);
             }
         }
@@ -711,7 +710,7 @@ function render(time)
             }
             else
             {
-                creatures.push(new Capsule(new Vec3(first_platform.pos.x-2.6,y+1.0,0.0),0.12,0.24,1.5707));
+                creatures.push(new Capsule(new Vec3(first_platform.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
                 creatures[creatures.length-1].vel = new Vec(0.6,0.0);
             }
         }
@@ -878,6 +877,20 @@ function render(time)
     data[258] = is_inside;
     data[259] = creatures[0].pos.z;
     data[260] = creatures[0].yaw;
+    for(let i = 0;i<houses.length;i++)
+    {
+        data[264+i*4] = houses[i].pos.x;
+        data[265+i*4] = houses[i].pos.y;
+        data[266+i*4] = houses[i].scale;
+        data[267+i*4] = 0.0;
+    }
+    for(let i = houses.length;i<15;i++)
+    {
+        data[264+i*4] = 0.0;
+        data[265+i*4] = 0.0;
+        data[266+i*4] = 0.0;
+        data[267+i*4] = 0.0;
+    }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();

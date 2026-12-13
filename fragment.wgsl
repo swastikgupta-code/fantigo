@@ -40,7 +40,8 @@ struct Uniforms
     mana:f32,
     is_inside:f32,
     pz: f32,
-    yaw: f32
+    yaw: f32,
+    houses: array<vec4f,15>
 }
 struct Hit
 {
@@ -203,11 +204,18 @@ fn scene_sdf(p: vec3f) -> Hit
                 best = h;
             }
         }
-    }
-    h = house(p-vec3f(1.5,0.4,-0.55),u.door_open);
-    if(h.dist<best.dist)
-    {
-        best = h;
+        for(var i = 0;i<5;i++)
+        {
+            if(u.houses[i].z<=0.0)
+            {
+                continue;
+            }
+            h = house(p-vec3f(u.houses[i].xy,-0.55),u.door_open);
+            if(h.dist<best.dist)
+            {
+                best = h;
+            }
+        }
     }
     return best;
 }
