@@ -517,6 +517,7 @@ async function init()
     create_environment();
     requestAnimationFrame(render);
 }
+//checking error in deploying
 function render(time)
 {
     if(game_over || won)
