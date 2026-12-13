@@ -464,10 +464,12 @@ let houses = [];
 let creatures = [player];
 let game_over = false;
 let is_inside = 0;
+let win_x = Math.random()*300.0-150.0;
 let house = null;
 let last_platfrom,first_platform;
 async function init()
 {
+    console.log(win_x);
     canvas = document.getElementById("gpucanvas");
     context = canvas.getContext("webgpu");
     adapter = await navigator.gpu.requestAdapter();
@@ -761,7 +763,7 @@ function render(time)
             if(n.z>0.5) creatures[0].blocked_dir[4] = true;
         }
     }
-    if(creatures[0].mana<100.0) creatures[0].mana += delta_time*100.0;
+    if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
     if(creatures[0].health<100.0) creatures[0].health += delta_time*3.0;
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
     {
@@ -942,6 +944,13 @@ function game_over_screen()
     let gameover = document.getElementById("gameover");
     gameover.style.display = "flex";
 }
+function game_win()
+{
+    let gameover = document.getElementById("gameover");
+    gameover.style.display = "flex";
+    let div = gameover.querySelector("div");
+    div.textContent = "You Win!"
+}
 function create_environment()
 {
     let prev_y = 0.0;
@@ -1062,6 +1071,11 @@ document.addEventListener("mousedown",(event)=>{
     {
         is_inside = 1;
         creatures[0].pos.z -= 0.85;
+        if(house.pos.x>win_x && Math.abs(house.pos.x-win_x)<26.0)
+        {
+            game_over=true;
+            game_win();
+        }
     }
 });
 init();
