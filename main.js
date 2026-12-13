@@ -401,7 +401,7 @@ class Capsule
 }
 class Platformer
 {
-    constructor(pos,width,height)
+    constructor(pos,width,height,index)
     {
         let half_w = 0.65 * width;
         let wall_half_h = 0.28 * height;
@@ -414,6 +414,7 @@ class Platformer
         this.pos = new Vec(pos.x,pos.y);
         this.width = width;
         this.height = height;
+        this.index = index
     }
     sdf(p)
     {
@@ -459,10 +460,11 @@ let can_x_control = true;
 let jumps = 0;
 let door_open = 0.0;
 let fireballs = [];
+let houses = [];
 let creatures = [player];
 let game_over = false;
 let is_inside = 0;
-let house = new House({x: 1.5,y: 0.4,z:-0.55},1.8);
+let house = null;
 let last_platfrom,first_platform;
 async function init()
 {
@@ -681,20 +683,37 @@ function render(time)
             let y = last_platfrom.pos.y;
             if(Math.random()<0.5) y -= 0.5;
             else y+=0.5;
-            platforms.push(new Platformer(new Vec(2.6+last_platfrom.pos.x,y),2.0,1.0));
-            creatures.push(new Capsule(new Vec3(2.6+last_platfrom.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
+            let next_id = last_platfrom.index + 1;
+            let plat = 
+            platforms.push(new Platformer(new Vec3(2.6+last_platfrom.pos.x,y,0.0),2.0,1.0,next_id));
             last_platfrom = platforms[platforms.length-1];
-            creatures[creatures.length-1].vel = new Vec(0.6,0.0);
+            if(next_id%10==1)
+            {
+                spawn_house(last_platfrom);
+            }
+            else
+            {
+                creatures.push(new Capsule(new Vec3(2.6+last_platfrom.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
+                creatures[creatures.length-1].vel = new Vec(0.6,0.0);
+            }
         }
         if(Math.abs(first_platform.pos.sub(creatures[0].pos).x)<9.0)
         {
             let y = first_platform.pos.y;
+            let prev_id = last_platfrom.index-1;
             if(Math.random()<0.5) y -= 0.5;
             else y+=0.5;
-            platforms.push(new Platformer(new Vec(first_platform.pos.x-2.6,y),2.0,1.0));
-            creatures.push(new Capsule(new Vec3(first_platform.pos.x-2.6,y+1.0,0.0),0.12,0.24,1.5707));
+            platforms.push(new Platformer(new Vec(first_platform.pos.x-2.6,y),2.0,1.0,prev_id));
             first_platform = platforms[platforms.length-1];
-            creatures[creatures.length-1].vel = new Vec(0.6,0.0);
+            if(prev_id%10==1)
+            {
+                spawn_house(first_platform);
+            }
+            else
+            {
+                creatures.push(new Capsule(new Vec3(first_platform.pos.x-2.6,y+1.0,0.0),0.12,0.24,1.5707));
+                creatures[creatures.length-1].vel = new Vec(0.6,0.0);
+            }
         }
     }
     else
@@ -736,7 +755,7 @@ function render(time)
             if(n.z>0.5) creatures[0].blocked_dir[4] = true;
         }
     }
-    if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
+    if(creatures[0].mana<100.0) creatures[0].mana += delta_time*100.0;
     if(creatures[0].health<100.0) creatures[0].health += delta_time*3.0;
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
     {
@@ -904,13 +923,26 @@ function create_environment()
         let x = i*2.6-1.0;
         let width = 2.0;
         let height = 1.0;
-        platforms.push(new Platformer(new Vec(x,y),width,height));
-        creatures.push(new Capsule(new Vec3(x,y+height,0.0),0.12,0.24,1.5707));
-        creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
+        let plat = new Platformer(new Vec(x,y),width,height,i);
+        platforms.push(plat);
+        if(i%10==1)
+        {
+            spawn_house(plat);
+        }
+        else if(i!==0)
+        {
+            creatures.push(new Capsule(new Vec3(x,y+height,0.0),0.12,0.24,1.5707));
+            creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
+        }
     }
-    creatures.splice(1,1);
     last_platfrom = platforms[14];
     first_platform = platforms[0];
+}
+function spawn_house(platform,scale=1.8)
+{
+    let plat_top = platform.pos.y + 0.35*platform.height+0.03;
+    let house_y = plat_top + 0.45 + 0.13*scale;
+    houses.push(new House(new Vec3(platform.pos.x,house_y,-0.55),scale));
 }
 document.addEventListener("mousemove",(event)=>{
     const aspect = window.innerWidth/window.innerHeight;
