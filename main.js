@@ -658,6 +658,13 @@ function render(time)
                 platforms.splice(i,1);
             }
         }
+        for(let i = houses.length-1;i>-1;i--)
+        {
+            if(Math.abs(house[i].pos.sub(creatures[0].pos).x)>=12.5)
+            {
+                houses.splice(i,1);
+            }
+        }
         for(let i = creatures.length-1;i>0;i--)
         {
             if(Math.abs(creatures[i].pos.sub(creatures[0].pos).x)>=12.5)
@@ -693,16 +700,16 @@ function render(time)
             else
             {
                 creatures.push(new Capsule(new Vec3(last_platfrom.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
-                creatures[creatures.length-1].vel = new Vec(0.6,0.0);
+                creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
             }
         }
         if(Math.abs(first_platform.pos.sub(creatures[0].pos).x)<9.0)
         {
             let y = first_platform.pos.y;
-            let prev_id = last_platfrom.index-1;
+            let prev_id = first_platform.index-1;
             if(Math.random()<0.5) y -= 0.5;
             else y+=0.5;
-            platforms.push(new Platformer(new Vec(first_platform.pos.x-2.6,y),2.0,1.0,prev_id));
+            platforms.push(new Platformer(new Vec3(first_platform.pos.x-2.6,y,0.0),2.0,1.0,prev_id));
             first_platform = platforms[platforms.length-1];
             if(prev_id%10==1)
             {
@@ -711,7 +718,7 @@ function render(time)
             else
             {
                 creatures.push(new Capsule(new Vec3(first_platform.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
-                creatures[creatures.length-1].vel = new Vec(0.6,0.0);
+                creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
             }
         }
     }
