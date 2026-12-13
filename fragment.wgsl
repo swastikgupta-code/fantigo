@@ -204,17 +204,17 @@ fn scene_sdf(p: vec3f) -> Hit
                 best = h;
             }
         }
-        for(var i = 0;i<5;i++)
+    }
+    for(var i = 0;i<5;i++)
+    {
+        if(u.houses[i].z<=0.0)
         {
-            if(u.houses[i].z<=0.0)
-            {
-                continue;
-            }
-            h = house(p-vec3f(u.houses[i].xy,-0.55),u.door_open);
-            if(h.dist<best.dist)
-            {
-                best = h;
-            }
+            continue;
+        }
+        h = house(p-vec3f(u.houses[i].xy,-0.55),u.door_open);
+        if(h.dist<best.dist)
+        {
+            best = h;
         }
     }
     return best;
