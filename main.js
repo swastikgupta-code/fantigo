@@ -463,6 +463,7 @@ let fireballs = [];
 let houses = [];
 let creatures = [player];
 let game_over = false;
+let won = false;
 let is_inside = 0;
 let win_x = Math.random()*300.0-150.0;
 let house = null;
@@ -518,9 +519,10 @@ async function init()
 }
 function render(time)
 {
-    if(game_over)
+    if(game_over || won)
     {
-        game_over_screen();
+        if(game_over) game_over_screen();
+        else if(won) game_win();
         return;
     } 
     time = time * 0.001;
@@ -943,6 +945,8 @@ function game_over_screen()
 {
     let gameover = document.getElementById("gameover");
     gameover.style.display = "flex";
+    let div = gameover.querySelector("div");
+    div.textContent = "Game Over!"
 }
 function game_win()
 {
@@ -1073,7 +1077,7 @@ document.addEventListener("mousedown",(event)=>{
         creatures[0].pos.z -= 0.85;
         if(house.pos.x>win_x && Math.abs(house.pos.x-win_x)<26.0)
         {
-            game_over=true;
+            won=true;
             game_win();
         }
     }
