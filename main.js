@@ -516,7 +516,7 @@ async function init()
     });
     create_environment();
     requestAnimationFrame(render);
-}
+}//
 function render(time)
 {
     if(game_over || won)
