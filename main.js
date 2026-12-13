@@ -768,9 +768,17 @@ function render(time)
         if(Math.hypot(creatures[0].vel.x,creatures[0].vel.z)<0.01)creatures[0].ani_state = 0.0;
         else creatures[0].ani_state = 1.0;
     }
-    if(Math.abs(player.pos.x-1.2)<0.1)
+    for(let i = 0;i<houses.length;i++)
     {
-        door_open = Math.min(1.0,door_open+delta_time);
+        if(Math.abs(player.pos.x-houses[i].pos.x+0.4)<0.2)
+        {
+            door_open = Math.min(1.0,door_open+delta_time);
+            if(house==null && door_open==1) house=houses[i];
+        }
+        else
+        {
+            door_open = Math.max(0.0,door_open-delta_time);
+        }
     }
     data[0] = canvas.width/canvas.height;
     data[1] = 1.0;
@@ -1038,6 +1046,7 @@ document.addEventListener("mousedown",(event)=>{
         is_inside=0;
         creatures[0].pos.z = 0.0;
         door_open=0.0;
+        house = null;
     }
     if(door_open>=1.0)
     {
