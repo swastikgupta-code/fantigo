@@ -467,6 +467,7 @@ let won = false;
 let is_inside = 0;
 let win_x = Math.random()*300.0-150.0;
 let house = null;
+let is_firing = 0.0;
 let last_platfrom,first_platform;
 async function init()
 {
@@ -516,7 +517,7 @@ async function init()
     });
     create_environment();
     requestAnimationFrame(render);
-}//
+}
 function render(time)
 {
     if(game_over || won)
@@ -920,6 +921,7 @@ function render(time)
         data[266+i*4] = 0.0;
         data[267+i*4] = 0.0;
     }
+    data[324] = is_firing;
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
@@ -1022,6 +1024,7 @@ document.addEventListener("keydown",(event)=>{
         if(event.repeat) return;
         if(fireballs.length<5 && creatures[0].mana>=30.0)
         {
+            is_firing=1.0;
             creatures[0].mana -= 30.0;
             fireballs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
             fireballs[fireballs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);

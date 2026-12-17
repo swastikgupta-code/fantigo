@@ -41,7 +41,8 @@ struct Uniforms
     is_inside:f32,
     pz: f32,
     yaw: f32,
-    houses: array<vec4f,15>
+    houses: array<vec4f,15>,
+    is_firing: f32
 }
 struct Hit
 {
@@ -476,7 +477,8 @@ fn hero(p: vec3f) -> Hit
     res = shape_union(res,legs);
     var ShoL = vec3f(0.0,0.15,0.175);
     var ShoR = vec3f(0.0,0.15,-0.175);
-    var HandL = ShoL + vec3f(sin(armSwing)*0.26,-cos(armSwing)*0.26,0.015);
+    let left_hand_swing = select(armSwing,1.55,u.is_firing>0.5);
+    var HandL = ShoL + vec3f(sin(left_hand_swing)*0.26,-cos(left_hand_swing)*0.26,0.015);
     var HandR = ShoR + vec3f(sin(-armSwing)*0.24,-cos(-armSwing)*0.24,-0.015);
     var hands = vec2f(min(sd_capsule(ShoL,HandL,0.048,h_uv),sd_capsule(ShoR,HandR,0.048,h_uv)),3.0);
     res = shape_union(res,hands);
