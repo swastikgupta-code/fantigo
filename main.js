@@ -468,6 +468,7 @@ let is_inside = 0;
 let win_x = Math.random()*300.0-150.0;
 let house = null;
 let is_firing = 0.0;
+let firing_time = 0.0;
 let last_platfrom,first_platform;
 async function init()
 {
@@ -530,6 +531,7 @@ function render(time)
     if(last_time==0.0) last_time = time;
     let delta_time = Math.min(time - last_time,0.05);
     creatures[0].ani_time += delta_time;
+    if(is_firing>0.5) firing_time+=delta_time;
     creatures[0].update_vel();
     creatures[0].apply_physics(delta_time);
     creatures[0].move(delta_time);
@@ -922,6 +924,11 @@ function render(time)
         data[267+i*4] = 0.0;
     }
     data[324] = is_firing;
+    if(is_firing>0.5 && firing_time>0.22)
+    {
+        is_firing = 0.0;
+        firing_time=0.0;
+    }
     device.queue.writeBuffer(UniformBuffer,0,data);
     const commandEncoder = device.createCommandEncoder();
     const textureView = context.getCurrentTexture().createView();
@@ -1068,6 +1075,7 @@ document.addEventListener("keyup",(event)=>{
 document.addEventListener("mousedown",(event)=>{
     if(is_inside==1)
     {
+        firing_time = 0.0;
         if(event.repeat) return;
         is_inside=0;
         creatures[0].pos.z = 0.0;
