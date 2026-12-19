@@ -114,6 +114,10 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
                     let c = mix(vec3f(0.95,0.25,0.05),vec3f(1.0,0.72,0.15),pow(rim,1.2));
                     return vec4f(c*(0.45+diff*0.65),1.0);
                 }
+                else if(d.mat_id<32.5)
+                {
+                    return vec4f(vec3f(1.0,0.85,0.22)*(0.5+diff*0.6),1.0);
+                }
             }
             else if(d.mat_id>22.5)
             {
@@ -713,6 +717,9 @@ fn house_color(p: vec3f,id:f32)-> vec3f
 fn slug(p: vec3f,r: f32,age: f32) -> Hit
 {
     let body = sd_capsule(vec3f(-0.06,0.0,0.0),vec3f(0.06,0.0,0.0),0.042,p);
-    var res = Hit(body,31.0,-1);
-    return res;
+    var res = vec2f(body,31.0);
+    let ear_p = vec3f(p.x,p.y,abs(p.z));
+    let horns = sd_capsule(vec3f(0.04,0.03,0.25),vec3f(0.02,0.09,0.035),0.012,ear_p);
+    res = shape_union(res,vec2f(horns,32.0));
+    return Hit(res.x,res.y,-1);
 }
