@@ -482,6 +482,19 @@ fn hero(p: vec3f) -> Hit
     var HandR = ShoR + vec3f(sin(-armSwing)*0.24,-cos(-armSwing)*0.24,-0.015);
     var hands = vec2f(min(sd_capsule(ShoL,HandL,0.048,h_uv),sd_capsule(ShoR,HandR,0.048,h_uv)),3.0);
     res = shape_union(res,hands);
+    var gp = h_uv-HandL;
+    let gunAngle = select(0.5,0.0,u.firing.x>0.5);
+    if(u.firing.x>0.5)
+    {
+        gp.x += exp(-u.firing.y*12.0)*0.045;
+    }
+    var gpXY = rot_mat(gunAngle)*gp.xy;
+    gp = vec3f(gpXY.x,gpXY.y,gp.z);
+    let gunhandle = sd_roundbox(gp-vec3f(-0.015,-0.045,0.0),vec3f(0.022,0.052,0.02),0.008);
+    res = shape_union(res,vec2f(gunhandle,11.0));
+    let gunbody = sd_roundbox(gp-vec3f(0.045,0.015,0.0),vec3f(0.09,0.035,0.026),0.008);
+    let gunbarrel = sd_capsule(vec3f(0.11,0.02,0.0),vec3f(0.24,0.02,0.0),0.022,gp);
+    res = shape_union(res,vec2f(min(gunbody,gunbarrel),12.0));
     var bootL = sd_roundbox(h_uv-(footL+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
     var bootR = sd_roundbox(h_uv-(footR+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
     res = shape_union(res,vec2f(min(bootL,bootR),3.0));
@@ -588,6 +601,8 @@ fn hero_color(id: f32) -> vec3f
     if(id<8.5) { return vec3f(0.06,0.08,0.14); }
     if(id<9.5) { return vec3f(0.84,0.12,0.16); }
     if(id<10.5) { return vec3f(0.10,0.16,0.34); }
+    if(id<11.5) { return vec3f(0.28,0.16,0.09); }
+    if(id<11.5) { return vec3f(0.18,0.2,0.25); }
     return vec3f(0.0);
 }
 fn calcNormal(p: vec3f) -> vec3f
