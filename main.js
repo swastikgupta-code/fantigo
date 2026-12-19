@@ -924,6 +924,7 @@ function render(time)
         data[267+i*4] = 0.0;
     }
     data[324] = is_firing;
+    data[325] = firing_time;
     if(is_firing>0.5 && firing_time>0.22)
     {
         is_firing = 0.0;
@@ -1032,6 +1033,7 @@ document.addEventListener("keydown",(event)=>{
         if(fireballs.length<5 && creatures[0].mana>=30.0)
         {
             is_firing=1.0;
+            firing_time = 0.0;
             creatures[0].mana -= 30.0;
             fireballs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
             fireballs[fireballs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);
@@ -1075,7 +1077,6 @@ document.addEventListener("keyup",(event)=>{
 document.addEventListener("mousedown",(event)=>{
     if(is_inside==1)
     {
-        firing_time = 0.0;
         if(event.repeat) return;
         is_inside=0;
         creatures[0].pos.z = 0.0;
