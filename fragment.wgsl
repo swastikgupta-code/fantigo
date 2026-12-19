@@ -106,7 +106,16 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             let lightDir = normalize(vec3f(0.6,0.8,0.7));
             let diff = max(dot(norm,lightDir),0.0);
             var base_col = vec3f(0.0);
-            if(d.mat_id>22.5)
+            if(d.mat_id>30.5)
+            {
+                let rim = 1.0 - max(dot(norm,-rd),0.0);
+                if(d.mat_id<31.5)
+                {
+                    let c = mix(vec3f(0.95,0.25,0.05),vec3f(1.0,0.72,0.15),pow(rim,1.2));
+                    return vec4f(c*(0.45+diff*0.65),1.0);
+                }
+            }
+            else if(d.mat_id>22.5)
             {
                 base_col = house_color(p,d.mat_id);
             }
@@ -703,6 +712,7 @@ fn house_color(p: vec3f,id:f32)-> vec3f
 }
 fn slug(p: vec3f,r: f32,age: f32) -> Hit
 {
-    var res = Hit(10000.0,-1.0,-1);
+    let body = sd_capsule(vec3f(-0.06,0.0,0.0),vec3f(0.06,0.0,0.0),0.042,p);
+    var res = Hit(body,31.0,-1);
     return res;
 }
