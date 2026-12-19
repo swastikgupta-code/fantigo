@@ -9,7 +9,7 @@ struct Fireball
     rad: f32,
     height: f32,
     facing: f32,
-    pad1: f32,
+    age: f32,
     pad2: f32,
     pad3: f32
 }
@@ -199,7 +199,7 @@ fn scene_sdf(p: vec3f) -> Hit
             }
             var fp = p-vec3f(u.fireballs[i].pos,0.0);
             fp.x *= u.fireballs[i].facing;
-            h = fireball(fp,u.fireballs[i].rad+0.08,0.3);
+            h = slug(fp,u.fireballs[i].rad+0.08,u.fireballs[i].age);
             if(h.dist<best.dist)
             {
                 best = h;
@@ -700,4 +700,9 @@ fn house_color(p: vec3f,id:f32)-> vec3f
         return vec3f(0.965,0.694,0.396)-vec3f(stripe*0.13,stripe*0.16,stripe*0.05);
     }
     return vec3f(0.0);
+}
+fn slug(p: vec3f,r: f32,age: f32) -> Hit
+{
+    var res = Hit(10000.0,-1.0,-1);
+    return res;
 }

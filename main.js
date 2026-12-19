@@ -210,6 +210,7 @@ class Capsule
         this.mana = 100.0;
         this.yaw = 0.0;
         this.gravity = 1.2;
+        this.age = 0.0;
     }
     get a()
     {
@@ -853,7 +854,7 @@ function render(time)
         data[i*8+74] = fireballs[i].r;
         data[i*8+75] = fireballs[i].height;
         data[i*8+76] = fireballs[i].facing;
-        data[i*8+77] = 0.0;
+        data[i*8+77] = fireballs[i].age;
         data[i*8+78] = 0.0;
         data[i*8+79] = 0.0;
     }
