@@ -839,6 +839,7 @@ function render(time)
     data[71] = door_open;
     for(let i = 0;i<fireballs.length;i++)
     {
+        fireballs[i].age += delta_time;
         for(let j=1;j<creatures.length;j++)
         {
             if(fireballs[i].is_colliding(creatures[j]).hit)

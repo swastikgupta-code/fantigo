@@ -118,6 +118,14 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
                 {
                     return vec4f(vec3f(1.0,0.85,0.22)*(0.5+diff*0.6),1.0);
                 }
+                else if(d.mat_id<33.5)
+                {
+                    return vec4f(0.08,0.06,0.1,1.0);
+                }
+                else if(d.mat_id<34.5)
+                {
+                    return vec4f(mix(vec3f(1.0,0.98,0.7),vec3f(1.0,0.28,0.02),pow(rim,0.7)),1.0);
+                }
             }
             else if(d.mat_id>22.5)
             {
@@ -716,10 +724,20 @@ fn house_color(p: vec3f,id:f32)-> vec3f
 }
 fn slug(p: vec3f,r: f32,age: f32) -> Hit
 {
+    let morph = smoothstep(0.18,0.3,age);
     let body = sd_capsule(vec3f(-0.06,0.0,0.0),vec3f(0.06,0.0,0.0),0.042,p);
     var res = vec2f(body,31.0);
     let ear_p = vec3f(p.x,p.y,abs(p.z));
     let horns = sd_capsule(vec3f(0.04,0.03,0.25),vec3f(0.02,0.09,0.035),0.012,ear_p);
     res = shape_union(res,vec2f(horns,32.0));
+    let eyes = sd_sphere(0.016,ear_p-vec3f(0.06,0.022,0.032));
+    res = shape_union(res,vec2f(eyes,33.0));
+    let n = noise(p.xy*14.0-vec2f(u.time*16.0,u.time*5.0))*0.03;
+    let tail_end = vec3f(-0.28*morph-0.05,sin(u.time*22.0+p.x*14.0)*0.025,0.0);
+    let tail = sd_capsule(vec3f(-0.14,0.0,0.0),tail_end,mix(0.015,0.055,morph),p)-n;
+    if(morph>0.05)
+    {
+        res = shape_union(res,vec2f(tail,34.0));
+    }
     return Hit(res.x,res.y,-1);
 }
