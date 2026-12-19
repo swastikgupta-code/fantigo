@@ -495,6 +495,9 @@ fn hero(p: vec3f) -> Hit
     let gunbody = sd_roundbox(gp-vec3f(0.045,0.015,0.0),vec3f(0.09,0.035,0.026),0.008);
     let gunbarrel = sd_capsule(vec3f(0.11,0.02,0.0),vec3f(0.24,0.02,0.0),0.022,gp);
     res = shape_union(res,vec2f(min(gunbody,gunbarrel),12.0));
+    let front_rad = select(0.024,0.032+sin(u.firing.y*30.0)*0.006,is_firing);
+    let gunfront = sd_sphere(front_rad,gp-vec3f(0.255,0.02,0.0));
+    res = shape_union(res,vec2f(gunfront,13.0));
     var bootL = sd_roundbox(h_uv-(footL+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
     var bootR = sd_roundbox(h_uv-(footR+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
     res = shape_union(res,vec2f(min(bootL,bootR),3.0));
@@ -602,7 +605,8 @@ fn hero_color(id: f32) -> vec3f
     if(id<9.5) { return vec3f(0.84,0.12,0.16); }
     if(id<10.5) { return vec3f(0.10,0.16,0.34); }
     if(id<11.5) { return vec3f(0.28,0.16,0.09); }
-    if(id<11.5) { return vec3f(0.18,0.2,0.25); }
+    if(id<12.5) { return vec3f(0.18,0.2,0.25); }
+    if(id<13.5) { return vec3f(1.00,0.45,0.08); }
     return vec3f(0.0);
 }
 fn calcNormal(p: vec3f) -> vec3f
