@@ -733,7 +733,8 @@ fn slug(p: vec3f,r: f32,age: f32) -> Hit
     let body = sd_capsule(vec3f(-len,0.0,0.0),vec3f(len*0.6,0.0,0.0),rad,sp);
     var res = vec2f(body,31.0);
     let ear_p = vec3f(sp.x,sp.y,abs(sp.z));
-    let horns = sd_capsule(vec3f(0.04,0.03,0.25),vec3f(0.02,0.09,0.035),0.012,ear_p);
+    let horn_tip = mix(vec3f(0.02,0.09,0.035),vec3f(-0.08,0.14,0.065),morph);
+    let horns = sd_capsule(vec3f(0.04,0.03,0.25),horn_tip,mix(0.012,0.018,morph),ear_p);
     res = shape_union(res,vec2f(horns,32.0));
     let eyep = mix(vec3f(0.06,0.022,0.032),vec3f(0.095,0.025,0.045),morph);
     let eyes = sd_sphere(0.016,ear_p-eyep);

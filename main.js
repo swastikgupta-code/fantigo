@@ -211,6 +211,7 @@ class Capsule
         this.yaw = 0.0;
         this.gravity = 1.2;
         this.age = 0.0;
+        this.morphed = false;
     }
     get a()
     {
@@ -840,12 +841,18 @@ function render(time)
     for(let i = 0;i<fireballs.length;i++)
     {
         fireballs[i].age += delta_time;
+        fireballs[i].vel.x = Math.min(fireballs[i].vel.x+0.02,2.8);
+        if(!fireballs[i].morphed && fireballs[i].age>=0.22)
+        {
+            console.log("ahpe")
+            fireballs[i].morphed = true;
+        }
         for(let j=1;j<creatures.length;j++)
         {
             if(fireballs[i].is_colliding(creatures[j]).hit)
             {
-                creatures[j].health -= 50.0;
-                creatures[j].pos.x += 0.2*fireballs[i].facing;
+                creatures[j].health -= fireballs[i].morphed ? 60.0:20.0;
+                creatures[j].pos.x += (fireballs[i].morphed ? 0.35:0.1)*fireballs[i].facing;
                 fireballs[i].vel = new Vec(0.0,0.0);
             }
         }
