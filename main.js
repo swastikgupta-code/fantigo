@@ -360,8 +360,8 @@ class Capsule
             return false;
         }
         let a1a2 = c.a.sub(this.a);
-        let t1 = a1a2.cross(d2)/d.z;
-        let t2 = a1a2.cross(d1)/d.z;
+        let t1 = a1a2.cross(d2).z/d;
+        let t2 = a1a2.cross(d1).z/d;
         return t1>=0.0 && t1<=1.0 && t2>=0.0 && t2<=1.0;
     }
     is_colliding(c)
@@ -849,6 +849,33 @@ function render(time)
     data[69] = creatures[0].ani_time;
     data[70] = creatures[0].facing;
     data[71] = door_open;
+    if(is_swinging>0.5)
+    {
+        if(swinging_time>0.08 && swinging_time<0.24)
+        {
+            let f = creatures[0].facing;
+            let slash = (swinging_time-0.08)/0.16;
+            let slash_angle = (0.8-1.4*slash)*f;
+            let sword_pos = new Vec3(
+                creatures[0].pos.x +f*0.42,
+                creatures[0].pos.y+0.25-0.5*slash,
+                creatures[0].pos.z
+            );
+            let sword_collider = new Capsule(sword_pos,0.12,0.45,slash_angle);
+            for(let j = 1;j<creatures.length;j++)
+            {
+                if(sword_collider.is_colliding(creatures[j]).hit)
+                {
+                    creatures[j].health -= 600.0*delta_time;
+                }
+            }
+        }
+    }
+    if(swinging_time>0.32)
+    {
+        is_swinging=0.0;
+        swinging_time=0.0;
+    }
     for(let i = 0;i<fireballs.length;i++)
     {
         fireballs[i].age += delta_time;
@@ -1093,8 +1120,11 @@ document.addEventListener("keydown",(event)=>{
         }
         else if(weapon>1.5 && weapon<2.5)
         {
-            is_swinging = 1.0;
-            swinging_time = 0.0;
+            if(is_swinging<0.5)
+            {
+                is_swinging = 1.0;
+                swinging_time = 0.0;
+            }
         }
     }
     if(event.code=="KeyK")
