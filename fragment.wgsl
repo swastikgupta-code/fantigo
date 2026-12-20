@@ -490,6 +490,37 @@ fn hero(p: vec3f) -> Hit
         armSwing=1.05;
     }
     h_uv.y -= breath;
+    var swing_arm = armSwing;
+    var swing_wrist = 0.0;
+    if(u.swinging.x>0.5)
+    {
+        let st = clamp(u.swinging.y/0.32,0.0,1.0);
+        if(st<0.28)
+        {
+            let t1 = smoothstep(0.0,0.28,st);
+            lean = mix(lean,-0.22,t1);
+            swing_arm= mix(armSwing,2.75,t1);
+            swing_wrist=mix(0.0,-0.55,t1);
+            armSwing=mix(armSwing,-0.65,t1);
+        }
+        else if(st<0.58)
+        {
+            let t = (st-0.28)/0.3;
+            let t2 = 1.0 - pow(1.0-t,3.0);
+            lean = mix(-0.22,0.34,t2);
+            swing_arm=mix(2.75,0.25,t2);
+            swing_wrist=mix(-0.55,0.75,t2);
+            armSwing=mix(-0.65,0.85,t2);
+        }
+        else
+        {
+            let t3 = smoothstep(0.58,1.0,st);
+            lean = mix(0.34,0.04,t3);
+            swing_arm= mix(0.25,armSwing,t3);
+            swing_wrist=mix(0.75,0.0,t3);
+            armSwing=mix(0.85,armSwing,t3);
+        }
+    }
     var bodyXY = rot_mat(lean) * (h_uv.xy-vec2f(0.0,-0.14)) + vec2f(0.0,-0.14);
     h_uv.x = bodyXY.x;
     h_uv.y = bodyXY.y;
@@ -510,19 +541,7 @@ fn hero(p: vec3f) -> Hit
     var left_hand_swing = select(armSwing,1.55,u.firing.x>0.5);
     if(u.swinging.x>0.5)
     {
-        let st = clamp(u.swinging.y/0.32,0.0,1.0);
-        if(st<0.25)
-        {
-            left_hand_swing = mix(armSwing,2.35,smoothstep(0.0,0.25,st));
-        }
-        else if(st<0.75)
-        {
-            left_hand_swing = mix(2.35,-0.55,smoothstep(0.25,0.75,st));
-        }
-        else
-        {
-            left_hand_swing = mix(-0.55,armSwing,smoothstep(0.75,1.0,st));
-        }
+        left_hand_swing=swing_arm;
     }
     var HandL = ShoL + vec3f(sin(left_hand_swing)*0.26,-cos(left_hand_swing)*0.26,0.015);
     var HandR = ShoR + vec3f(sin(-armSwing)*0.24,-cos(-armSwing)*0.24,-0.015);
@@ -535,7 +554,8 @@ fn hero(p: vec3f) -> Hit
     }
     else if(u.weapon>1.5 && u.weapon<2.5)
     {
-        let sword = sword(h_uv-HandL,left_hand_swing);
+        let ang = (3.14159-left_hand_swing)+swing_wrist;
+        let sword = sword(h_uv-HandL,ang);
         res = shape_union(res,sword);
     }
     var bootL = sd_roundbox(h_uv-(footL+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
@@ -799,12 +819,7 @@ fn gun(p: vec3f,is_firing: bool) -> vec2f
 fn sword(p: vec3f,angle: f32) -> vec2f
 {
     var sp = p;
-    var sword_angle = 4.05;
-    if(u.swinging.x>0.5) 
-    {
-        sword_angle = angle;
-    }
-    var spXY = rot_mat(sword_angle)*sp.xy;
+    var spXY = rot_mat(angle)*sp.xy;
     sp = vec3f(spXY.x,spXY.y,sp.z);
     var handle = sd_capsule(vec3f(0.0,-0.09,0.0),vec3f(0.0,0.06,0.0),0.018,sp);
     var res = vec2f(handle,14.0);
