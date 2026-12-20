@@ -45,7 +45,8 @@ struct Uniforms
     firing: vec2f,
     houses: array<vec4f,15>,
     swinging: vec2f,
-    switching: vec2f
+    switching: vec2f,
+    stats: vec2f
 }
 struct Hit
 {
@@ -81,15 +82,15 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
         bar_col = vec4f(0.0,0.0,0.0,1.0);
         is_bar=true;
     }
-    var w = (u.health/100.0)*0.28;
-    var x = -1.6-(1.0-(u.health/100.0))*0.28;
+    var w = (u.health/u.stats.x)*0.28;
+    var x = -1.6-(1.0-(u.health/u.stats.x))*0.28;
     if(rectangle(x,0.5,w,0.03,input_uv)>0.5)
     {
         bar_col= vec4f(1.0,0.0,0.0,1.0);
         is_bar = true;
     }
-    w = (u.mana/100.0)*0.28;
-    x = -1.6-(1.0-(u.mana/100.0))*0.28;
+    w = (u.mana/u.stats.y)*0.28;
+    x = -1.6-(1.0-(u.mana/u.stats.y))*0.28;
     if(rectangle(x,0.35,w,0.03,input_uv)>0.5)
     {
         bar_col= vec4f(0.0,0.0,1.0,1.0);

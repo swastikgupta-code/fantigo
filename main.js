@@ -1082,6 +1082,8 @@ function render(time)
     data[325] = swinging_time;
     data[326] = prev_weapon;
     data[327] = switching_time;
+    data[328] = max_health;
+    data[329] = max_mana;
     if(is_firing>0.5 && firing_time>0.22)
     {
         is_firing = 0.0;
@@ -1184,6 +1186,7 @@ document.getElementById("add_health").addEventListener("click",()=>{
     {
         points--;
         max_health+=25;
+        health=max_health;
         show_info();
     }
 })
@@ -1192,6 +1195,7 @@ document.getElementById("add_mana").addEventListener("click",()=>{
     {
         points--;
         max_mana+=25;
+        mana=max_mana;
         show_info();
     }
 })
