@@ -842,7 +842,7 @@ function render(time)
     for(let i = 0;i<fireballs.length;i++)
     {
         fireballs[i].age += delta_time;
-        fireballs[i].vel.x = Math.min(fireballs[i].vel.x+0.02,2.8);
+        fireballs[i].vel.x = Math.min(Math.abs(fireballs[i].vel.x)+0.02,2.8)*fireballs[i].facing;
         if(!fireballs[i].morphed && fireballs[i].age>=0.22)
         {
             fireballs[i].morphed = true;
