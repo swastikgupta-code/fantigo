@@ -469,6 +469,7 @@ let won = false;
 let is_inside = 0;
 let win_x = Math.random()*300.0-150.0;
 let house = null;
+let pause = false;
 let is_firing = 0.0;
 let firing_time = 0.0;
 let last_platfrom,first_platform;
@@ -523,7 +524,7 @@ async function init()
 }
 function render(time)
 {
-    if(game_over || won)
+    if(game_over || won || pause)
     {
         if(game_over) game_over_screen();
         else if(won) game_win();
@@ -844,7 +845,6 @@ function render(time)
         fireballs[i].vel.x = Math.min(fireballs[i].vel.x+0.02,2.8);
         if(!fireballs[i].morphed && fireballs[i].age>=0.22)
         {
-            console.log("ahpe")
             fireballs[i].morphed = true;
         }
         for(let j=1;j<creatures.length;j++)
@@ -1059,6 +1059,22 @@ document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyS")
     {
         if(is_inside>0.5) keypressed[4] = true;
+    }
+    if(event.code=="KeyI")
+    {
+        if(!pause)
+        {
+            pause = true;
+            let info = document.getElementById("info");
+            info.style.display = "flex";
+        }
+        else
+        {
+            pause = false;
+            let info = document.getElementById("info");
+            info.style.display = "none";
+            requestAnimationFrame(render);
+        }
     }
 })
 document.addEventListener("keyup",(event)=>{
