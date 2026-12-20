@@ -553,7 +553,7 @@ fn hero(p: vec3f) -> Hit
     var HandR = ShoR + vec3f(sin(-armSwing)*0.24,-cos(-armSwing)*0.24,-0.015);
     var hands = vec2f(min(sd_capsule(ShoL,HandL,0.048,h_uv),sd_capsule(ShoR,HandR,0.048,h_uv)),3.0);
     res = shape_union(res,hands);
-    if(u.weapon<1.5 && u.weapon>0.5 && switch_t>0.02)
+    if(curr_weapon<1.5 && curr_weapon>0.5 && switch_t>0.02)
     {
         var gp = (h_uv-HandL)/switch_t;
         let ang = (1.0-switch_t)*1.3;
@@ -563,7 +563,7 @@ fn hero(p: vec3f) -> Hit
         gun.x*=switch_t;
         res = shape_union(res,gun);
     }
-    else if(u.weapon>1.5 && u.weapon<2.5 && switch_t>0.02)
+    else if(curr_weapon>1.5 && curr_weapon<2.5 && switch_t>0.02)
     {
         let ang = (3.14159-left_hand_swing)+swing_wrist+(1.0-switch_t)*1.5;
         var sword = sword((h_uv-HandL)/switch_t,ang);
