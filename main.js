@@ -479,6 +479,7 @@ let swinging_time = 0.0;
 let prev_weapon = 1.0;
 let switching_time = 1.0;
 const morphing_sound = new Audio("./morphing_sound.mp3");
+const sword_sound = new Audio("./sword_whoosh.mp3")
 async function init()
 {
     console.log(win_x);
@@ -1129,6 +1130,8 @@ document.addEventListener("keydown",(event)=>{
             {
                 is_swinging = 1.0;
                 swinging_time = 0.0;
+                sword_sound.currentTime=0.0;
+                sword_sound.play();
             }
         }
     }
