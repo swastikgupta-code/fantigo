@@ -962,6 +962,10 @@ function render(time)
                     slugs[i-fireballs.length].ani_state=2.0;
                     slugs[i-fireballs.length].morphed=false;
                     slugs[i-fireballs.length].age=0.0;
+                    slugs[i-fireballs.length].an=0.0;
+                    slugs[i-fireballs.length].rad=0.05;
+                    slugs[i-fireballs.length].r=0.05;
+                    slugs[i-fireballs.length].height=0.12;
                 }
                 for(let j=1;j<creatures.length;j++)
                 {
@@ -974,6 +978,10 @@ function render(time)
                         slugs[i-fireballs.length].ani_state=2.0;
                         slugs[i-fireballs.length].morphed=false;
                         slugs[i-fireballs.length].age=0.0;
+                        slugs[i-fireballs.length].an=0.0;
+                        slugs[i-fireballs.length].rad=0.05;
+                        slugs[i-fireballs.length].r=0.05;
+                        slugs[i-fireballs.length].height=0.12;
                     }
                 }
                 slugs[i-fireballs.length].pos = slugs[i-fireballs.length].pos.add(slugs[i-fireballs.length].vel.scale(delta_time));

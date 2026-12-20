@@ -779,6 +779,20 @@ fn house_color(p: vec3f,id:f32)-> vec3f
 fn slug(p: vec3f,r: f32,age: f32,ani_state:f32) -> Hit
 {
     let is_ground = ani_state>1.5;
+    if(is_ground)
+    {
+        var sp = p;
+        sp.y -= abs(sin(u.time*5.0))*0.012;
+        let body = sd_capsule(vec3f(0.0,-0.06,0.0),vec3f(0.0,0.05,0.0),0.048,sp);
+        let tail = sd_capsule(vec3f(-0.02,-0.065,0.0),vec3f(-0.075,-0.08,0.0),0.022,sp);
+        var res = vec2f(min(body,tail),31.0);
+        let ear_p = vec3f(sp.x,sp.y,abs(sp.z));
+        let horns = sd_capsule(vec3f(0.0,0.08,0.02),vec3f(-0.025,0.145,0.042),0.012,ear_p);
+        res = shape_union(res,vec2f(horns,32.0));
+        let eyes = sd_sphere(0.015,ear_p-vec3f(0.042,0.045,0.022));
+        res = shape_union(res,vec2f(eyes,33.0));
+        return Hit(res.x,res.y,-1);
+    }
     let morph = select(smoothstep(0.18,0.3,age),0.0,is_ground);
     let flash = select(exp(-pow((age-0.24)*14.0,2.0)),0.0,is_ground);
     var sp = p;
