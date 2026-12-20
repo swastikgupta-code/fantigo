@@ -473,6 +473,7 @@ let pause = false;
 let is_firing = 0.0;
 let firing_time = 0.0;
 let last_platfrom,first_platform;
+const morphing_sound = new Audio("./morphing_sound.mp3");
 async function init()
 {
     console.log(win_x);
@@ -1041,6 +1042,8 @@ document.addEventListener("keydown",(event)=>{
         if(event.repeat) return;
         if(fireballs.length<5 && creatures[0].mana>=30.0)
         {
+            morphing_sound.currentTime=0.0;
+            morphing_sound.play();
             is_firing=1.0;
             firing_time = 0.0;
             creatures[0].mana -= 30.0;
