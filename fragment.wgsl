@@ -215,7 +215,7 @@ fn scene_sdf(p: vec3f) -> Hit
                 best = h;
             }
         }
-        for(var i = 0;i<5;i++)
+        for(var i = 0;i<8;i++)
         {
             if(u.fireballs[i].rad<=0.0)
             {

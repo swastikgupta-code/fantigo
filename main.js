@@ -463,6 +463,7 @@ let jumps = 0;
 let door_open = 0.0;
 let fireballs = [];
 let houses = [];
+let slugs = [];
 let creatures = [player];
 let game_over = false;
 let won = false;
@@ -691,7 +692,7 @@ function render(time)
                 creatures.splice(i,1);
             }
         }
-        if(fireballs.length==0&&!morphing_sound.paused)
+        if(slugs.length==0&&!morphing_sound.paused)
         {
             morphing_sound.pause();
             morphing_sound.currentTime = 0;
@@ -880,40 +881,56 @@ function render(time)
         is_swinging=0.0;
         swinging_time=0.0;
     }
-    for(let i = 0;i<fireballs.length;i++)
+    for(let i = 0;i<fireballs.length+slugs.length;i++)
     {
-        fireballs[i].age += delta_time;
-        if(weapon<1.5 && weapon>0.5) fireballs[i].vel.x = Math.min(Math.abs(fireballs[i].vel.x)+1.8*delta_time,2.8)*fireballs[i].facing;
-        if(!fireballs[i].morphed && fireballs[i].age>=0.22)
+        if(i<fireballs.length)
         {
-            fireballs[i].morphed = true;
-        }
-        for(let j=1;j<creatures.length;j++)
-        {
-            if(fireballs[i].is_colliding(creatures[j]).hit)
+            for(let j=1;j<creatures.length;j++)
             {
-                if(weapon<1.5 && weapon>0.5)
-                {
-                    creatures[j].health -= fireballs[i].morphed ? 60.0:20.0;
-                    creatures[j].pos.x += (fireballs[i].morphed ? 0.35:0.1)*fireballs[i].facing;
-                }
-                else if(weapon<0.5 && weapon>-0.5)
+                if(fireballs[i].is_colliding(creatures[j]).hit)
                 {
                     creatures[j].health -= 40;
                     creatures[j].pos.x += fireballs[i].facing*0.2;
+                    fireballs[i].vel = new Vec(0.0,0.0);
                 }
-                fireballs[i].vel = new Vec(0.0,0.0);
             }
+            fireballs[i].pos = fireballs[i].pos.add(fireballs[i].vel.scale(delta_time));
+            data[i*8+72] = fireballs[i].pos.x;
+            data[i*8+73] = fireballs[i].pos.y;
+            data[i*8+74] = fireballs[i].r;
+            data[i*8+75] = fireballs[i].height;
+            data[i*8+76] = fireballs[i].facing;
+            data[i*8+77] = fireballs[i].age;
+            data[i*8+78] = 0.0;
+            data[i*8+79] = 0.0;
         }
-        fireballs[i].pos = fireballs[i].pos.add(fireballs[i].vel.scale(delta_time));
-        data[i*8+72] = fireballs[i].pos.x;
-        data[i*8+73] = fireballs[i].pos.y;
-        data[i*8+74] = fireballs[i].r;
-        data[i*8+75] = fireballs[i].height;
-        data[i*8+76] = fireballs[i].facing;
-        data[i*8+77] = fireballs[i].age;
-        data[i*8+78] = 0.0;
-        data[i*8+79] = 0.0;
+        else
+        {
+            slugs[i-fireballs.length].age += delta_time;
+            slugs[i-fireballs.length].vel.x = Math.min(Math.abs(slugs[i-fireballs.length].vel.x)+1.8*delta_time,2.8)*slugs[i-fireballs.length].facing;
+            if(!slugs[i-fireballs.length].morphed && slugs[i-fireballs.length].age>=0.22)
+            {
+                slugs[i-fireballs.length].morphed = true;
+            }
+            for(let j=1;j<creatures.length;j++)
+            {
+                if(slugs[i-fireballs.length].is_colliding(creatures[j]).hit)
+                {
+                    creatures[j].health -= slugs[i-fireballs.length].morphed ? 60.0:20.0;
+                    creatures[j].pos.x += (slugs[i-fireballs.length].morphed ? 0.35:0.1)*slugs[i-fireballs.length].facing;
+                    slugs[i-fireballs.length].vel = new Vec(0.0,0.0);
+                }
+            }
+            slugs[i-fireballs.length].pos = slugs[i-fireballs.length].pos.add(slugs[i-fireballs.length].vel.scale(delta_time));
+            data[i*8+72] = slugs[i-fireballs.length].pos.x;
+            data[i*8+73] = slugs[i-fireballs.length].pos.y;
+            data[i*8+74] = slugs[i-fireballs.length].r;
+            data[i*8+75] = slugs[i-fireballs.length].height;
+            data[i*8+76] = slugs[i-fireballs.length].facing;
+            data[i*8+77] = slugs[i-fireballs.length].age;
+            data[i*8+78] = 0.0;
+            data[i*8+79] = 0.0;
+        }
     }
     for(let j = creatures.length-1;j>=0.0;j--)
     {
@@ -929,7 +946,7 @@ function render(time)
             fireballs.splice(i,1);
         }
     }
-    for(let i = fireballs.length;i<5;i++)
+    for(let i = fireballs.length+slugs.length;i<8;i++)
     {
         data[i*8+72] = 0.0;
         data[i*8+73] = 0.0;
@@ -1110,15 +1127,15 @@ document.addEventListener("keydown",(event)=>{
         }
         else if(weapon>0.5 && weapon<1.5)
         {
-            if(fireballs.length<5)
+            if(slugs.length<5)
             {
                 morphing_sound.currentTime=0.0;
                 morphing_sound.play();
                 is_firing=1.0;
                 firing_time = 0.0;
-                fireballs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
-                fireballs[fireballs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);
-                fireballs[fireballs.length-1].facing = creatures[0].facing;
+                slugs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
+                slugs[slugs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);
+                slugs[slugs.length-1].facing = creatures[0].facing;
                 creatures[0].pos.x -= creatures[0].facing*0.1;
                 creatures[0].ani_state = 3.0;
                 creatures[0].ani_time=0.0;
