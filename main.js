@@ -476,6 +476,8 @@ let last_platfrom,first_platform;
 let weapon = 1.0;
 let is_swinging = 0.0;
 let swinging_time = 0.0;
+let prev_weapon = 1.0;
+let switching_time = 1.0;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 async function init()
 {
@@ -540,6 +542,7 @@ function render(time)
     creatures[0].ani_time += delta_time;
     if(is_firing>0.5) firing_time+=delta_time;
     if(is_swinging>0.5) swinging_time+=delta_time;
+    if(switching_time<1.0) switching_time+= delta_time;
     creatures[0].update_vel();
     creatures[0].apply_physics(delta_time);
     creatures[0].move(delta_time);
@@ -982,6 +985,8 @@ function render(time)
     }
     data[324] = is_swinging;
     data[325] = swinging_time;
+    data[326] = prev_weapon;
+    data[327] = switching_time;
     if(is_firing>0.5 && firing_time>0.22)
     {
         is_firing = 0.0;
@@ -1129,7 +1134,12 @@ document.addEventListener("keydown",(event)=>{
     }
     if(event.code=="KeyK")
     {
+        if(event.repeat) return;
+        prev_weapon=weapon;
         weapon = (weapon+1.0)%3.0;
+        switching_time=0.0;
+        is_swinging=0.0;
+        swinging_time=0.0;
     }
     if(event.code=="KeyW")
     {

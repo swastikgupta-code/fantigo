@@ -44,7 +44,8 @@ struct Uniforms
     weapon: f32,
     firing: vec2f,
     houses: array<vec4f,15>,
-    swinging: vec2f
+    swinging: vec2f,
+    switching: vec2f
 }
 struct Hit
 {
@@ -538,7 +539,12 @@ fn hero(p: vec3f) -> Hit
     res = shape_union(res,legs);
     var ShoL = vec3f(0.0,0.15,0.175);
     var ShoR = vec3f(0.0,0.15,-0.175);
-    var left_hand_swing = select(armSwing,1.55,u.firing.x>0.5);
+    let sw = clamp(u.switching.y/0.34,0.0,1.0);
+    let curr_weapon = select(u.switching.x,u.weapon,sw>=0.34);
+    let t0 = select((0.5-sw)*2.0,(sw-0.5)*2.0,sw>=0.5);
+    let switch_t = smoothstep(0.0,1.0,t0);
+    let switch_down = sin(sw*3.1415)*0.85;
+    var left_hand_swing = select(armSwing,1.55,u.firing.x>0.5)-switch_down;
     if(u.swinging.x>0.5)
     {
         left_hand_swing=swing_arm;
@@ -547,15 +553,21 @@ fn hero(p: vec3f) -> Hit
     var HandR = ShoR + vec3f(sin(-armSwing)*0.24,-cos(-armSwing)*0.24,-0.015);
     var hands = vec2f(min(sd_capsule(ShoL,HandL,0.048,h_uv),sd_capsule(ShoR,HandR,0.048,h_uv)),3.0);
     res = shape_union(res,hands);
-    if(u.weapon<1.5 && u.weapon>0.5)
+    if(u.weapon<1.5 && u.weapon>0.5 && switch_t>0.02)
     {
-        let gun = gun(h_uv-HandL,is_firing);
+        var gp = (h_uv-HandL)/switch_t;
+        let ang = (1.0-switch_t)*1.3;
+        let gpXY = rot_mat(ang)*gp.xy;
+        gp = vec3f(gpXY.x,gpXY.y,gp.z);
+        var gun = gun(gp,is_firing);
+        gun.x*=switch_t;
         res = shape_union(res,gun);
     }
-    else if(u.weapon>1.5 && u.weapon<2.5)
+    else if(u.weapon>1.5 && u.weapon<2.5 && switch_t>0.02)
     {
-        let ang = (3.14159-left_hand_swing)+swing_wrist;
-        let sword = sword(h_uv-HandL,ang);
+        let ang = (3.14159-left_hand_swing)+swing_wrist+(1.0-switch_t)*1.5;
+        var sword = sword((h_uv-HandL)/switch_t,ang);
+        sword.x *= switch_t;
         res = shape_union(res,sword);
     }
     var bootL = sd_roundbox(h_uv-(footL+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
