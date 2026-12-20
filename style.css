@@ -39,16 +39,26 @@ body{
 {
     z-index: 1;
     position: fixed;
+    left: 40%;
+    top: 10%;
     align-items: center;
     flex-direction: column;
+    gap: 8px;
+    min-width: 220px;
+    color: #e8f4ff;
     display: none;
-    inset: 0;
     font-weight: bold;
+    background-color: rgba(15,45,95,0.55);
+    backdrop-filter: blue(8px);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    padding: 32px 48px;
 }
 #info h1
 {
-    margin-top: 4rem;
     font-size: 7rem;
+    border-bottom: 1px solid rgba(124,196,255,0.35);
+    width: 100%;
 }
 #info p
 {
