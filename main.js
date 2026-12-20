@@ -1179,6 +1179,7 @@ function show_info()
         if(points<=0) button.disabled=true;
         else button.disabled=false;
     });
+    if(max_slugs>=5) buttons[2].disabled=true;
     info.style.display = "flex";
 }
 document.getElementById("add_health").addEventListener("click",()=>{
