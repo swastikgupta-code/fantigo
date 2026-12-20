@@ -473,6 +473,7 @@ let pause = false;
 let is_firing = 0.0;
 let firing_time = 0.0;
 let last_platfrom,first_platform;
+let weapon = 1.0;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 async function init()
 {
@@ -1045,20 +1046,31 @@ document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyF")
     {
         if(event.repeat) return;
-        if(fireballs.length<5 && creatures[0].mana>=30.0)
+        if(weapon>0.5 && weapon<1.5)
         {
-            morphing_sound.currentTime=0.0;
-            morphing_sound.play();
-            is_firing=1.0;
-            firing_time = 0.0;
-            creatures[0].mana -= 30.0;
-            fireballs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
-            fireballs[fireballs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);
-            fireballs[fireballs.length-1].facing = creatures[0].facing;
-            creatures[0].pos.x -= creatures[0].facing*0.1;
-            creatures[0].ani_state = 3.0;
-            creatures[0].ani_time=0.0;
+            if(fireballs.length<5 && creatures[0].mana>=30.0)
+            {
+                morphing_sound.currentTime=0.0;
+                morphing_sound.play();
+                is_firing=1.0;
+                firing_time = 0.0;
+                creatures[0].mana -= 30.0;
+                fireballs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
+                fireballs[fireballs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);
+                fireballs[fireballs.length-1].facing = creatures[0].facing;
+                creatures[0].pos.x -= creatures[0].facing*0.1;
+                creatures[0].ani_state = 3.0;
+                creatures[0].ani_time=0.0;
+            }
         }
+        else if(weapon>1.5 && weapon<2.5)
+        {
+            console.log("sword swing");
+        }
+    }
+    if(event.code=="KeyK")
+    {
+        weapon = (weapon+1.0)%3.0;
     }
     if(event.code=="KeyW")
     {
