@@ -1011,6 +1011,7 @@ function render(time)
             if(exp>=20)
             {
                 points++;
+                level++;
                 exp =0;
             }
         }
@@ -1171,8 +1172,38 @@ function show_info()
     stats[2].textContent="MAX MANA: "+max_mana;
     stats[3].textContent="MAX SLUGS: "+max_slugs;
     stats[4].textContent="POINTS: "+points;
+    let buttons = info.querySelectorAll("button");
+    buttons.forEach(button => {
+        if(points<=0) button.disabled=true;
+        else button.disabled=false;
+    });
     info.style.display = "flex";
 }
+document.getElementById("add_health").addEventListener("click",()=>{
+    if(points>0)
+    {
+        points--;
+        max_health+=25;
+        show_info();
+    }
+})
+document.getElementById("add_mana").addEventListener("click",()=>{
+    if(points>0)
+    {
+        points--;
+        max_mana+=25;
+        show_info();
+    }
+})
+document.getElementById("add_slug").addEventListener("click",()=>{
+    if(points>0)
+    {
+        points--;
+        max_slugs+=1;
+        slug_ammo+=1;
+        show_info();
+    }
+})
 document.addEventListener("mousemove",(event)=>{
     const aspect = window.innerWidth/window.innerHeight;
     mouse.x = (event.clientX/window.innerWidth*2.0-1.0)*aspect;
