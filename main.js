@@ -683,6 +683,11 @@ function render(time)
                 creatures.splice(i,1);
             }
         }
+        if(fireballs.length==0&&!morphing_sound.paused)
+        {
+            morphing_sound.pause();
+            morphing_sound.currentTime = 0;
+        }
         last_platfrom = platforms[0];
         first_platform = platforms[0];
         for(let i = 0;i<platforms.length;i++)
