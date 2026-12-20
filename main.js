@@ -857,16 +857,16 @@ function render(time)
             let slash = (swinging_time-0.08)/0.16;
             let slash_angle = (0.8-1.4*slash)*f;
             let sword_pos = new Vec3(
-                creatures[0].pos.x +f*0.42,
+                creatures[0].pos.x +f*0.28,
                 creatures[0].pos.y+0.25-0.5*slash,
                 creatures[0].pos.z
             );
-            let sword_collider = new Capsule(sword_pos,0.12,0.45,slash_angle);
+            let sword_collider = new Capsule(sword_pos,0.18,0.45,slash_angle);
             for(let j = 1;j<creatures.length;j++)
             {
-                if(sword_collider.is_colliding(creatures[j]).hit)
+                if(creatures[j].ani_state>1.5 || sword_collider.is_colliding(creatures[j]).hit)
                 {
-                    creatures[j].health -= 600.0*delta_time;
+                    creatures[j].health -= 700.0*delta_time;
                 }
             }
         }
