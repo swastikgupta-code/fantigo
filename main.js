@@ -479,6 +479,7 @@ let is_swinging = 0.0;
 let swinging_time = 0.0;
 let prev_weapon = 1.0;
 let switching_time = 1.0;
+let slug_ammo = 3;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3")
 async function init()
@@ -902,7 +903,7 @@ function render(time)
             data[i*8+76] = fireballs[i].facing;
             data[i*8+77] = fireballs[i].age;
             data[i*8+78] = 0.0;
-            data[i*8+79] = 0.0;
+            data[i*8+79] = fireballs[i].ani_state;
         }
         else
         {
@@ -928,8 +929,8 @@ function render(time)
             data[i*8+75] = slugs[i-fireballs.length].height;
             data[i*8+76] = slugs[i-fireballs.length].facing;
             data[i*8+77] = slugs[i-fireballs.length].age;
-            data[i*8+78] = 0.0;
-            data[i*8+79] = 0.0;
+            data[i*8+78] = 1.0;
+            data[i*8+79] = slugs[i-fireballs.length].ani_state;
         }
     }
     for(let j = creatures.length-1;j>=0.0;j--)
@@ -1127,8 +1128,9 @@ document.addEventListener("keydown",(event)=>{
         }
         else if(weapon>0.5 && weapon<1.5)
         {
-            if(slugs.length<5)
+            if(slug_ammo>0 && slugs.length<5)
             {
+                slug_ammo-=1;
                 morphing_sound.currentTime=0.0;
                 morphing_sound.play();
                 is_firing=1.0;
@@ -1136,6 +1138,7 @@ document.addEventListener("keydown",(event)=>{
                 slugs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
                 slugs[slugs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);
                 slugs[slugs.length-1].facing = creatures[0].facing;
+                slugs[slugs.length-1].ani_state = 1.0;
                 creatures[0].pos.x -= creatures[0].facing*0.1;
                 creatures[0].ani_state = 3.0;
                 creatures[0].ani_time=0.0;

@@ -10,8 +10,8 @@ struct Fireball
     height: f32,
     facing: f32,
     age: f32,
-    pad2: f32,
-    pad3: f32
+    proj_type: f32,
+    ani_state: f32
 }
 struct Creature
 {
@@ -223,11 +223,11 @@ fn scene_sdf(p: vec3f) -> Hit
             }
             var fp = p-vec3f(u.fireballs[i].pos,0.0);
             fp.x *= u.fireballs[i].facing;
-            if(u.weapon>-0.5 && u.weapon<0.5)
+            if(u.fireballs[i].proj_type<0.5)
             {
                 h = fireball(fp,u.fireballs[i].rad+0.08,0.3);
             }
-            else if(u.weapon>0.5 && u.weapon<1.5)
+            else if(u.fireballs[i].proj_type>0.5)
             {
                 h = slug(fp,u.fireballs[i].rad+0.08,u.fireballs[i].age);
             }
@@ -788,7 +788,7 @@ fn slug(p: vec3f,r: f32,age: f32) -> Hit
     var res = vec2f(body,31.0);
     let ear_p = vec3f(sp.x,sp.y,abs(sp.z));
     let horn_tip = mix(vec3f(0.02,0.09,0.035),vec3f(-0.08,0.14,0.065),morph);
-    let horns = sd_capsule(vec3f(0.04,0.03,0.25),horn_tip,mix(0.012,0.018,morph),ear_p);
+    let horns = sd_capsule(vec3f(0.04,0.03,0.025),horn_tip,mix(0.012,0.018,morph),ear_p);
     res = shape_union(res,vec2f(horns,32.0));
     let eyep = mix(vec3f(0.06,0.022,0.032),vec3f(0.095,0.025,0.045),morph);
     let eyes = sd_sphere(0.016,ear_p-eyep);
