@@ -41,8 +41,9 @@ struct Uniforms
     is_inside:f32,
     pz: f32,
     yaw: f32,
+    weapon: f32,
+    firing: vec2f,
     houses: array<vec4f,15>,
-    firing: vec2f
 }
 struct Hit
 {
@@ -220,7 +221,14 @@ fn scene_sdf(p: vec3f) -> Hit
             }
             var fp = p-vec3f(u.fireballs[i].pos,0.0);
             fp.x *= u.fireballs[i].facing;
-            h = slug(fp,u.fireballs[i].rad+0.08,u.fireballs[i].age);
+            if(u.weapon>-0.5 && u.weapon<0.5)
+            {
+                h = fireball(fp,u.fireballs[i].rad+0.08,0.3);
+            }
+            else if(u.weapon>0.5 && u.weapon<1.5)
+            {
+                h = slug(fp,u.fireballs[i].rad+0.08,u.fireballs[i].age);
+            }
             if(h.dist<best.dist)
             {
                 best = h;

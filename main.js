@@ -925,6 +925,9 @@ function render(time)
     data[258] = is_inside;
     data[259] = creatures[0].pos.z;
     data[260] = creatures[0].yaw;
+    data[261] = weapon;
+    data[262] = is_firing;
+    data[263] = firing_time;
     for(let i = 0;i<houses.length;i++)
     {
         data[264+i*4] = houses[i].pos.x;
@@ -939,8 +942,6 @@ function render(time)
         data[266+i*4] = 0.0;
         data[267+i*4] = 0.0;
     }
-    data[324] = is_firing;
-    data[325] = firing_time;
     if(is_firing>0.5 && firing_time>0.22)
     {
         is_firing = 0.0;
@@ -1046,7 +1047,22 @@ document.addEventListener("keydown",(event)=>{
     if(event.code=="KeyF")
     {
         if(event.repeat) return;
-        if(weapon>0.5 && weapon<1.5)
+        if(weapon>-0.5 && weapon<0.5)
+        {
+            if(fireballs.length<5 && creatures[0].mana>=30.0)
+            {
+                is_firing=1.0;
+                firing_time = 0.0;
+                creatures[0].mana -= 30.0;
+                fireballs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
+                fireballs[fireballs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);
+                fireballs[fireballs.length-1].facing = creatures[0].facing;
+                creatures[0].pos.x -= creatures[0].facing*0.1;
+                creatures[0].ani_state = 3.0;
+                creatures[0].ani_time=0.0;
+            }
+        }
+        else if(weapon>0.5 && weapon<1.5)
         {
             if(fireballs.length<5 && creatures[0].mana>=30.0)
             {
@@ -1054,7 +1070,6 @@ document.addEventListener("keydown",(event)=>{
                 morphing_sound.play();
                 is_firing=1.0;
                 firing_time = 0.0;
-                creatures[0].mana -= 30.0;
                 fireballs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
                 fireballs[fireballs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);
                 fireballs[fireballs.length-1].facing = creatures[0].facing;
