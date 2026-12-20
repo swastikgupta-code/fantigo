@@ -44,6 +44,7 @@ struct Uniforms
     weapon: f32,
     firing: vec2f,
     houses: array<vec4f,15>,
+    swinging: vec2f
 }
 struct Hit
 {
@@ -506,7 +507,23 @@ fn hero(p: vec3f) -> Hit
     res = shape_union(res,legs);
     var ShoL = vec3f(0.0,0.15,0.175);
     var ShoR = vec3f(0.0,0.15,-0.175);
-    let left_hand_swing = select(armSwing,1.55,u.firing.x>0.5);
+    var left_hand_swing = select(armSwing,1.55,u.firing.x>0.5);
+    if(u.swinging.x>0.5)
+    {
+        let st = clamp(u.swinging.y/0.32,0.0,1.0);
+        if(st<0.25)
+        {
+            left_hand_swing = mix(armSwing,2.35,smoothstep(0.0,0.25,st));
+        }
+        else if(st<0.75)
+        {
+            left_hand_swing = mix(2.35,-0.55,smoothstep(0.25,0.75,st));
+        }
+        else
+        {
+            left_hand_swing = mix(-0.55,armSwing,smoothstep(0.75,1.0,st));
+        }
+    }
     var HandL = ShoL + vec3f(sin(left_hand_swing)*0.26,-cos(left_hand_swing)*0.26,0.015);
     var HandR = ShoR + vec3f(sin(-armSwing)*0.24,-cos(-armSwing)*0.24,-0.015);
     var hands = vec2f(min(sd_capsule(ShoL,HandL,0.048,h_uv),sd_capsule(ShoR,HandR,0.048,h_uv)),3.0);
@@ -518,7 +535,7 @@ fn hero(p: vec3f) -> Hit
     }
     else if(u.weapon>1.5 && u.weapon<2.5)
     {
-        let sword = sword(h_uv-HandL);
+        let sword = sword(h_uv-HandL,left_hand_swing);
         res = shape_union(res,sword);
     }
     var bootL = sd_roundbox(h_uv-(footL+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
@@ -779,17 +796,21 @@ fn gun(p: vec3f,is_firing: bool) -> vec2f
     res = shape_union(res,vec2f(gunfront,13.0));
     return res;
 }
-fn sword(p: vec3f) -> vec2f
+fn sword(p: vec3f,angle: f32) -> vec2f
 {
     var sp = p;
-    let sword_angle = 0.25;
+    var sword_angle = 4.05;
+    if(u.swinging.x>0.5) 
+    {
+        sword_angle = angle;
+    }
     var spXY = rot_mat(sword_angle)*sp.xy;
     sp = vec3f(spXY.x,spXY.y,sp.z);
     var handle = sd_capsule(vec3f(0.0,-0.09,0.0),vec3f(0.0,0.06,0.0),0.018,sp);
     var res = vec2f(handle,14.0);
     handle = sd_sphere(0.026,sp-vec3f(0.0,-0.105,0.0));
     var side =sd_roundbox(sp-vec3f(0.0,0.075,0.0),vec3f(0.075,0.016,0.024),0.006);
-    res = vec2f(min(handle,side),15.0);
+    res = shape_union(res,vec2f(min(handle,side),15.0));
     let blade = sd_roundbox(sp-vec3f(0.0,0.34,0.0),vec3f(0.026,0.24,0.008),0.004);
     let tip = sd_capsule(vec3f(0.0,0.56,0.0),vec3f(0.0,0.63,0.0),0.014,sp);
     res = shape_union(res,vec2f(min(blade,tip),16.0));

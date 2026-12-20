@@ -474,6 +474,8 @@ let is_firing = 0.0;
 let firing_time = 0.0;
 let last_platfrom,first_platform;
 let weapon = 1.0;
+let is_swinging = 0.0;
+let swinging_time = 0.0;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 async function init()
 {
@@ -537,6 +539,7 @@ function render(time)
     let delta_time = Math.min(time - last_time,0.05);
     creatures[0].ani_time += delta_time;
     if(is_firing>0.5) firing_time+=delta_time;
+    if(is_swinging>0.5) swinging_time+=delta_time;
     creatures[0].update_vel();
     creatures[0].apply_physics(delta_time);
     creatures[0].move(delta_time);
@@ -942,6 +945,8 @@ function render(time)
         data[266+i*4] = 0.0;
         data[267+i*4] = 0.0;
     }
+    data[324] = is_swinging;
+    data[325] = swinging_time;
     if(is_firing>0.5 && firing_time>0.22)
     {
         is_firing = 0.0;
@@ -1080,7 +1085,8 @@ document.addEventListener("keydown",(event)=>{
         }
         else if(weapon>1.5 && weapon<2.5)
         {
-            console.log("sword swing");
+            is_swinging = 1.0;
+            swinging_time = 0.0;
         }
     }
     if(event.code=="KeyK")
