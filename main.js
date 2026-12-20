@@ -787,6 +787,39 @@ function render(time)
             if(n.z>0.5) creatures[0].blocked_dir[4] = true;
         }
     }
+    for(let i = 0;i<slugs.length;i++)
+    {
+        if(slugs[i].ani_state>1.5)
+        {
+            slugs[i].blocked_dir = [false,false,false,false,false,false];
+            for(let j =0;j<platforms.length;j++)
+            {
+                if(slugs[i].is_colliding_platform(platforms[j]))
+                {
+                    let closest = slugs[i].get_closest(platforms[j]);
+                    let min_sdf = closest[1];
+                    let playerpos = closest[0];
+                    let small = 0.01;
+                    let dx = platforms[j].sdf(playerpos.add(new Vec3(small,0,0))) - platforms[j].sdf(playerpos.sub(new Vec3(small,0,0)));
+                    let dy = platforms[j].sdf(playerpos.add(new Vec3(0,small,0))) - platforms[j].sdf(playerpos.sub(new Vec3(0,small,0)));
+                    let dz = platforms[j].sdf(playerpos.add(new Vec3(0,0,small))) - platforms[j].sdf(playerpos.sub(new Vec3(0,0,small)));
+                    let n = new Vec3(dx,dy,dz).normalize();
+                    if(min_sdf<slugs[i].rad) slugs[i].pos = slugs[i].pos.add(n.scale(slugs[i].rad-min_sdf))
+                    if(n.y < -0.5) slugs[i].blocked_dir[0] = true;
+                    if(n.x > 0.5) slugs[i].blocked_dir[1] = true;
+                    if(n.y > 0.5)
+                    {
+                        slugs[i].blocked_dir[2] = true;
+                    }
+                    if(n.x < -0.5) slugs[i].blocked_dir[3] = true;
+                    if(n.z<-0.5) slugs[i].blocked_dir[5] = true;
+                    if(n.z>0.5) slugs[i].blocked_dir[4] = true;
+                }
+            }
+            slugs[i].apply_physics(delta_time);
+            slugs[i].move(delta_time);
+        }
+    }
     if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
     if(creatures[0].health<100.0) creatures[0].health += delta_time*3.0;
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
@@ -907,8 +940,8 @@ function render(time)
         }
         else
         {
+            if(slugs[i-fireballs.length].ani_state<1.5) slugs[i-fireballs.length].vel.x = Math.min(Math.abs(slugs[i-fireballs.length].vel.x)+1.8*delta_time,2.8)*slugs[i-fireballs.length].facing;
             slugs[i-fireballs.length].age += delta_time;
-            slugs[i-fireballs.length].vel.x = Math.min(Math.abs(slugs[i-fireballs.length].vel.x)+1.8*delta_time,2.8)*slugs[i-fireballs.length].facing;
             if(!slugs[i-fireballs.length].morphed && slugs[i-fireballs.length].age>=0.22)
             {
                 slugs[i-fireballs.length].morphed = true;
@@ -919,7 +952,8 @@ function render(time)
                 {
                     creatures[j].health -= slugs[i-fireballs.length].morphed ? 60.0:20.0;
                     creatures[j].pos.x += (slugs[i-fireballs.length].morphed ? 0.35:0.1)*slugs[i-fireballs.length].facing;
-                    slugs[i-fireballs.length].vel = new Vec(0.0,0.0);
+                    slugs[i-fireballs.length].vel = new Vec3(0.0,0.0,0.0);
+                    slugs[i-fireballs.length].ani_state=2.0;
                 }
             }
             slugs[i-fireballs.length].pos = slugs[i-fireballs.length].pos.add(slugs[i-fireballs.length].vel.scale(delta_time));

@@ -229,7 +229,7 @@ fn scene_sdf(p: vec3f) -> Hit
             }
             else if(u.fireballs[i].proj_type>0.5)
             {
-                h = slug(fp,u.fireballs[i].rad+0.08,u.fireballs[i].age);
+                h = slug(fp,u.fireballs[i].rad+0.08,u.fireballs[i].age,u.fireballs[i].ani_state);
             }
             if(h.dist<best.dist)
             {
@@ -540,7 +540,7 @@ fn hero(p: vec3f) -> Hit
     var ShoL = vec3f(0.0,0.15,0.175);
     var ShoR = vec3f(0.0,0.15,-0.175);
     let sw = clamp(u.switching.y/0.34,0.0,1.0);
-    let curr_weapon = select(u.switching.x,u.weapon,sw>=0.34);
+    let curr_weapon = select(u.switching.x,u.weapon,sw>=0.5);
     let t0 = select((0.5-sw)*2.0,(sw-0.5)*2.0,sw>=0.5);
     let switch_t = smoothstep(0.0,1.0,t0);
     let switch_down = sin(sw*3.1415)*0.85;
@@ -776,10 +776,11 @@ fn house_color(p: vec3f,id:f32)-> vec3f
     }
     return vec3f(0.0);
 }
-fn slug(p: vec3f,r: f32,age: f32) -> Hit
+fn slug(p: vec3f,r: f32,age: f32,ani_state:f32) -> Hit
 {
-    let morph = smoothstep(0.18,0.3,age);
-    let flash = exp(-pow((age-0.24)*14.0,2.0));
+    let is_ground = ani_state>1.5;
+    let morph = select(smoothstep(0.18,0.3,age),0.0,is_ground);
+    let flash = select(exp(-pow((age-0.24)*14.0,2.0)),0.0,is_ground);
     var sp = p;
     sp.y += sin(u.time*24.0-sp.x*16.0)*mix(0.005,0.012,morph);
     let len = mix(0.06,0.14,morph);
