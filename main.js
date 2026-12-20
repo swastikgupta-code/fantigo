@@ -852,7 +852,7 @@ function render(time)
     for(let i = 0;i<fireballs.length;i++)
     {
         fireballs[i].age += delta_time;
-        fireballs[i].vel.x = Math.min(Math.abs(fireballs[i].vel.x)+1.8*delta_time,2.8)*fireballs[i].facing;
+        if(weapon<1.5 && weapon>0.5) fireballs[i].vel.x = Math.min(Math.abs(fireballs[i].vel.x)+1.8*delta_time,2.8)*fireballs[i].facing;
         if(!fireballs[i].morphed && fireballs[i].age>=0.22)
         {
             fireballs[i].morphed = true;
@@ -861,8 +861,16 @@ function render(time)
         {
             if(fireballs[i].is_colliding(creatures[j]).hit)
             {
-                creatures[j].health -= fireballs[i].morphed ? 60.0:20.0;
-                creatures[j].pos.x += (fireballs[i].morphed ? 0.35:0.1)*fireballs[i].facing;
+                if(weapon<1.5 && weapon>0.5)
+                {
+                    creatures[j].health -= fireballs[i].morphed ? 60.0:20.0;
+                    creatures[j].pos.x += (fireballs[i].morphed ? 0.35:0.1)*fireballs[i].facing;
+                }
+                else if(weapon<0.5 && weapon>-0.5)
+                {
+                    creatures[j].health -= 40;
+                    creatures[j].pos.x += fireballs[i].facing*0.2;
+                }
                 fireballs[i].vel = new Vec(0.0,0.0);
             }
         }
@@ -1060,7 +1068,7 @@ document.addEventListener("keydown",(event)=>{
                 firing_time = 0.0;
                 creatures[0].mana -= 30.0;
                 fireballs.push(new Capsule(new Vec3(creatures[0].pos.x+creatures[0].facing*0.32,creatures[0].pos.y,creatures[0].pos.z),0.12,0.17,1.5707));
-                fireballs[fireballs.length-1].vel = new Vec3(creatures[0].facing,0.0,0.0);
+                fireballs[fireballs.length-1].vel = new Vec3(creatures[0].facing*2.0,0.0,0.0);
                 fireballs[fireballs.length-1].facing = creatures[0].facing;
                 creatures[0].pos.x -= creatures[0].facing*0.1;
                 creatures[0].ani_state = 3.0;
@@ -1069,7 +1077,7 @@ document.addEventListener("keydown",(event)=>{
         }
         else if(weapon>0.5 && weapon<1.5)
         {
-            if(fireballs.length<5 && creatures[0].mana>=30.0)
+            if(fireballs.length<5)
             {
                 morphing_sound.currentTime=0.0;
                 morphing_sound.play();
