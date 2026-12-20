@@ -518,7 +518,7 @@ fn hero(p: vec3f) -> Hit
     }
     else if(u.weapon>1.5 && u.weapon<2.5)
     {
-        let sword = sword();
+        let sword = sword(h_uv-HandL);
         res = shape_union(res,sword);
     }
     var bootL = sd_roundbox(h_uv-(footL+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
@@ -630,6 +630,9 @@ fn hero_color(id: f32) -> vec3f
     if(id<11.5) { return vec3f(0.28,0.16,0.09); }
     if(id<12.5) { return vec3f(0.18,0.2,0.25); }
     if(id<13.5) { return vec3f(1.00,0.45,0.08); }
+    if(id<14.5) { return vec3f(0.24,0.14,0.08); }
+    if(id<15.5) { return vec3f(0.92,0.74,0.2); }
+    if(id<16.5) { return vec3f(0.82,0.88,0.96);}
     return vec3f(0.0);
 }
 fn calcNormal(p: vec3f) -> vec3f
@@ -776,7 +779,19 @@ fn gun(p: vec3f,is_firing: bool) -> vec2f
     res = shape_union(res,vec2f(gunfront,13.0));
     return res;
 }
-fn sword() -> vec2f
+fn sword(p: vec3f) -> vec2f
 {
-    return vec2f(10000.0,-1.0);
+    var sp = p;
+    let sword_angle = 0.25;
+    var spXY = rot_mat(sword_angle)*sp.xy;
+    sp = vec3f(spXY.x,spXY.y,sp.z);
+    var handle = sd_capsule(vec3f(0.0,-0.09,0.0),vec3f(0.0,0.06,0.0),0.018,sp);
+    var res = vec2f(handle,14.0);
+    handle = sd_sphere(0.026,sp-vec3f(0.0,-0.105,0.0));
+    var side =sd_roundbox(sp-vec3f(0.0,0.075,0.0),vec3f(0.075,0.016,0.024),0.006);
+    res = vec2f(min(handle,side),15.0);
+    let blade = sd_roundbox(sp-vec3f(0.0,0.34,0.0),vec3f(0.026,0.24,0.008),0.004);
+    let tip = sd_capsule(vec3f(0.0,0.56,0.0),vec3f(0.0,0.63,0.0),0.014,sp);
+    res = shape_union(res,vec2f(min(blade,tip),16.0));
+    return res;
 }
