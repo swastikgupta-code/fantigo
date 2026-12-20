@@ -820,6 +820,14 @@ function render(time)
             slugs[i].move(delta_time);
         }
     }
+    for(let i =slugs.length-1;i>-1;i--)
+    {
+        if(slugs[i].ani_state>1.5 && slugs[i].pos.sub(creatures[0].pos).length<0.4)
+        {
+            slugs.splice(i,1);
+            slug_ammo++;
+        }
+    }
     if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
     if(creatures[0].health<100.0) creatures[0].health += delta_time*3.0;
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
@@ -940,23 +948,28 @@ function render(time)
         }
         else
         {
-            if(slugs[i-fireballs.length].ani_state<1.5) slugs[i-fireballs.length].vel.x = Math.min(Math.abs(slugs[i-fireballs.length].vel.x)+1.8*delta_time,2.8)*slugs[i-fireballs.length].facing;
-            slugs[i-fireballs.length].age += delta_time;
-            if(!slugs[i-fireballs.length].morphed && slugs[i-fireballs.length].age>=0.22)
+            if(slugs[i-fireballs.length].ani_state<1.5)
             {
-                slugs[i-fireballs.length].morphed = true;
-            }
-            for(let j=1;j<creatures.length;j++)
-            {
-                if(slugs[i-fireballs.length].is_colliding(creatures[j]).hit)
+                slugs[i-fireballs.length].age += delta_time;
+                slugs[i-fireballs.length].vel.x = Math.min(Math.abs(slugs[i-fireballs.length].vel.x)+1.8*delta_time,2.8)*slugs[i-fireballs.length].facing;
+                if(!slugs[i-fireballs.length].morphed && slugs[i-fireballs.length].age>=0.22)
                 {
-                    creatures[j].health -= slugs[i-fireballs.length].morphed ? 60.0:20.0;
-                    creatures[j].pos.x += (slugs[i-fireballs.length].morphed ? 0.35:0.1)*slugs[i-fireballs.length].facing;
-                    slugs[i-fireballs.length].vel = new Vec3(0.0,0.0,0.0);
-                    slugs[i-fireballs.length].ani_state=2.0;
+                    slugs[i-fireballs.length].morphed = true;
                 }
+                for(let j=1;j<creatures.length;j++)
+                {
+                    if(slugs[i-fireballs.length].is_colliding(creatures[j]).hit)
+                    {
+                        creatures[j].health -= slugs[i-fireballs.length].morphed ? 60.0:20.0;
+                        creatures[j].pos.x += (slugs[i-fireballs.length].morphed ? 0.35:0.1)*slugs[i-fireballs.length].facing;
+                        slugs[i-fireballs.length].vel = new Vec3(0.0,0.0,0.0);
+                        slugs[i-fireballs.length].ani_state=2.0;
+                        slugs[i-fireballs.length].morphed=false;
+                        slugs[i-fireballs.length].age=0.0;
+                    }
+                }
+                slugs[i-fireballs.length].pos = slugs[i-fireballs.length].pos.add(slugs[i-fireballs.length].vel.scale(delta_time));
             }
-            slugs[i-fireballs.length].pos = slugs[i-fireballs.length].pos.add(slugs[i-fireballs.length].vel.scale(delta_time));
             data[i*8+72] = slugs[i-fireballs.length].pos.x;
             data[i*8+73] = slugs[i-fireballs.length].pos.y;
             data[i*8+74] = slugs[i-fireballs.length].r;
