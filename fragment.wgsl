@@ -511,22 +511,16 @@ fn hero(p: vec3f) -> Hit
     var HandR = ShoR + vec3f(sin(-armSwing)*0.24,-cos(-armSwing)*0.24,-0.015);
     var hands = vec2f(min(sd_capsule(ShoL,HandL,0.048,h_uv),sd_capsule(ShoR,HandR,0.048,h_uv)),3.0);
     res = shape_union(res,hands);
-    var gp = h_uv-HandL;
-    let gunAngle = select(0.5,0.0,u.firing.x>0.5);
-    if(u.firing.x>0.5)
+    if(u.weapon<1.5 && u.weapon>0.5)
     {
-        gp.x += exp(-u.firing.y*12.0)*0.045;
+        let gun = gun(h_uv-HandL,is_firing);
+        res = shape_union(res,gun);
     }
-    var gpXY = rot_mat(gunAngle)*gp.xy;
-    gp = vec3f(gpXY.x,gpXY.y,gp.z);
-    let gunhandle = sd_roundbox(gp-vec3f(-0.015,-0.045,0.0),vec3f(0.022,0.052,0.02),0.008);
-    res = shape_union(res,vec2f(gunhandle,11.0));
-    let gunbody = sd_roundbox(gp-vec3f(0.045,0.015,0.0),vec3f(0.09,0.035,0.026),0.008);
-    let gunbarrel = sd_capsule(vec3f(0.11,0.02,0.0),vec3f(0.24,0.02,0.0),0.022,gp);
-    res = shape_union(res,vec2f(min(gunbody,gunbarrel),12.0));
-    let front_rad = select(0.024,0.032+sin(u.firing.y*30.0)*0.006,is_firing);
-    let gunfront = sd_sphere(front_rad,gp-vec3f(0.255,0.02,0.0));
-    res = shape_union(res,vec2f(gunfront,13.0));
+    else if(u.weapon>1.5 && u.weapon<2.5)
+    {
+        let sword = sword();
+        res = shape_union(res,sword);
+    }
     var bootL = sd_roundbox(h_uv-(footL+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
     var bootR = sd_roundbox(h_uv-(footR+vec3f(0.035,-0.03,0.0)),vec3f(0.085,0.043,0.052),0.022);
     res = shape_union(res,vec2f(min(bootL,bootR),3.0));
@@ -761,4 +755,28 @@ fn slug(p: vec3f,r: f32,age: f32) -> Hit
         res = shape_union(res,vec2f(burst,35.0));
     }
     return Hit(res.x,res.y,-1);
+}
+fn gun(p: vec3f,is_firing: bool) -> vec2f
+{
+    var gp =p;
+    let gunAngle = select(0.5,0.0,u.firing.x>0.5);
+    if(u.firing.x>0.5)
+    {
+        gp.x += exp(-u.firing.y*12.0)*0.045;
+    }
+    var gpXY = rot_mat(gunAngle)*gp.xy;
+    gp = vec3f(gpXY.x,gpXY.y,gp.z);
+    let gunhandle = sd_roundbox(gp-vec3f(-0.015,-0.045,0.0),vec3f(0.022,0.052,0.02),0.008);
+    var res = vec2f(gunhandle,11.0);
+    let gunbody = sd_roundbox(gp-vec3f(0.045,0.015,0.0),vec3f(0.09,0.035,0.026),0.008);
+    let gunbarrel = sd_capsule(vec3f(0.11,0.02,0.0),vec3f(0.24,0.02,0.0),0.022,gp);
+    res = shape_union(res,vec2f(min(gunbody,gunbarrel),12.0));
+    let front_rad = select(0.024,0.032+sin(u.firing.y*30.0)*0.006,is_firing);
+    let gunfront = sd_sphere(front_rad,gp-vec3f(0.255,0.02,0.0));
+    res = shape_union(res,vec2f(gunfront,13.0));
+    return res;
+}
+fn sword() -> vec2f
+{
+    return vec2f(10000.0,-1.0);
 }
