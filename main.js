@@ -480,6 +480,11 @@ let swinging_time = 0.0;
 let prev_weapon = 1.0;
 let switching_time = 1.0;
 let slug_ammo = 3;
+let max_health = 100.0;
+let max_mana = 100.0;
+let max_slugs =3;
+let level = 1;
+let exp=0;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3")
 async function init()
@@ -828,8 +833,8 @@ function render(time)
             slug_ammo++;
         }
     }
-    if(creatures[0].mana<100.0) creatures[0].mana += delta_time*10.0;
-    if(creatures[0].health<100.0) creatures[0].health += delta_time*3.0;
+    if(creatures[0].mana<max_mana) creatures[0].mana += delta_time*10.0;
+    if(creatures[0].health<max_health) creatures[0].health += delta_time*3.0;
     if(creatures[0].ani_state==3.0 && creatures[0].ani_time>0.1)
     {
         if(Math.hypot(creatures[0].vel.x,creatures[0].vel.z)<0.01)creatures[0].ani_state = 0.0;
@@ -1149,6 +1154,17 @@ function spawn_house(platform,scale=1.8)
     let house_y = plat_top + 0.45 + 0.13*scale;
     houses.push(new House(new Vec3(platform.pos.x,house_y,-0.55),scale));
 }
+function show_info()
+{
+    pause = true;
+    let info = document.getElementById("info");
+    let stats = info.querySelectorAll("p");
+    stats[0].textContent="LEVEL: "+level;
+    stats[1].textContent="MAX HEALTH: "+max_health;
+    stats[2].textContent="MAX MANA: "+max_mana;
+    stats[3].textContent="MAX SLUGS: "+max_slugs;
+    info.style.display = "flex";
+}
 document.addEventListener("mousemove",(event)=>{
     const aspect = window.innerWidth/window.innerHeight;
     mouse.x = (event.clientX/window.innerWidth*2.0-1.0)*aspect;
@@ -1239,9 +1255,7 @@ document.addEventListener("keydown",(event)=>{
     {
         if(!pause)
         {
-            pause = true;
-            let info = document.getElementById("info");
-            info.style.display = "flex";
+            show_info();
         }
         else
         {
