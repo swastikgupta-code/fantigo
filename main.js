@@ -485,6 +485,7 @@ let max_mana = 100.0;
 let max_slugs =3;
 let level = 1;
 let exp=0;
+let points =0;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3")
 async function init()
@@ -1006,6 +1007,12 @@ function render(time)
         if(creatures[j].health<=0.0)
         {
             creatures.splice(j,1);
+            exp+=5;
+            if(exp>=20)
+            {
+                points++;
+                exp =0;
+            }
         }
     }
     for(let i = fireballs.length-1;i>-1;i--)
@@ -1163,6 +1170,7 @@ function show_info()
     stats[1].textContent="MAX HEALTH: "+max_health;
     stats[2].textContent="MAX MANA: "+max_mana;
     stats[3].textContent="MAX SLUGS: "+max_slugs;
+    stats[4].textContent="POINTS: "+points;
     info.style.display = "flex";
 }
 document.addEventListener("mousemove",(event)=>{
