@@ -1085,6 +1085,7 @@ function render(time)
     data[327] = switching_time;
     data[328] = max_health;
     data[329] = max_mana;
+    data[330] = player_level;
     if(is_firing>0.5 && firing_time>0.22)
     {
         is_firing = 0.0;
@@ -1132,6 +1133,28 @@ function next_level()
     won=false;
     player.pos = new Vec3(0,0,0);
     init();
+}
+function clear_level()
+{
+    last_time = 0.0;
+    mouse = new Vec(0.0,0.0);
+    player = new Capsule(new Vec3(-0.83,0.3,0.0),0.15,0.55,0.0);
+    keypressed = [false,false,false,false,false];
+    platforms = [];
+    can_y_control = true;
+    can_x_control = true;
+    jumps = 0;
+    door_open = 0.0;
+    fireballs = [];
+    houses = [];
+    slugs = [];
+    creatures = [player];
+    game_over = false;
+    won = false;
+    is_inside = 0;
+    win_x = Math.random()*300.0-150.0;
+    house = null;
+    pause = false;
 }
 function create_environment()
 {
@@ -1219,6 +1242,7 @@ document.getElementById("add_slug").addEventListener("click",()=>{
     }
 });
 document.getElementById("next").addEventListener("click",()=>{
+    clear_level();
     next_level();
 });
 document.addEventListener("mousemove",(event)=>{
