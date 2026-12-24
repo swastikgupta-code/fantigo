@@ -483,9 +483,10 @@ let slug_ammo = 3;
 let max_health = 100.0;
 let max_mana = 100.0;
 let max_slugs =3;
-let level = 1;
+let player_level = 1;
 let exp=0;
 let points =0;
+let game_level = 1;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3")
 async function init()
@@ -1011,7 +1012,7 @@ function render(time)
             if(exp>=20)
             {
                 points++;
-                level++;
+                player_level++;
                 exp =0;
             }
         }
@@ -1124,6 +1125,14 @@ function game_win()
     let div = gameover.querySelector("div");
     div.textContent = "You Win!"
 }
+function next_level()
+{
+    let gameover = document.getElementById("gameover");
+    gameover.style.display="none";
+    won=false;
+    player.pos = new Vec3(0,0,0);
+    init();
+}
 function create_environment()
 {
     let prev_y = 0.0;
@@ -1169,7 +1178,7 @@ function show_info()
     pause = true;
     let info = document.getElementById("info");
     let stats = info.querySelectorAll("p");
-    stats[0].textContent="LEVEL: "+level;
+    stats[0].textContent="LEVEL: "+player_level;
     stats[1].textContent="MAX HEALTH: "+max_health;
     stats[2].textContent="MAX MANA: "+max_mana;
     stats[3].textContent="MAX SLUGS: "+max_slugs;
@@ -1190,7 +1199,7 @@ document.getElementById("add_health").addEventListener("click",()=>{
         health=max_health;
         show_info();
     }
-})
+});
 document.getElementById("add_mana").addEventListener("click",()=>{
     if(points>0)
     {
@@ -1199,7 +1208,7 @@ document.getElementById("add_mana").addEventListener("click",()=>{
         mana=max_mana;
         show_info();
     }
-})
+});
 document.getElementById("add_slug").addEventListener("click",()=>{
     if(points>0)
     {
@@ -1208,7 +1217,10 @@ document.getElementById("add_slug").addEventListener("click",()=>{
         slug_ammo+=1;
         show_info();
     }
-})
+});
+document.getElementById("next").addEventListener("click",()=>{
+    next_level();
+});
 document.addEventListener("mousemove",(event)=>{
     const aspect = window.innerWidth/window.innerHeight;
     mouse.x = (event.clientX/window.innerWidth*2.0-1.0)*aspect;
@@ -1348,6 +1360,7 @@ document.addEventListener("mousedown",(event)=>{
         if(house.pos.x>win_x && Math.abs(house.pos.x-win_x)<26.0)
         {
             won=true;
+            game_level++;
             game_win();
         }
     }

@@ -46,7 +46,8 @@ struct Uniforms
     houses: array<vec4f,15>,
     swinging: vec2f,
     switching: vec2f,
-    stats: vec2f
+    stats: vec2f,
+    level: f32
 }
 struct Hit
 {
