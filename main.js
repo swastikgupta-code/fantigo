@@ -1085,7 +1085,7 @@ function render(time)
     data[327] = switching_time;
     data[328] = max_health;
     data[329] = max_mana;
-    data[330] = player_level;
+    data[330] = game_level;
     if(is_firing>0.5 && firing_time>0.22)
     {
         is_firing = 0.0;

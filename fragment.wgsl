@@ -61,6 +61,9 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
 {
     var input_uv = input.ndc*u.aspect-vec2f(0.0,0.4);
     var col = background(input_uv);
+    var deadzone = vec2f(0.6,0.0);
+    var cam = u.player-clamp(u.player,-deadzone,deadzone);
+    var world_uv = input_uv+cam;
     var is_bar = false;
     var bar_col = vec4f(0.0);
     if(rectangle(-1.6,0.5,0.3,0.05,input_uv)>0.5 || rectangle(-1.6,0.35,0.3,0.05,input_uv)>0.5)
@@ -86,19 +89,35 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
     { 
         return bar_col;
     }
-    var uv = input.ndc*u.aspect;
-    var cam_tar = vec3f(u.player.x,u.player.y,u.pz);
-    var cam_offset = vec3f(0.0,4.5,2.8);
-    var fov = 1.6;
-    if(u.is_inside>0.5)
+    var ro:vec3f;
+    var rd:vec3f;
+    if(u.level<1.5)
     {
-        cam_offset=vec3f(0.0,2.8,1.8);
+        ro=vec3f(cam.x,cam.y+0.45,3.2);
+        var tar = vec3f(world_uv,0.0);
+        if(u.is_inside>0.5)
+        {
+            ro=vec3f(u.player.x,u.player.y+0.25,0.15);
+            tar = vec3f(input_uv+u.player,-0.95);
+        }
+        rd = normalize(tar-ro);
     }
-    var ro = cam_offset+cam_tar;
-    var forw = normalize(cam_tar-ro);
-    var right = normalize(cross(forw,vec3f(0.0,1.0,0.0)));
-    var up = cross(right,forw);
-    var rd = normalize(forw*fov+right*uv.x+up*uv.y);
+    else
+    {
+        var uv = input.ndc*u.aspect;
+        var cam_tar = vec3f(u.player.x,u.player.y,u.pz);
+        var cam_offset = vec3f(0.0,4.5,2.8);
+        var fov = 1.6;
+        if(u.is_inside>0.5)
+        {
+            cam_offset=vec3f(0.0,2.8,1.8);
+        }
+        ro = cam_offset+cam_tar;
+        var forw = normalize(cam_tar-ro);
+        var right = normalize(cross(forw,vec3f(0.0,1.0,0.0)));
+        var up = cross(right,forw);
+        rd = normalize(forw*fov+right*uv.x+up*uv.y);
+    }
     var t = 0.0;
     for(var i = 0;i<64;i++)
     {
