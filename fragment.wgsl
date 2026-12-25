@@ -107,7 +107,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
         var uv = input.ndc*u.aspect;
         var cam_tar = vec3f(u.player.x,u.player.y,u.pz);
         var cam_offset = vec3f(0.0,4.5,2.8);
-        var fov = 1.6;
+        var fov = 3.4;
         if(u.is_inside>0.5)
         {
             cam_offset=vec3f(0.0,2.8,1.8);
