@@ -48,7 +48,7 @@ struct Uniforms
     switching: vec2f,
     stats: vec2f,
     level: f32,
-    plat_depth: array<f32,15>
+    plat_depth: array<vec4f,4>
 }
 struct Hit
 {
@@ -172,7 +172,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             }
             else if(d.mat_id>19.5)
             {
-                base_col = platformer(p,norm,u.platformers[d.plat_id],u.plat_depth[d.plat_id]);
+                base_col = platformer(p,norm,u.platformers[d.plat_id],u.plat_depth[d.plat_id/4][d.plat_id%4]);
             }
             else
             {
@@ -207,7 +207,6 @@ fn scene_sdf(p: vec3f) -> Hit
     }
     if(u.is_inside<0.5)
     {
-        var height = 0.55;
         for(var i = 0;i<15;i++)
         {
             if(u.platformers[i].z<=0.01)
@@ -217,7 +216,7 @@ fn scene_sdf(p: vec3f) -> Hit
             else
             {
                 var plat = u.platformers[i];
-                var d = sd_roundbox(p-vec3f(plat.xy,0.0),vec3f(0.65*plat.z,0.35*plat.w,height),0.03);
+                var d = sd_roundbox(p-vec3f(plat.xy,0.0),vec3f(0.65*plat.z,0.35*plat.w,u.plat_depth[i/4][i%4]),0.03);
                 if(d<best.dist)
                 {
                     best = Hit(d,20.0,i);
