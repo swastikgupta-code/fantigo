@@ -1358,11 +1358,11 @@ document.addEventListener("keydown",(event)=>{
     }
     if(event.code=="KeyW")
     {
-        if(is_inside>0.5) keypressed[3] = true;
+        if(is_inside>0.5 || game_level>1.5) keypressed[3] = true;
     }
     if(event.code=="KeyS")
     {
-        if(is_inside>0.5) keypressed[4] = true;
+        if(is_inside>0.5 || game_level>1.5) keypressed[4] = true;
     }
     if(event.code=="KeyI")
     {
