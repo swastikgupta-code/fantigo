@@ -5,12 +5,11 @@ struct VertexOutput
 }
 struct Fireball
 {
-    pos: vec2f,
+    pos: vec3f,
     rad: f32,
     height: f32,
     facing: f32,
     age: f32,
-    proj_type: f32,
     ani_state: f32
 }
 struct Creature
@@ -252,13 +251,13 @@ fn scene_sdf(p: vec3f) -> Hit
             {
                 continue;
             }
-            var fp = p-vec3f(u.fireballs[i].pos,0.0);
+            var fp = p-u.fireballs[i].pos;
             fp.x *= u.fireballs[i].facing;
-            if(u.fireballs[i].proj_type<0.5)
+            if(u.fireballs[i].ani_state%10<0.5)
             {
                 h = fireball(fp,u.fireballs[i].rad+0.08,0.3);
             }
-            else if(u.fireballs[i].proj_type>0.5)
+            else if(u.fireballs[i].ani_state%10>0.5)
             {
                 h = slug(fp,u.fireballs[i].rad+0.08,u.fireballs[i].age,u.fireballs[i].ani_state);
             }

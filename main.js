@@ -367,9 +367,13 @@ class Capsule
     is_colliding(c)
     {
         let r = this.r + c.r;
+        let dz = Math.abs(this.pos.z-c.pos.z);
+        if(dz>r) return {hit:false}
         if(this.is_intersecting(c))
         {
-            return { hit:true , dist: 0, depth: r, normal: null};
+            let normal = null;
+            if(dz>0.0) normal = new Vec3(0.0,0.0,Math.sign(c.pos.z-this.pos.z))
+            return { hit:true , dist: dz, depth: r-dz, normal: normal};
         }
         let points = [
             [this.a, this.get_closest_to_segment(this.a,c.a,c.b)],
@@ -584,7 +588,7 @@ function render(time)
             if(creatures[i].pos.sub(creatures[0].pos).length<1.5 && creatures[i].ani_state<0.5)
             {
                 creatures[i].ani_state = 1.0;
-                creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec(0.0,1.1)).normalize().scale(1.8);
+                creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec3(0.0,1.1,0.0)).normalize().scale(1.8);
             }
             if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && Math.abs(creatures[i].pos.sub(creatures[0].pos).x)<0.02)
             {
@@ -668,7 +672,7 @@ function render(time)
             {
                 let dir = Math.sign(creatures[i].vel.x);
                 let width = creatures[i].height*0.5+creatures[i].rad;
-                let po = new Vec(creatures[i].pos.x + width*dir,creatures[i].pos.y - creatures[i].rad -0.1);
+                let po = new Vec3(creatures[i].pos.x + width*dir,creatures[i].pos.y - creatures[i].rad -0.1,creatures[i].pos.z);
                 let ground = false;
                 for(let i=0;i<platforms.length;i++)
                 {
@@ -848,17 +852,17 @@ function render(time)
                 {
                     creatures[j].health -= 40;
                     creatures[j].pos.x += fireballs[i].facing*0.2;
-                    fireballs[i].vel = new Vec(0.0,0.0);
+                    fireballs[i].vel = new Vec3(0.0,0.0,0.0);
                 }
             }
             fireballs[i].pos = fireballs[i].pos.add(fireballs[i].vel.scale(delta_time));
             data[i*8+72] = fireballs[i].pos.x;
             data[i*8+73] = fireballs[i].pos.y;
-            data[i*8+74] = fireballs[i].r;
-            data[i*8+75] = fireballs[i].height;
-            data[i*8+76] = fireballs[i].facing;
-            data[i*8+77] = fireballs[i].age;
-            data[i*8+78] = 0.0;
+            data[i*8+74] = fireballs[i].pos.z;
+            data[i*8+75] = fireballs[i].r;
+            data[i*8+76] = fireballs[i].height;
+            data[i*8+77] = fireballs[i].facing;
+            data[i*8+78] = fireballs[i].age;
             data[i*8+79] = fireballs[i].ani_state;
         }
         else
@@ -903,12 +907,12 @@ function render(time)
             }
             data[i*8+72] = slugs[i-fireballs.length].pos.x;
             data[i*8+73] = slugs[i-fireballs.length].pos.y;
-            data[i*8+74] = slugs[i-fireballs.length].r;
-            data[i*8+75] = slugs[i-fireballs.length].height;
-            data[i*8+76] = slugs[i-fireballs.length].facing;
-            data[i*8+77] = slugs[i-fireballs.length].age;
-            data[i*8+78] = 1.0;
-            data[i*8+79] = slugs[i-fireballs.length].ani_state;
+            data[i*8+74] = slugs[i-fireballs.length].pos.z;
+            data[i*8+75] = slugs[i-fireballs.length].r;
+            data[i*8+76] = slugs[i-fireballs.length].height;
+            data[i*8+77] = slugs[i-fireballs.length].facing;
+            data[i*8+78] = slugs[i-fireballs.length].age;
+            data[i*8+79] = slugs[i-fireballs.length].ani_state+10.0;
         }
     }
     for(let j = creatures.length-1;j>=0.0;j--)
@@ -1125,7 +1129,7 @@ function create_environment1()
         let x = i*2.6-1.0;
         let width = 2.0;
         let height = 1.0;
-        let plat = new Platformer(new Vec(x,y),width,height,i);
+        let plat = new Platformer(new Vec3(x,y,0.0),width,height,i);
         platforms.push(plat);
         if(i%10==1)
         {
@@ -1215,7 +1219,7 @@ function env_control1()
 }
 function create_environment2()
 {
-    let plat = new Platformer(new Vec(-1.0,-4.0),20.0,5.0,0,10.0);
+    let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
     platforms.push(plat);
     let gob= new Capsule(new Vec3(1.5,-1.8,-1.0),0.14,0.45,0.0);
     creatures.push(gob);
