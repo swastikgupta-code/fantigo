@@ -535,6 +535,7 @@ async function init()
             }
         ]
     });
+    win_x = -1.0;
     create_environment();
     requestAnimationFrame(render);
 }
@@ -1118,6 +1119,8 @@ function game_over_screen()
     gameover.style.display = "flex";
     let div = gameover.querySelector("div");
     div.textContent = "Game Over!"
+    let next = document.getElementById("next");
+    next.style.display = "none";
 }
 function game_win()
 {
@@ -1125,6 +1128,8 @@ function game_win()
     gameover.style.display = "flex";
     let div = gameover.querySelector("div");
     div.textContent = "You Win!"
+    let next = document.getElementById("next");
+    next.style.display = "flex";
 }
 function next_level()
 {
