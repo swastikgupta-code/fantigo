@@ -536,7 +536,8 @@ async function init()
         ]
     });
     win_x = -1.0;
-    create_environment();
+    if(game_level<1.5) create_environment1();
+    else if(game_level <2.5) create_environment2();
     requestAnimationFrame(render);
 }
 function render(time)
@@ -680,81 +681,13 @@ function render(time)
                 if(!ground) creatures[i].vel.x *= -1.0;
             }
         }
-        for(let i = platforms.length-1;i>-1;i--)
-        {
-            if(Math.abs(platforms[i].pos.sub(creatures[0].pos).x)>=12.5)
-            {
-                platforms.splice(i,1);
-            }
-        }
-        for(let i = houses.length-1;i>-1;i--)
-        {
-            if(Math.abs(houses[i].pos.sub(creatures[0].pos).x)>=12.5)
-            {
-                houses.splice(i,1);
-            }
-        }
-        for(let i = creatures.length-1;i>0;i--)
-        {
-            if(Math.abs(creatures[i].pos.sub(creatures[0].pos).x)>=12.5)
-            {
-                creatures.splice(i,1);
-            }
-        }
         if(slugs.length==0&&!morphing_sound.paused)
         {
             morphing_sound.pause();
             morphing_sound.currentTime = 0;
         }
-        last_platfrom = platforms[0];
-        first_platform = platforms[0];
-        for(let i = 0;i<platforms.length;i++)
-        {
-            if(platforms[i].pos.x>=last_platfrom.pos.x)
-            {
-                last_platfrom = platforms[i];
-            }
-            if(platforms[i].pos.x<=first_platform.pos.x)
-            {
-                first_platform = platforms[i];
-            }
-        }
-        if(Math.abs(last_platfrom.pos.sub(creatures[0].pos).x)<9.0)
-        {
-            let y = last_platfrom.pos.y;
-            if(Math.random()<0.5) y -= 0.5;
-            else y+=0.5;
-            let next_id = last_platfrom.index + 1;
-            platforms.push(new Platformer(new Vec3(2.6+last_platfrom.pos.x,y,0.0),2.0,1.0,next_id));
-            last_platfrom = platforms[platforms.length-1];
-            if(next_id%10==1)
-            {
-                spawn_house(last_platfrom);
-            }
-            else
-            {
-                creatures.push(new Capsule(new Vec3(last_platfrom.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
-                creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
-            }
-        }
-        if(Math.abs(first_platform.pos.sub(creatures[0].pos).x)<9.0)
-        {
-            let y = first_platform.pos.y;
-            let prev_id = first_platform.index-1;
-            if(Math.random()<0.5) y -= 0.5;
-            else y+=0.5;
-            platforms.push(new Platformer(new Vec3(first_platform.pos.x-2.6,y,0.0),2.0,1.0,prev_id));
-            first_platform = platforms[platforms.length-1];
-            if(((prev_id%10)+10)%10==1)
-            {
-                spawn_house(first_platform);
-            }
-            else
-            {
-                creatures.push(new Capsule(new Vec3(first_platform.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
-                creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
-            }
-        }
+        if(game_level<1.5) env_control1()
+        else if(game_level<2.5) env_control2();
     }
     else
     {
@@ -1161,7 +1094,7 @@ function clear_level()
     house = null;
     pause = false;
 }
-function create_environment()
+function create_environment1()
 {
     let prev_y = 0.0;
     for(let i = 0;i<15;i++)
@@ -1194,6 +1127,84 @@ function create_environment()
     }
     last_platfrom = platforms[14];
     first_platform = platforms[0];
+}
+function env_control1()
+{
+    for(let i = platforms.length-1;i>-1;i--)
+    {
+        if(Math.abs(platforms[i].pos.sub(creatures[0].pos).x)>=12.5)
+        {
+            platforms.splice(i,1);
+        }
+    }
+    for(let i = houses.length-1;i>-1;i--)
+    {
+        if(Math.abs(houses[i].pos.sub(creatures[0].pos).x)>=12.5)
+        {
+            houses.splice(i,1);
+        }
+    }
+    for(let i = creatures.length-1;i>0;i--)
+    {
+        if(Math.abs(creatures[i].pos.sub(creatures[0].pos).x)>=12.5)
+        {
+            creatures.splice(i,1);
+        }
+    }
+    last_platfrom = platforms[0];
+    first_platform = platforms[0];
+    for(let i = 0;i<platforms.length;i++)
+    {
+        if(platforms[i].pos.x>=last_platfrom.pos.x)
+        {
+            last_platfrom = platforms[i];
+        }
+        if(platforms[i].pos.x<=first_platform.pos.x)
+        {
+            first_platform = platforms[i];
+        }
+    }
+    if(Math.abs(last_platfrom.pos.sub(creatures[0].pos).x)<9.0)
+    {
+        let y = last_platfrom.pos.y;
+        if(Math.random()<0.5) y -= 0.5;
+        else y+=0.5;
+        let next_id = last_platfrom.index + 1;
+        platforms.push(new Platformer(new Vec3(2.6+last_platfrom.pos.x,y,0.0),2.0,1.0,next_id));
+        last_platfrom = platforms[platforms.length-1];
+        if(next_id%10==1)
+        {
+            spawn_house(last_platfrom);
+        }
+        else
+        {
+            creatures.push(new Capsule(new Vec3(last_platfrom.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
+            creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
+        }
+    }
+    if(Math.abs(first_platform.pos.sub(creatures[0].pos).x)<9.0)
+    {
+        let y = first_platform.pos.y;
+        let prev_id = first_platform.index-1;
+        if(Math.random()<0.5) y -= 0.5;
+        else y+=0.5;
+        platforms.push(new Platformer(new Vec3(first_platform.pos.x-2.6,y,0.0),2.0,1.0,prev_id));
+        first_platform = platforms[platforms.length-1];
+        if(((prev_id%10)+10)%10==1)
+        {
+            spawn_house(first_platform);
+        }
+        else
+        {
+            creatures.push(new Capsule(new Vec3(first_platform.pos.x,y+1.0,0.0),0.12,0.24,1.5707));
+            creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
+        }
+    }
+}
+function create_environment2()
+{
+    let plat = new Platformer(new Vec(-1.0,-4.0),20.0,5.0,0);
+    platforms.push(plat);
 }
 function spawn_house(platform,scale=1.8)
 {
