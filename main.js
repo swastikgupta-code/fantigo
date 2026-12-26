@@ -1218,6 +1218,8 @@ function create_environment2()
 {
     let plat = new Platformer(new Vec(-1.0,-4.0),20.0,5.0,0,10.0);
     platforms.push(plat);
+    let gob= new Capsule(new Vec3(1.5,-1.8,-1.0),0.14,0.45,0.0);
+    creatures.push(gob);
 }
 function env_control2()
 {

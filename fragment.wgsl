@@ -130,7 +130,11 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             let lightDir = normalize(vec3f(0.6,0.8,0.7));
             let diff = max(dot(norm,lightDir),0.0);
             var base_col = vec3f(0.0);
-            if(d.mat_id>30.5)
+            if(d.mat_id>40.5)
+            {
+                if(d.mat_id<41.5) { base_col=goblin_col(d.mat_id); }
+            }
+            else if(d.mat_id>30.5)
             {
                 let rim = 1.0 - max(dot(norm,-rd),0.0);
                 if(d.mat_id<31.5)
@@ -229,7 +233,14 @@ fn scene_sdf(p: vec3f) -> Hit
             {
                 continue;
             }
-            h = slime(p-vec3f(u.creatures[i].pos.x-0.04,u.creatures[i].pos.y-0.02,0.0),0.2,u.creatures[i].ani_state,u.creatures[i].ani_time,u.creatures[i].dis_to_player);
+            if(u.level<1.5)
+            {
+                h = slime(p-vec3f(u.creatures[i].pos.x-0.04,u.creatures[i].pos.y-0.02,0.0),0.2,u.creatures[i].ani_state,u.creatures[i].ani_time,u.creatures[i].dis_to_player);
+            }
+            else
+            {
+                h = goblin(p-u.creatures[i].pos);
+            }
             if(h.dist<best.dist)
             {
                 best = h;
@@ -876,4 +887,21 @@ fn sword(p: vec3f,angle: f32) -> vec2f
     let tip = sd_capsule(vec3f(0.0,0.56,0.0),vec3f(0.0,0.63,0.0),0.014,sp);
     res = shape_union(res,vec2f(min(blade,tip),16.0));
     return res;
+}
+fn goblin(p:vec3f) -> Hit
+{
+    var gp = p;
+    var breath = sin(u.time*4.5)*0.025;
+    var lean = 0.24;
+    var legSwing = sin(u.time*6.0)*0.35;
+    var armSwing = -sin(u.time*6.0)*0.4;
+    gp.y -= breath;
+    let torso = sd_capsule(vec3f(0.0,-0.12,0.0),vec3f(0.0,0.16,0.0),0.125,gp);
+    var res = vec2f(torso,41.0);
+    return Hit(res.x,res.y,-1);
+}
+fn goblin_col(mat_id:f32) -> vec3f
+{
+    if(mat_id<41.5) { return vec3f(0.28,0.52,0.16); }
+    return vec3f(0.0);
 }
