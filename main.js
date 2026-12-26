@@ -798,26 +798,6 @@ function render(time)
             if(door_open<=1.0) house = null;
         }
     }
-    data[0] = canvas.width/canvas.height;
-    data[1] = 1.0;
-    data[2] = time;
-    data[3] = delta_time;
-    data[4] = mouse.x;
-    data[5] = mouse.y;
-    for(let i =0;i<platforms.length;i++)
-    {
-        data[8+i*4] = platforms[i].pos.x;
-        data[9+i*4] = platforms[i].pos.y;
-        data[10+i*4] = platforms[i].width;
-        data[11+i*4] = platforms[i].height;
-    }
-    for(let i =platforms.length;i<15;i++)
-    {
-        data[8+i*4] = 0.0;
-        data[9+i*4] = 0.0;
-        data[10+i*4] = 0.0;
-        data[11+i*4] = 0.0;
-    }
     let velXZ = Math.hypot(creatures[0].vel.x,creatures[0].vel.z);
     if(creatures[0].ani_state<1.5)
     {
@@ -831,12 +811,6 @@ function render(time)
             creatures[0].ani_state = 0.0;
         }
     }
-    data[6] = creatures[0].pos.x;
-    data[7] = creatures[0].pos.y;
-    data[68] = creatures[0].ani_state
-    data[69] = creatures[0].ani_time;
-    data[70] = creatures[0].facing;
-    data[71] = door_open;
     if(is_swinging>0.5)
     {
         if(swinging_time>0.08 && swinging_time<0.24)
@@ -958,6 +932,61 @@ function render(time)
             fireballs.splice(i,1);
         }
     }
+    if(is_firing>0.5 && firing_time>0.22)
+    {
+        is_firing = 0.0;
+        firing_time=0.0;
+    }
+    passing(time,delta_time);
+    device.queue.writeBuffer(UniformBuffer,0,data);
+    const commandEncoder = device.createCommandEncoder();
+    const textureView = context.getCurrentTexture().createView();
+    const renderPass = commandEncoder.beginRenderPass({
+        colorAttachments: [
+            {
+                view: textureView,
+                clearValue: {r: 0,g: 0,b: 0.4,a: 1.0},
+                loadOp : "clear",
+                storeOp: "store"
+            }
+        ]
+    });
+    renderPass.setPipeline(pipeline);
+    renderPass.setBindGroup(0,bindGroup);
+    renderPass.draw(6);
+    renderPass.end();
+    device.queue.submit([commandEncoder.finish()]);
+    last_time=time;
+    requestAnimationFrame(render);
+}
+function passing(time,delta_time)
+{
+    data[0] = canvas.width/canvas.height;
+    data[1] = 1.0;
+    data[2] = time;
+    data[3] = delta_time;
+    data[4] = mouse.x;
+    data[5] = mouse.y;
+    data[6] = creatures[0].pos.x;
+    data[7] = creatures[0].pos.y;
+    for(let i =0;i<platforms.length;i++)
+    {
+        data[8+i*4] = platforms[i].pos.x;
+        data[9+i*4] = platforms[i].pos.y;
+        data[10+i*4] = platforms[i].width;
+        data[11+i*4] = platforms[i].height;
+    }
+    for(let i =platforms.length;i<15;i++)
+    {
+        data[8+i*4] = 0.0;
+        data[9+i*4] = 0.0;
+        data[10+i*4] = 0.0;
+        data[11+i*4] = 0.0;
+    }
+    data[68] = creatures[0].ani_state
+    data[69] = creatures[0].ani_time;
+    data[70] = creatures[0].facing;
+    data[71] = door_open;
     for(let i = fireballs.length+slugs.length;i<8;i++)
     {
         data[i*8+72] = 0.0;
@@ -1020,31 +1049,6 @@ function render(time)
     data[328] = max_health;
     data[329] = max_mana;
     data[330] = game_level;
-    if(is_firing>0.5 && firing_time>0.22)
-    {
-        is_firing = 0.0;
-        firing_time=0.0;
-    }
-    device.queue.writeBuffer(UniformBuffer,0,data);
-    const commandEncoder = device.createCommandEncoder();
-    const textureView = context.getCurrentTexture().createView();
-    const renderPass = commandEncoder.beginRenderPass({
-        colorAttachments: [
-            {
-                view: textureView,
-                clearValue: {r: 0,g: 0,b: 0.4,a: 1.0},
-                loadOp : "clear",
-                storeOp: "store"
-            }
-        ]
-    });
-    renderPass.setPipeline(pipeline);
-    renderPass.setBindGroup(0,bindGroup);
-    renderPass.draw(6);
-    renderPass.end();
-    device.queue.submit([commandEncoder.finish()]);
-    last_time=time;
-    requestAnimationFrame(render);
 }
 function game_over_screen()
 {
@@ -1205,6 +1209,10 @@ function create_environment2()
 {
     let plat = new Platformer(new Vec(-1.0,-4.0),20.0,5.0,0);
     platforms.push(plat);
+}
+function env_control2()
+{
+
 }
 function spawn_house(platform,scale=1.8)
 {

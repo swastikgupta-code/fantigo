@@ -171,7 +171,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             }
             else if(d.mat_id>19.5)
             {
-                base_col = platformer(p,norm,u.platformers[d.plat_id]);
+                base_col = platformer(p,norm,u.platformers[d.plat_id],0.55);
             }
             else
             {
@@ -422,10 +422,9 @@ fn smin(a: f32,b: f32,t: f32)-> f32
     let h = clamp(0.5+0.5*(b-a)/t,0.0,1.0);
     return mix(b,a,h)-t*h*(1.0-h);
 }
-fn platformer(p: vec3f, norm: vec3f,plat: vec4f) -> vec3f
+fn platformer(p: vec3f, norm: vec3f,plat: vec4f,depth: f32) -> vec3f
 {
     var height = 0.35* plat.w;
-    var depth = 0.55;
     var pp = p - vec3f(plat.xy,0.0);
     var grass_dark = vec3f(0.14,0.34,0.05);
     var grass_mid = vec3f(0.28,0.56,0.08);
