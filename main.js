@@ -403,7 +403,7 @@ class Capsule
 }
 class Platformer
 {
-    constructor(pos,width,height,index)
+    constructor(pos,width,height,index,depth=0.55)
     {
         let half_w = 0.65 * width;
         let wall_half_h = 0.28 * height;
@@ -416,17 +416,18 @@ class Platformer
         this.pos = new Vec(pos.x,pos.y);
         this.width = width;
         this.height = height;
+        this.depth=depth;
         this.index = index
     }
     sdf(p)
     {
         let po = p.sub(this.pos);
-        let dimen = new Vec(0.65*this.width,0.35*this.height);
+        let dimen = new Vec3(0.65*this.width,0.35*this.height,this.depth);
         let rad = 0.03;
-        let d = {x: Math.abs(po.x)-dimen.x,y: Math.abs(po.y)-dimen.y}
-        let outer = {x: Math.max(d.x,0.0), y: Math.max(d.y,0.0)}
-        let out_len = Math.sqrt(outer.x*outer.x + outer.y*outer.y);
-        let inner = Math.min(Math.max(d.x,d.y),0.0) - rad;
+        let d = {x: Math.abs(po.x)-dimen.x,y: Math.abs(po.y)-dimen.y,z:Math.abs(p.z ?? 0.0)-dimen.z}
+        let outer = {x: Math.max(d.x,0.0), y: Math.max(d.y,0.0),z:Math.max(d.z,0.0)}
+        let out_len = Math.sqrt(outer.x*outer.x + outer.y*outer.y+outer.z*outer.z);
+        let inner = Math.min(Math.max(d.x,Math.max(d.z,d.y)),0.0) - rad;
         return out_len + inner;
     }
 }
@@ -1049,6 +1050,14 @@ function passing(time,delta_time)
     data[328] = max_health;
     data[329] = max_mana;
     data[330] = game_level;
+    for(let i=0;i<platforms.length;i++)
+    {
+        data[332+i] = platforms[i].depth;
+    }
+    for(let i=platforms.length;i<15;i++)
+    {
+        data[332+i]=0.0;
+    }
 }
 function game_over_screen()
 {
@@ -1207,7 +1216,7 @@ function env_control1()
 }
 function create_environment2()
 {
-    let plat = new Platformer(new Vec(-1.0,-4.0),20.0,5.0,0);
+    let plat = new Platformer(new Vec(-1.0,-4.0),20.0,5.0,0,10.0);
     platforms.push(plat);
 }
 function env_control2()

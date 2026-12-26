@@ -47,7 +47,8 @@ struct Uniforms
     swinging: vec2f,
     switching: vec2f,
     stats: vec2f,
-    level: f32
+    level: f32,
+    plat_depth: array<f32,15>
 }
 struct Hit
 {
@@ -171,7 +172,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             }
             else if(d.mat_id>19.5)
             {
-                base_col = platformer(p,norm,u.platformers[d.plat_id],0.55);
+                base_col = platformer(p,norm,u.platformers[d.plat_id],u.plat_depth[d.plat_id]);
             }
             else
             {
