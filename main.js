@@ -491,7 +491,7 @@ let max_slugs =3;
 let player_level = 1;
 let exp=0;
 let points =0;
-let game_level = 1;
+let game_level = 2;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3")
 async function init()
@@ -578,6 +578,7 @@ function render(time)
         }
         if(game_level<1.5) slime_attack(delta_time);
         else if(game_level<2.5) goblin_attack();
+        creatures_collision();
         for(let j = 0;j<creatures.length;j++)
         {
             for(let i = 0;i<platforms.length;i++)
@@ -1260,6 +1261,31 @@ function slime_attack(delta_time)
 function goblin_attack()
 {
 
+}
+function creatures_collision()
+{
+    for(let i =0;i<creatures.length;i++)
+    {
+        for(let j=i+1;j<creatures.length;j++)
+        {
+            if(i>0&&creatures[i].ani_state>1.5) continue;
+            if(creatures[j].ani_state>1.5) continue;
+            let res = creatures[i].is_colliding(creatures[j]);
+            if(!res.hit) continue;
+            if(i==0)
+            {
+                creatures[0].pos = creatures[0].pos.sub(res.normal.scale(res.depth));
+            }
+            else
+            {
+                creatures[i].pos = creatures[i].pos.sub(res.normal.scale(res.depth*0.5));
+                creatures[j].pos = creatures[j].pos.add(res.normal.scale(res.depth*0.5));
+                let temp = creatures[i].vel;
+                creatures[i].vel = creatures[j].vel;
+                creatures[j] = temp;
+            }
+        }
+    }
 }
 document.getElementById("add_health").addEventListener("click",()=>{
     if(points>0)
