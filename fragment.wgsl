@@ -913,10 +913,16 @@ fn goblin(p:vec3f) -> Hit
     let HandR = hipR + vec3f(-sin(armSwing)*0.24,-cos(-armSwing)*0.22,-0.02);
     let hands = min(sd_capsule(ShoL,HandL,0.042,gp),sd_capsule(ShoR,HandR,0.042,gp));
     res = shape_union(res,vec2f(hands,41.0));
+    let earp = vec3f(headp.x,headp.y,abs(headp.z));
+    let ear = sd_capsule(vec3f(0.0,0.03,0.13),vec3f(-0.14,0.11,0.34),0.032,earp);
+    res = shape_union(res,vec2f(ear,42.0));
+    let nose = sd_capsule(vec3f(0.14,-0.01,0.0),vec3f(0.25,-0.06,0.0),0.028,headp);
+    res = shape_union(res,vec2f(nose,42.0));
     return Hit(res.x,res.y,-1);
 }
 fn goblin_col(mat_id:f32) -> vec3f
 {
     if(mat_id<41.5) { return vec3f(0.28,0.52,0.16); }
+    if(mat_id<42.5) { return vec3f(0.2,0.39,0.12); }
     return vec3f(0.0);
 }
