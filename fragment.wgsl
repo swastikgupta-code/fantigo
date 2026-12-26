@@ -898,6 +898,15 @@ fn goblin(p:vec3f) -> Hit
     gp.y -= breath;
     let torso = sd_capsule(vec3f(0.0,-0.12,0.0),vec3f(0.0,0.16,0.0),0.125,gp);
     var res = vec2f(torso,41.0);
+    let headp = gp-vec3f(0.05,0.36,0.0);
+    let head = sd_sphere(0.175,headp*vec3f(0.95,1.05,0.95));
+    res = shape_union(res,vec2f(head,41.0));
+    let hipL = vec3f(0.0,-0.17,0.065);
+    let feetL = hipL + vec3f(sin(legSwing)*0.28,-cos(legSwing)*0.3,0.0);
+    let hipR = vec3f(0.0,-0.17,-0.065);
+    let feetR = hipR + vec3f(-sin(legSwing)*0.28,-cos(-legSwing)*0.3,0.0);
+    let legs = min(sd_capsule(hipL,feetL,0.048,gp),sd_capsule(hipR,feetR,0.048,gp));
+    res = shape_union(res,vec2f(legs,41.0));
     return Hit(res.x,res.y,-1);
 }
 fn goblin_col(mat_id:f32) -> vec3f
