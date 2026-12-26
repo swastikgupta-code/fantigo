@@ -132,7 +132,7 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             var base_col = vec3f(0.0);
             if(d.mat_id>40.5)
             {
-                if(d.mat_id<41.5) { base_col=goblin_col(d.mat_id); }
+                base_col=goblin_col(d.mat_id);
             }
             else if(d.mat_id>30.5)
             {
@@ -918,11 +918,17 @@ fn goblin(p:vec3f) -> Hit
     res = shape_union(res,vec2f(ear,42.0));
     let nose = sd_capsule(vec3f(0.14,-0.01,0.0),vec3f(0.25,-0.06,0.0),0.028,headp);
     res = shape_union(res,vec2f(nose,42.0));
+    let cloth = sd_roundbox(gp-vec3f(0.0,-0.11,0.0),vec3f(0.135,0.075,0.135),0.02);
+    res = shape_union(res,vec2f(cloth,43.0));
+    let eye = sd_sphere(0.034,earp-vec3f(0.14,0.035,0.068));
+    res = shape_union(res,vec2f(eye,44.0));
     return Hit(res.x,res.y,-1);
 }
 fn goblin_col(mat_id:f32) -> vec3f
 {
     if(mat_id<41.5) { return vec3f(0.28,0.52,0.16); }
-    if(mat_id<42.5) { return vec3f(0.2,0.39,0.12); }
+    else if(mat_id<42.5) { return vec3f(0.2,0.39,0.12); }
+    else if(mat_id<43.5) { return vec3f(0.32,0.18,0.09);}
+    else if(mat_id<44.5) { return vec3f(1.0,0.82,0.12); }
     return vec3f(0.0);
 }
