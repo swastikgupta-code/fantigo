@@ -491,7 +491,7 @@ let max_slugs =3;
 let player_level = 1;
 let exp=0;
 let points =0;
-let game_level = 2;
+let game_level = 1;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3")
 async function init()
@@ -569,13 +569,6 @@ function render(time)
     }
     if(is_inside<0.5)
     {
-        for(let i=1;i<creatures.length;i++)
-        {
-            if(creatures[i].ani_state>1.5)
-            {
-                creatures[0].deplete_health(delta_time);
-            }
-        }
         for(let i = 0;i<creatures.length;i++)
         {
             if(i<0.5) continue;
@@ -583,28 +576,8 @@ function render(time)
             creatures[i].apply_physics(delta_time);
             creatures[i].move(delta_time);
         }
-        for(let i=1;i<creatures.length;i++)
-        {
-            if(creatures[i].pos.sub(creatures[0].pos).length<1.5 && creatures[i].ani_state<0.5)
-            {
-                creatures[i].ani_state = 1.0;
-                creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec3(0.0,1.1,0.0)).normalize().scale(1.8);
-            }
-            if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && Math.abs(creatures[i].pos.sub(creatures[0].pos).x)<0.02)
-            {
-                creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).normalize().scale(1.8);
-                creatures[i].pos.x = creatures[0].pos.x;
-            }
-            if(creatures[i].ani_state>0.5) creatures[i].ani_time += delta_time;
-            if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && creatures[i].pos.sub(creatures[0].pos).length<0.3)
-            {
-                creatures[i].ani_state = 2.0;
-                creatures[i].pos = creatures[0].pos;
-            }
-            if(creatures[i].ani_state>0.5 && creatures[i].vel.y<0.0) creatures[i].gravity = 0.0;
-            if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>2.4 && creatures[i].ani_state<1.5) creatures[i].ani_state = 0.0;
-            if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
-        }
+        if(game_level<1.5) slime_attack(delta_time);
+        else if(game_level<2.5) goblin_attack();
         for(let j = 0;j<creatures.length;j++)
         {
             for(let i = 0;i<platforms.length;i++)
@@ -1221,7 +1194,7 @@ function create_environment2()
 {
     let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
     platforms.push(plat);
-    let gob= new Capsule(new Vec3(1.5,-1.8,-1.0),0.14,0.45,0.0);
+    let gob= new Capsule(new Vec3(1.5,-1.8,-1.0),0.14,0.85,0.0);
     creatures.push(gob);
 }
 function env_control2()
@@ -1251,6 +1224,42 @@ function show_info()
     });
     if(max_slugs>=5) buttons[2].disabled=true;
     info.style.display = "flex";
+}
+function slime_attack(delta_time)
+{
+    for(let i=1;i<creatures.length;i++)
+    {
+        if(creatures[i].ani_state>1.5)
+        {
+            creatures[0].deplete_health(delta_time);
+        }
+    }
+    for(let i=1;i<creatures.length;i++)
+    {
+        if(creatures[i].pos.sub(creatures[0].pos).length<1.5 && creatures[i].ani_state<0.5)
+        {
+            creatures[i].ani_state = 1.0;
+            creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).add(new Vec3(0.0,1.1,0.0)).normalize().scale(1.8);
+        }
+        if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && Math.abs(creatures[i].pos.sub(creatures[0].pos).x)<0.02)
+        {
+            creatures[i].vel = creatures[0].pos.sub(creatures[i].pos).normalize().scale(1.8);
+            creatures[i].pos.x = creatures[0].pos.x;
+        }
+        if(creatures[i].ani_state>0.5) creatures[i].ani_time += delta_time;
+        if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && creatures[i].pos.sub(creatures[0].pos).length<0.3)
+        {
+            creatures[i].ani_state = 2.0;
+            creatures[i].pos = creatures[0].pos;
+        }
+        if(creatures[i].ani_state>0.5 && creatures[i].vel.y<0.0) creatures[i].gravity = 0.0;
+        if(creatures[i].ani_state>0.5 && creatures[i].ani_time>4.0 && creatures[i].pos.sub(creatures[0].pos).length>2.4 && creatures[i].ani_state<1.5) creatures[i].ani_state = 0.0;
+        if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
+    }
+}
+function goblin_attack()
+{
+
 }
 document.getElementById("add_health").addEventListener("click",()=>{
     if(points>0)
