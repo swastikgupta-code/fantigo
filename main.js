@@ -1290,13 +1290,19 @@ function creatures_collision()
     {
         for(let j=i+1;j<creatures.length;j++)
         {
-            if(i>0&&creatures[i].ani_state>0.5) continue;
-            if(creatures[j].ani_state>0.5) continue;
+            if(game_level<1.5)
+            {
+                if(i>0&&creatures[i].ani_state>0.5) continue;
+                if(creatures[j].ani_state>0.5) continue;
+            }
             let res = creatures[i].is_colliding(creatures[j]);
             if(!res.hit) continue;
             if(i==0)
             {
-                creatures[0].pos = creatures[0].pos.sub(res.normal.scale(res.depth));
+                creatures[0].pos = creatures[0].pos.sub(res.normal.scale(res.depth*0.5));
+                creatures[j].pos = creatures[j].pos.add(res.normal.scale(res.depth*0.5));
+                creatures[0].vel = new Vec3(0.0,0.0,0.0);
+                creatures[j].vel = new Vec3(0.0,0.0,0.0);
             }
             else
             {
