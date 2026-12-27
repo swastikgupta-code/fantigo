@@ -1208,8 +1208,17 @@ function env_control2()
 {
     if(creatures.length<1.5)
     {
-        wave++;
-        spawn_wave(wave);
+        if(wave>4.5) 
+        {
+            won=true;
+            game_level++;
+            game_win();
+        }
+        else
+        {
+            wave++;
+            spawn_wave(wave);
+        }
     }
 }
 function spawn_wave(n)
