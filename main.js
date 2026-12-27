@@ -1058,7 +1058,7 @@ function game_win()
     let div = gameover.querySelector("div");
     div.textContent = "You Win!"
     let next = document.getElementById("next");
-    if(game_level<1.5) next.style.display = "flex";
+    if(game_level<2.5) next.style.display = "flex";
     else next.style.display = "none";
 }
 function next_level()
