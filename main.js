@@ -893,7 +893,8 @@ function render(time)
         if(creatures[j].health<=0.0)
         {
             creatures.splice(j,1);
-            exp+=5;
+            if(game_level<1.5) exp+=5;
+            else if(game_level<2.5) exp+=15;
             if(exp>=20)
             {
                 points++;
