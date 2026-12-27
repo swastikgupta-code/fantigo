@@ -89,3 +89,15 @@ body{
     opacity: 0.35;
     cursor: not-allowed;
 }
+#waves
+{
+    display: flex;
+    inset: 0;
+    z-index: 1;
+    flex-direction: column;
+    position: fixed;
+    align-items: center;
+    font-size: 3rem;
+    font-weight: bold;
+    color: cadetblue;
+}

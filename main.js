@@ -889,7 +889,7 @@ function render(time)
             data[i*8+79] = slugs[i-fireballs.length].ani_state+10.0;
         }
     }
-    for(let j = creatures.length-1;j>=0.0;j--)
+    for(let j = creatures.length-1;j>0.0;j--)
     {
         if(creatures[j].health<=0.0)
         {
