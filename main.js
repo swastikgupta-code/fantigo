@@ -562,6 +562,7 @@ function render(time)
     creatures[0].update_vel();
     creatures[0].apply_physics(delta_time);
     creatures[0].move(delta_time);
+    creatures[0].blocked_dir = [false,false,false,false,false,false];
     for(let i = 1;i<creatures.length;i++)
     {
         if(creatures[i].ani_state>1.5 && game_level<1.5) continue;
