@@ -569,10 +569,9 @@ function render(time)
     }
     if(is_inside<0.5)
     {
-        for(let i = 0;i<creatures.length;i++)
+        for(let i = 1;i<creatures.length;i++)
         {
-            if(i<0.5) continue;
-            if(creatures[i].ani_state>1.5 && i>0.0) continue;
+            if(creatures[i].ani_state>1.5) continue;
             creatures[i].apply_physics(delta_time);
             creatures[i].move(delta_time);
         }
@@ -1196,7 +1195,7 @@ function create_environment2()
     let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
     platforms.push(plat);
     let gob= new Capsule(new Vec3(1.5,-1.8,-1.0),0.14,0.85,0.0);
-    gob.yaw = 1.5707;
+    gob.yaw = 3.1415;
     creatures.push(gob);
 }
 function env_control2()
@@ -1261,7 +1260,18 @@ function slime_attack(delta_time)
 }
 function goblin_attack()
 {
-
+    for(let i=1;i<creatures.length;i++)
+    {
+        if(creatures[i].pos.sub(creatures[0].pos).length<3.5 && creatures[i].ani_state<0.5)
+        {
+            creatures[i].ani_state = 1.0;
+            creatures[i].vel = creatures[i].pos.sub(creatures[0].pos).normalize().scale(-1.0);
+        }
+        else if(creatures[i].ani_state>0.5)
+        {
+            creatures[i].vel = creatures[i].pos.sub(creatures[0].pos).normalize().scale(-1.0);
+        }
+    }
 }
 function creatures_collision()
 {
