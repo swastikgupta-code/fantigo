@@ -552,7 +552,8 @@ function render(time)
         if(game_over) game_over_screen();
         else if(won) game_win();
         return;
-    } 
+    }
+    if(game_level>1.5) show_wave();
     time = time * 0.001;
     if(last_time==0.0) last_time = time;
     let delta_time = Math.min(time - last_time,0.05);
@@ -586,13 +587,16 @@ function render(time)
             {
                 if (creatures[j].is_colliding_platform(platforms[i]))
                 {
-                    if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5 && creatures[j].ani_time>3.0)
+                    if(game_level<1.5)
                     {
-                        creatures[j].ani_state = 0.0;
-                        creatures[j].vel = creatures[j].vel.normalize().scale(0.5);
-                        creatures[j].gravity = 1.2;
-                    }
-                    else if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5) continue;
+                        if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5 && creatures[j].ani_time>3.0)
+                        {
+                            creatures[j].ani_state = 0.0;
+                            creatures[j].vel = creatures[j].vel.normalize().scale(0.5);
+                            creatures[j].gravity = 1.2;
+                        }
+                        else if(creatures[j].ani_state>0.5 && creatures[j].ani_state<1.5 && j>0.5) continue;
+                    }   
                     let closest = creatures[j].get_closest(platforms[i]);
                     let min_sdf = closest[1];
                     let playerpos = closest[0];
@@ -1210,10 +1214,10 @@ function env_control2()
 }
 function spawn_wave(n)
 {
-    let num = fibonacci(n+2);
+    let num = fibonacci(n+3);
     for(let i = 0;i<num;i++)
     {
-        let gob= new Capsule(new Vec3(normal_dist(0.0,3.4),-1.8,normal_dist(0.0,3.4)),0.14,0.85,0.0);
+        let gob= new Capsule(new Vec3(normal_dist(0.0,2.4),-1.8,normal_dist(0.0,2.4)),0.14,0.85,0.0);
         gob.yaw = Math.random()*6.283;
         gob.health = 150.0;
         creatures.push(gob);
@@ -1248,6 +1252,13 @@ function show_info()
     });
     if(max_slugs>=5) buttons[2].disabled=true;
     info.style.display = "flex";
+}
+function show_wave()
+{
+    let wavediv = document.getElementById("waves");
+    wavediv.style.display="flex";
+    let para = wavediv.querySelector("p");
+    para.textContent = "WAVE: " + wave;
 }
 function slime_attack(delta_time)
 {
