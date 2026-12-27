@@ -4,7 +4,7 @@ Fantigo is a 2.5d platformer game. It is inspired from swordigo,slugterra and it
 ### Note: ### 
 It is made for 1920*1080 screen in mind so for any other screen unexpected behaiviour may show
 # How To Play
-play the game at https://swastikgupta-code.github.io/fantigo/
+play the game at https://swastikgupta-code.github.io/fantigo/ (for Week 9)
 # How Each Weapon Works
 The defualt weapon is shotgun that is used to fire shot, initially you have 3 slugs but after firing each one you need to collect the slug by going near the slug to catch it and fire it again. Also if slug collide with monster like slime without morphing due to slime being was too close then the damage dealt is 1/3rd of that done by a morphed slug so keep your distance while shooting slugs.
 
@@ -58,7 +58,7 @@ Fantigo is a 2.5d platformer game. It is inspired from swordigo,slugterra and it
 ### Note: ### 
 It is made for 1920*1080 screen in mind so for any other screen unexpected behaiviour may show
 # How To Play
-play the game at https://swastikgupta-code.github.io/fantigo/
+play the game at https://fantigo.s-mkillerz777.workers.dev/ (for Week 10)
 # How Each Weapon Works
 The defualt weapon is shotgun that is used to fire shot, initially you have 3 slugs but after firing each one you need to collect the slug by going near the slug to catch it and fire it again. Also if slug collide with monster like slime without morphing due to slime being was too close then the damage dealt is 1/3rd of that done by a morphed slug so keep your distance while shooting slugs.
 
