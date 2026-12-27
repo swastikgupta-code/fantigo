@@ -807,7 +807,7 @@ fn house_color(p: vec3f,id:f32)-> vec3f
 }
 fn slug(p: vec3f,r: f32,age: f32,ani_state:f32) -> Hit
 {
-    let is_ground = ani_state>1.5;
+    let is_ground = (ani_state%10)>1.5;
     if(is_ground)
     {
         var sp = p;
