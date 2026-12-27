@@ -493,7 +493,8 @@ let exp=0;
 let points =0;
 let game_level = 1;
 let wave = 0;
-//cloudfire deploy
+let wait_time = 0.0;
+let is_wave = false;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3")
 async function init()
@@ -562,6 +563,7 @@ function render(time)
     if(is_firing>0.5) firing_time+=delta_time;
     if(is_swinging>0.5) swinging_time+=delta_time;
     if(switching_time<1.0) switching_time+= delta_time;
+    if(is_wave) wait_time+=delta_time;
     creatures[0].update_vel();
     creatures[0].apply_physics(delta_time);
     creatures[0].move(delta_time);
@@ -1219,12 +1221,25 @@ function env_control2()
             won=true;
             game_level++;
             game_win();
+            return;
         }
-        else
+        if(!is_wave)
+        {
+            is_wave=true;
+            wait_time=0.0;
+        }
+        if(wait_time>=1.0)
         {
             wave++;
+            is_wave=false;
+            wait_time=0.0;
             spawn_wave(wave);
         }
+    }
+    else
+    {
+        wait_time=0.0;
+        is_wave=false;
     }
 }
 function spawn_wave(n)
