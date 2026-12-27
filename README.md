@@ -1,5 +1,5 @@
 # fantigo
-Fantigo is a 2.5d platformer game. It is inspired from swordigo,slugterra and its name is the combination of fantasy and swordigo but that does not means it going to be a copy of it . It has a simple goal find the house where winning key is contained if you entered the house where winning key is present you win but if you die before finding it by slimes then you lose. The location is winning key is randomized and thus changes everytime. You can defeat slimes using weapons like magic, shotgun and sword but remember not every weapon is ideal for every monster so be sure to choose your weapon wisely. 
+Fantigo is a 2.5d platformer game. It is inspired from swordigo,slugterra and its name is the combination of fantasy and swordigo but that does not means it going to be a copy of it .It has two level, the first one has a simple goal find the house where winning key is contained if you entered the house where winning key is present you win but if you die before finding it by slimes then you lose. The location is winning key is randomized and thus changes everytime. You can defeat slimes using weapons like magic, shotgun and sword but remember not every weapon is ideal for every monster so be sure to choose your weapon wisely. In the second one you need to survive five waves of goblin which attack as soon as they see you but each wave their numbers rise so best of luck surviving it but don't worry you also level up while defeating them so be sure to check your stats by pressing I. 
 ### Note: ### 
 It is made for 1920*1080 screen in mind so for any other screen unexpected behaiviour may show
 # How To Play
@@ -17,7 +17,9 @@ You can swing sword infinite times but it is useless against a ranged attacker t
 # Progression
 As you defeat monsters you will gain exp and after gaining enough experience you will level up and each level up will provide a point which you can use in stats window to increase maximum health,mana or number of slugs. 
 
-So keep defeating monsters, leveling up and find the house in which the key to clear the game is present.
+So keep defeating monsters, leveling up and find the house in which the key to clear the realm is present.
+
+After finding the key you will unlock the new realm: "the world of goblins" but goblins don't like your pressence and they keep calling their keens as you slay them and they are much stronger than slime so keep leveling up your player to survive.
 # Tech Stack
 - html
 - css
@@ -44,6 +46,8 @@ So keep defeating monsters, leveling up and find the house in which the key to c
 ![alt text](<Screenshot 2026-12-21 020610.png>)
 ![alt text](<Screenshot 2026-12-19 235452.png>)
 ![alt text](<Screenshot 2026-12-20 173335.png>)
+![alt text](<Screenshot 2026-12-28 000118.png>) 
+![alt text](<Screenshot 2026-12-28 000154.png>)
 # What's new
 - added new weapons: sword and shotgun that fires slugs
 - added sound effect for weapon
