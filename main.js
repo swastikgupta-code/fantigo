@@ -805,8 +805,7 @@ function render(time)
             {
                 if(creatures[j].ani_state>1.5 || sword_collider.is_colliding(creatures[j]).hit)
                 {
-                    if(game_level<1.5)creatures[j].health -= 700.0*delta_time;
-                    else if(game_level<2.5) creatures[j].health -= 400.0*delta_time;
+                    creatures[j].health -= 700.0*delta_time;
                 }
             }
         }
@@ -1197,6 +1196,7 @@ function create_environment2()
     platforms.push(plat);
     let gob= new Capsule(new Vec3(1.5,-1.8,-1.0),0.14,0.85,0.0);
     gob.yaw = 3.1415;
+    gob.health = 150.0;
     creatures.push(gob);
 }
 function env_control2()
