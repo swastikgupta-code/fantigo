@@ -19,7 +19,7 @@ struct Creature
     ani_state: f32,
     ani_time: f32,
     dis_to_player: f32,
-    pad3: f32
+    yaw: f32
 }
 struct Uniforms
 {
@@ -238,7 +238,7 @@ fn scene_sdf(p: vec3f) -> Hit
             }
             else
             {
-                h = goblin(p-u.creatures[i].pos);
+                h = goblin(p-u.creatures[i].pos,u.creatures[i].yaw);
             }
             if(h.dist<best.dist)
             {
@@ -887,9 +887,12 @@ fn sword(p: vec3f,angle: f32) -> vec2f
     res = shape_union(res,vec2f(min(blade,tip),16.0));
     return res;
 }
-fn goblin(p:vec3f) -> Hit
+fn goblin(p:vec3f,yaw:f32) -> Hit
 {
     var gp = p;
+    let gpXZ = rot_mat(-yaw)*gp.xz;
+    gp.x = gpXZ.x;
+    gp.z = gpXZ.y;
     var breath = sin(u.time*4.5)*0.025;
     var lean = 0.24;
     var legSwing = sin(u.time*6.0)*0.35;

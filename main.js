@@ -985,7 +985,7 @@ function passing(time,delta_time)
         data[i*8+132] = creatures[i].ani_state;
         data[i*8+133] = creatures[i].ani_time;
         data[i*8+134] = creatures[i].pos.sub(creatures[0].pos).length;
-        data[i*8+135] = 0.0;
+        data[i*8+135] = creatures[i].yaw;
     }
     for(let i = creatures.length;i<15;i++)
     {
@@ -1196,6 +1196,7 @@ function create_environment2()
     let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
     platforms.push(plat);
     let gob= new Capsule(new Vec3(1.5,-1.8,-1.0),0.14,0.85,0.0);
+    gob.yaw = 1.5707;
     creatures.push(gob);
 }
 function env_control2()
