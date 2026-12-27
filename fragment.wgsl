@@ -238,7 +238,7 @@ fn scene_sdf(p: vec3f) -> Hit
             }
             else
             {
-                h = goblin(p-u.creatures[i].pos,u.creatures[i].yaw);
+                h = goblin(p-u.creatures[i].pos,u.creatures[i].ani_state,u.creatures[i].ani_time,u.creatures[i].yaw);
             }
             if(h.dist<best.dist)
             {
@@ -887,16 +887,24 @@ fn sword(p: vec3f,angle: f32) -> vec2f
     res = shape_union(res,vec2f(min(blade,tip),16.0));
     return res;
 }
-fn goblin(p:vec3f,yaw:f32) -> Hit
+fn goblin(p:vec3f,ani_state:f32,ani_time:f32 ,yaw:f32) -> Hit
 {
     var gp = p;
     let gpXZ = rot_mat(-yaw)*gp.xz;
     gp.x = gpXZ.x;
     gp.z = gpXZ.y;
+    let is_chase = ani_state>0.5 && ani_state<1.5;
     var breath = sin(u.time*4.5)*0.025;
     var lean = 0.24;
     var legSwing = sin(u.time*6.0)*0.35;
     var armSwing = -sin(u.time*6.0)*0.4;
+    if(is_chase)
+    {
+        breath = abs(sin(ani_time*10.0))*0.06-0.02;
+        lean = 0.34;
+        legSwing=sin(ani_time*10.0)*0.7;
+        armSwing=-sin(ani_time*10.0)*0.6;
+    }
     gp.y -= breath;
     let torso = sd_capsule(vec3f(0.0,-0.12,0.0),vec3f(0.0,0.16,0.0),0.125,gp);
     var res = vec2f(torso,41.0);

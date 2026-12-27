@@ -576,7 +576,7 @@ function render(time)
             creatures[i].move(delta_time);
         }
         if(game_level<1.5) slime_attack(delta_time);
-        else if(game_level<2.5) goblin_attack();
+        else if(game_level<2.5) goblin_attack(delta_time);
         creatures_collision();
         for(let j = 0;j<creatures.length;j++)
         {
@@ -1258,19 +1258,22 @@ function slime_attack(delta_time)
         if(creatures[i].ani_state>1.5) creatures[i].pos = creatures[0].pos;
     }
 }
-function goblin_attack()
+function goblin_attack(delta_time)
 {
     for(let i=1;i<creatures.length;i++)
     {
+        if(creatures[i].ani_state>0.5) creatures[i].ani_time+=delta_time;
         if(creatures[i].pos.sub(creatures[0].pos).length<3.5 && creatures[i].ani_state<0.5)
         {
             creatures[i].ani_state = 1.0;
+            creatures[i].ani_time=0.0;
             creatures[i].vel = creatures[i].pos.sub(creatures[0].pos).normalize().scale(-1.0);
         }
         else if(creatures[i].ani_state>0.5)
         {
             creatures[i].vel = creatures[i].pos.sub(creatures[0].pos).normalize().scale(-1.0);
         }
+
     }
 }
 function creatures_collision()
