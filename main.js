@@ -805,7 +805,8 @@ function render(time)
             {
                 if(creatures[j].ani_state>1.5 || sword_collider.is_colliding(creatures[j]).hit)
                 {
-                    creatures[j].health -= 700.0*delta_time;
+                    if(game_level<1.5)creatures[j].health -= 700.0*delta_time;
+                    else if(game_level<2.5) creatures[j].health -= 400.0*delta_time;
                 }
             }
         }
@@ -1260,6 +1261,13 @@ function slime_attack(delta_time)
 }
 function goblin_attack(delta_time)
 {
+    for(let i=1;i<creatures.length;i++)
+    {
+        if(creatures[i].ani_state>1.5)
+        {
+            creatures[0].deplete_health(delta_time);
+        }
+    }
     for(let i=1;i<creatures.length;i++)
     {
         if(creatures[i].ani_state>0.5) creatures[i].ani_time+=delta_time;
