@@ -1231,8 +1231,8 @@ function spawn_wave(n)
     let num = fibonacci(n+3);
     for(let i = 0;i<num;i++)
     {
-        let x_val = clamp(normal_dist(0.0,2.4),20.0,-20.0);
-        let z_val = clamp(normal_dist(0.0,2.4),10.0,-10.0);
+        let x_val = clamp(normal_dist(0.0,1.4),20.0,-20.0);
+        let z_val = clamp(normal_dist(0.0,1.4),10.0,-10.0);
         let gob= new Capsule(new Vec3(x_val,-1.8,z_val),0.14,0.85,0.0);
         gob.yaw = Math.random()*6.283;
         gob.health = 150.0;
