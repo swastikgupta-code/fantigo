@@ -1194,10 +1194,13 @@ function create_environment2()
 {
     let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
     platforms.push(plat);
-    let gob= new Capsule(new Vec3(1.5,-1.8,-1.0),0.14,0.85,0.0);
-    gob.yaw = 3.1415;
-    gob.health = 150.0;
-    creatures.push(gob);
+    for(let i = 0;i<6;i++)
+    {
+        let gob= new Capsule(new Vec3(normal_dist(0.0,3.4),-1.8,normal_dist(0.0,3.4)),0.14,0.85,0.0);
+        gob.yaw = Math.random()*6.283;
+        gob.health = 150.0;
+        creatures.push(gob);
+    }
 }
 function env_control2()
 {
@@ -1328,6 +1331,15 @@ function creatures_collision()
             }
         }
     }
+}
+function normal_dist(mean,std)
+{
+    let sum =0;
+    for(let i =0;i<12;i++)
+    {
+        sum+=Math.random();
+    }
+    return (sum-6)*std+mean;
 }
 document.getElementById("add_health").addEventListener("click",()=>{
     if(points>0)
