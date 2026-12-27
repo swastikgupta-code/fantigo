@@ -496,7 +496,7 @@ let wave = 0;
 let wait_time = 0.0;
 let is_wave = false;
 const morphing_sound = new Audio("./morphing_sound.mp3");
-const sword_sound = new Audio("./sword_whoosh.mp3")
+const sword_sound = new Audio("./sword_whoosh.mp3");
 async function init()
 {
     console.log(win_x);
@@ -985,7 +985,8 @@ function passing(time,delta_time)
         data[i*8+78] = 0.0;
         data[i*8+79] = 0.0;
     }
-    for(let i = 1;i<creatures.length;i++)
+    let max_creat = Math.min(creatures.length,15);
+    for(let i = 1;i<max_creat;i++)
     {
         data[i*8+128] = creatures[i].pos.x;
         data[i*8+129] = creatures[i].pos.y;
