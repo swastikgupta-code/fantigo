@@ -918,9 +918,9 @@ fn goblin(p:vec3f,ani_state:f32,ani_time:f32 ,yaw:f32) -> Hit
     let legs = min(sd_capsule(hipL,feetL,0.048,gp),sd_capsule(hipR,feetR,0.048,gp));
     res = shape_union(res,vec2f(legs,41.0));
     let ShoL = vec3f(0.0,0.13,0.16);
-    let HandL = hipL + vec3f(sin(armSwing)*0.24,-cos(armSwing)*0.22,0.02);
+    let HandL = hipL + vec3f(sin(armSwing)*0.18,-cos(armSwing)*0.16,0.02);
     let ShoR = vec3f(0.0,0.13,-0.16);
-    let HandR = hipR + vec3f(-sin(armSwing)*0.24,-cos(-armSwing)*0.22,-0.02);
+    let HandR = hipR + vec3f(-sin(armSwing)*0.18,-cos(-armSwing)*0.16,-0.02);
     let hands = min(sd_capsule(ShoL,HandL,0.042,gp),sd_capsule(ShoR,HandR,0.042,gp));
     res = shape_union(res,vec2f(hands,41.0));
     let earp = vec3f(headp.x,headp.y,abs(headp.z));
@@ -932,7 +932,21 @@ fn goblin(p:vec3f,ani_state:f32,ani_time:f32 ,yaw:f32) -> Hit
     res = shape_union(res,vec2f(cloth,43.0));
     let eye = sd_sphere(0.034,earp-vec3f(0.14,0.035,0.068));
     res = shape_union(res,vec2f(eye,44.0));
+    res = shape_union(res,club(gp-HandL,0.0));
     return Hit(res.x,res.y,-1);
+}
+fn club(p: vec3f,angle: f32)->vec2f
+{
+    var cp = p;
+    let cpXY = rot_mat(1.57-angle)*cp.xy;
+    cp.x = cpXY.x;
+    cp.y = cpXY.y;
+    let handle = sd_capsule(vec3f(0.0,-0.06,0.0),vec3f(0.0,0.24,0.0),0.024,cp);
+    let head = sd_capsule(vec3f(0.0,0.18,0.0),vec3f(0.0,0.36,0.0),0.055,cp);
+    var res = vec2f(min(handle,head),45.0);
+    let spike = sd_sphere(0.022,vec3f(abs(cp.x)-0.055,cp.y-0.38,cp.z));
+    res = shape_union(res,vec2f(spike,46.0));
+    return res;
 }
 fn goblin_col(mat_id:f32) -> vec3f
 {
@@ -940,5 +954,7 @@ fn goblin_col(mat_id:f32) -> vec3f
     else if(mat_id<42.5) { return vec3f(0.2,0.39,0.12); }
     else if(mat_id<43.5) { return vec3f(0.32,0.18,0.09);}
     else if(mat_id<44.5) { return vec3f(1.0,0.82,0.12); }
+    else if(mat_id<45.5) { return vec3f(0.42,0.24,0.11); }
+    else if(mat_id<46.5) { return vec3f(0.65,0.68,0.72); }
     return vec3f(0.0);
 }
