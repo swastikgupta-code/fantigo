@@ -1205,11 +1205,15 @@ function create_environment2()
     wave = 1;
     spawn_wave(wave);
 }
+function clamp(val,max,min)
+{
+    return Math.max(Math.min(val,max),min);
+}
 function env_control2()
 {
     if(creatures.length<1.5)
     {
-        if(wave>0.5) 
+        if(wave>4.5) 
         {
             won=true;
             game_level++;
@@ -1227,7 +1231,9 @@ function spawn_wave(n)
     let num = fibonacci(n+3);
     for(let i = 0;i<num;i++)
     {
-        let gob= new Capsule(new Vec3(normal_dist(0.0,2.4),-1.8,normal_dist(0.0,2.4)),0.14,0.85,0.0);
+        let x_val = clamp(normal_dist(0.0,2.4),20.0,-20.0);
+        let z_val = clamp(normal_dist(0.0,2.4),10.0,-10.0);
+        let gob= new Capsule(new Vec3(x_val,-1.8,z_val),0.14,0.85,0.0);
         gob.yaw = Math.random()*6.283;
         gob.health = 150.0;
         creatures.push(gob);
