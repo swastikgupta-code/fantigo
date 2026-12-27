@@ -562,16 +562,16 @@ function render(time)
     creatures[0].update_vel();
     creatures[0].apply_physics(delta_time);
     creatures[0].move(delta_time);
-    for(let i = 0;i<creatures.length;i++)
+    for(let i = 1;i<creatures.length;i++)
     {
-        if(creatures[i].ani_state>1.5 && i>0.0) continue;
+        if(creatures[i].ani_state>1.5 && game_level<1.5) continue;
         creatures[i].blocked_dir = [false,false,false,false,false,false];
     }
     if(is_inside<0.5)
     {
         for(let i = 1;i<creatures.length;i++)
         {
-            if(creatures[i].ani_state>1.5) continue;
+            if(creatures[i].ani_state>1.5 && game_level<1.5) continue;
             creatures[i].apply_physics(delta_time);
             creatures[i].move(delta_time);
         }
@@ -1269,11 +1269,19 @@ function goblin_attack(delta_time)
             creatures[i].ani_time=0.0;
             creatures[i].vel = creatures[i].pos.sub(creatures[0].pos).normalize().scale(-1.0);
         }
-        else if(creatures[i].ani_state>0.5)
+        else if(creatures[i].ani_state>0.5&&!creatures[i].is_colliding(creatures[0]).hit)
         {
             creatures[i].vel = creatures[i].pos.sub(creatures[0].pos).normalize().scale(-1.0);
         }
-
+        else if(creatures[i].ani_state>0.5&&creatures[i].is_colliding(creatures[0]).hit &&creatures[i].ani_state<1.5)
+        {
+            creatures[i].ani_state=2.0;
+            creatures[i].ani_time=0.0;
+        }
+        else
+        {
+            console.log("nothing")
+        }
     }
 }
 function creatures_collision()

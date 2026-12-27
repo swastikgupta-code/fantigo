@@ -894,16 +894,23 @@ fn goblin(p:vec3f,ani_state:f32,ani_time:f32 ,yaw:f32) -> Hit
     gp.x = gpXZ.x;
     gp.z = gpXZ.y;
     let is_chase = ani_state>0.5 && ani_state<1.5;
+    let is_attack = ani_state>1.5 &&ani_state<2.5;
     var breath = sin(u.time*4.5)*0.025;
     var lean = 0.24;
     var legSwing = sin(u.time*6.0)*0.35;
     var armSwing = -sin(u.time*6.0)*0.4;
+    var clubSwing = 0.35;
     if(is_chase)
     {
         breath = abs(sin(ani_time*10.0))*0.06-0.02;
         lean = 0.34;
         legSwing=sin(ani_time*10.0)*0.7;
         armSwing=-sin(ani_time*10.0)*0.6;
+    }
+    if(is_attack)
+    {
+        lean = 0.24+sin(ani_time*12.0)*0.18;
+        clubSwing=1.4+sin(ani_time*12.0)*1.1;
     }
     gp.y -= breath;
     let torso = sd_capsule(vec3f(0.0,-0.12,0.0),vec3f(0.0,0.16,0.0),0.125,gp);
@@ -932,7 +939,7 @@ fn goblin(p:vec3f,ani_state:f32,ani_time:f32 ,yaw:f32) -> Hit
     res = shape_union(res,vec2f(cloth,43.0));
     let eye = sd_sphere(0.034,earp-vec3f(0.14,0.035,0.068));
     res = shape_union(res,vec2f(eye,44.0));
-    res = shape_union(res,club(gp-HandL,0.0));
+    res = shape_union(res,club(gp-HandL,clubSwing));
     return Hit(res.x,res.y,-1);
 }
 fn club(p: vec3f,angle: f32)->vec2f
