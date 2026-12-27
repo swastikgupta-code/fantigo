@@ -1263,24 +1263,30 @@ function goblin_attack(delta_time)
     for(let i=1;i<creatures.length;i++)
     {
         if(creatures[i].ani_state>0.5) creatures[i].ani_time+=delta_time;
-        if(creatures[i].pos.sub(creatures[0].pos).length<3.5 && creatures[i].ani_state<0.5)
+        if(creatures[i].pos.sub(creatures[0].pos).length<2.5 && creatures[i].ani_state<0.5)
         {
             creatures[i].ani_state = 1.0;
             creatures[i].ani_time=0.0;
-            creatures[i].vel = creatures[i].pos.sub(creatures[0].pos).normalize().scale(-1.0);
+            creatures[i].vel = creatures[i].pos.sub(creatures[0].pos).normalize().scale(-0.9);
         }
         else if(creatures[i].ani_state>0.5&&!creatures[i].is_colliding(creatures[0]).hit)
         {
-            creatures[i].vel = creatures[i].pos.sub(creatures[0].pos).normalize().scale(-1.0);
+            creatures[i].vel = creatures[i].pos.sub(creatures[0].pos).normalize().scale(-0.9);
         }
         else if(creatures[i].ani_state>0.5&&creatures[i].is_colliding(creatures[0]).hit &&creatures[i].ani_state<1.5)
         {
             creatures[i].ani_state=2.0;
             creatures[i].ani_time=0.0;
         }
-        else
+        if(creatures[i].ani_state>1.5 && creatures[i].pos.sub(creatures[0].pos).length>creatures[0].rad+creatures[i].rad+0.2)
         {
-            console.log("nothing")
+            creatures[i].ani_state=1.0;
+            creatures[i].ani_time=0.0;
+        }
+        else if(creatures[i].ani_state>0.5 && creatures[i].ani_state<1.5 && creatures[i].pos.sub(creatures[0].pos).length>2.8)
+        {
+            creatures[i].ani_state=0.0;
+            creatures[i].ani_time=0.0;
         }
     }
 }
@@ -1310,7 +1316,7 @@ function creatures_collision()
                 creatures[j].pos = creatures[j].pos.add(res.normal.scale(res.depth*0.5));
                 let temp = creatures[i].vel;
                 creatures[i].vel = creatures[j].vel;
-                creatures[j] = temp;
+                creatures[j].vel = temp;
             }
         }
     }
