@@ -100,4 +100,5 @@ body{
     font-size: 3rem;
     font-weight: bold;
     color: cadetblue;
+    pointer-events: none;
 }

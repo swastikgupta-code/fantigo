@@ -1348,7 +1348,7 @@ document.getElementById("add_health").addEventListener("click",()=>{
     {
         points--;
         max_health+=25;
-        health=max_health;
+        creatures[0].health=max_health;
         show_info();
     }
 });
@@ -1357,7 +1357,7 @@ document.getElementById("add_mana").addEventListener("click",()=>{
     {
         points--;
         max_mana+=25;
-        mana=max_mana;
+        creatures[0].mana=max_mana;
         show_info();
     }
 });
