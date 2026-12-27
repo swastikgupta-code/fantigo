@@ -492,6 +492,7 @@ let player_level = 1;
 let exp=0;
 let points =0;
 let game_level = 2;
+let wave = 0;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3")
 async function init()
@@ -1196,7 +1197,21 @@ function create_environment2()
 {
     let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
     platforms.push(plat);
-    for(let i = 0;i<6;i++)
+    wave = 1;
+    spawn_wave(wave);
+}
+function env_control2()
+{
+    if(creatures.length<1.5)
+    {
+        wave++;
+        spawn_wave(wave);
+    }
+}
+function spawn_wave(n)
+{
+    let num = fibonacci(n+2);
+    for(let i = 0;i<num;i++)
     {
         let gob= new Capsule(new Vec3(normal_dist(0.0,3.4),-1.8,normal_dist(0.0,3.4)),0.14,0.85,0.0);
         gob.yaw = Math.random()*6.283;
@@ -1204,9 +1219,11 @@ function create_environment2()
         creatures.push(gob);
     }
 }
-function env_control2()
+function fibonacci(n)
 {
-
+    if(n==1) return 0;
+    if(n==2) return 1;
+    return fibonacci(n-1)+fibonacci(n-2);
 }
 function spawn_house(platform,scale=1.8)
 {
