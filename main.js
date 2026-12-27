@@ -491,7 +491,7 @@ let max_slugs =3;
 let player_level = 1;
 let exp=0;
 let points =0;
-let game_level = 2;
+let game_level = 1;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3")
 async function init()
@@ -1268,8 +1268,8 @@ function creatures_collision()
     {
         for(let j=i+1;j<creatures.length;j++)
         {
-            if(i>0&&creatures[i].ani_state>1.5) continue;
-            if(creatures[j].ani_state>1.5) continue;
+            if(i>0&&creatures[i].ani_state>0.5) continue;
+            if(creatures[j].ani_state>0.5) continue;
             let res = creatures[i].is_colliding(creatures[j]);
             if(!res.hit) continue;
             if(i==0)
