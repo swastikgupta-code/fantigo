@@ -399,9 +399,9 @@ class Capsule
         let normal = dis>0 ? bestp2.sub(bestp1).scale(1/dis) : null;
         return { hit: true, dist: dis,depth: r-dis,normal: normal};
     }
-    deplete_health(delta_time)
+    deplete_health(delta_time,damage=20.0)
     {
-        this.health -= (delta_time*20.0);
+        this.health -= (delta_time*damage);
         if(this.health<=0.0) game_over=true;
     }
 }
@@ -1268,7 +1268,7 @@ function goblin_attack(delta_time)
     {
         if(creatures[i].ani_state>1.5)
         {
-            creatures[0].deplete_health(delta_time);
+            creatures[0].deplete_health(delta_time,35.0);
         }
     }
     for(let i=1;i<creatures.length;i++)
