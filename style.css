@@ -92,13 +92,27 @@ body{
 #waves
 {
     display: none;
-    inset: 0;
-    z-index: 1;
     flex-direction: column;
-    position: fixed;
-    align-items: center;
-    font-size: 3rem;
-    font-weight: bold;
     color: cadetblue;
     pointer-events: none;
+    align-items: center;
+    inset: 0;
+}
+.ui
+{
+    z-index: 1;
+    position: fixed;
+    font-size: 3rem;
+    font-weight: bold;
+}
+#btn
+{
+    top: 0;
+    right: 0;
+}
+#btn button
+{
+    display: block;
+    margin:0;
+    font-size: 2rem;
 }
