@@ -495,6 +495,7 @@ let game_level = 1;
 let wave = 0;
 let wait_time = 0.0;
 let is_wave = false;
+const Max_Level = 3;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3");
 async function init()
@@ -1062,7 +1063,7 @@ function game_win()
     let div = gameover.querySelector("div");
     div.textContent = "You Win!"
     let next = document.getElementById("next");
-    if(game_level<2.5) next.style.display = "flex";
+    if(game_level<(Max_Level+0.5)) next.style.display = "flex";
     else next.style.display = "none";
 }
 function next_level()
