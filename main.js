@@ -1406,12 +1406,18 @@ function normal_dist(mean,std)
     return (sum-6)*std+mean;
 }
 document.getElementById("menu_btn").addEventListener("click",()=>{
+    document.getElementById("menu_btn").blur();
     if(pause)
     {
+        document.getElementById("menu_btn").textContent= "PAUSE";
         pause=false;
         requestAnimationFrame(render);
     }
-    else pause=true;
+    else
+    {
+        document.getElementById("menu_btn").textContent= "RESUME";
+        pause=true;
+    }
 });
 document.getElementById("add_health").addEventListener("click",()=>{
     if(points>0)
