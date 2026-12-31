@@ -1405,6 +1405,14 @@ function normal_dist(mean,std)
     }
     return (sum-6)*std+mean;
 }
+document.getElementById("menu_btn").addEventListener("click",()=>{
+    if(pause)
+    {
+        pause=false;
+        requestAnimationFrame(render);
+    }
+    else pause=true;
+});
 document.getElementById("add_health").addEventListener("click",()=>{
     if(points>0)
     {
