@@ -1538,12 +1538,14 @@ document.addEventListener("keydown",(event)=>{
     }
     if(event.code=="KeyI")
     {
-        if(!pause)
+        if(!pause && document.getElementById("menu_btn").textContent=="PAUSE")
         {
+            document.getElementById("menu_btn").disabled = true;
             show_info();
         }
-        else
+        else if(pause && document.getElementById("menu_btn").textContent=="PAUSE")
         {
+            document.getElementById("menu_btn").disabled = false;
             pause = false;
             let info = document.getElementById("info");
             info.style.display = "none";
