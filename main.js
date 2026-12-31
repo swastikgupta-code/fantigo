@@ -491,7 +491,7 @@ let max_slugs =3;
 let player_level = 1;
 let exp=0;
 let points =0;
-let game_level = 1;
+let game_level = 2;
 let wave = 0;
 let wait_time = 0.0;
 let is_wave = false;
@@ -660,20 +660,32 @@ function render(time)
             }
             if(creatures[i].blocked_dir[2])
             {
-                let dir = Math.sign(creatures[i].vel.x);
+                let dir_x = Math.sign(creatures[i].vel.x);
+                let dir_z = Math.sign(creatures[i].vel.z);
                 let width = creatures[i].height*0.5+creatures[i].rad;
                 let bottom_y = Math.min(creatures[i].a.y,creatures[i].b.y)-creatures[i].rad;
-                let po = new Vec3(creatures[i].pos.x + width*dir,bottom_y-0.1,creatures[i].pos.z);
+                let pox = new Vec3(creatures[i].pos.x + width*dir_x,bottom_y-0.1,creatures[i].pos.z);
+                let poz = new Vec3(creatures[i].pos.x,bottom_y-0.1,creatures[i].pos.z+ width*dir_z);
                 let ground = false;
                 for(let k=0;k<platforms.length;k++)
                 {
-                    if(platforms[k].sdf(po)<=0.01)
+                    if(platforms[k].sdf(pox)<=0.01)
                     {
                         ground = true;
                         break;
                     }
                 }
                 if(!ground) creatures[i].vel.x *= -1.0;
+                ground = false;
+                for(let k=0;k<platforms.length;k++)
+                {
+                    if(platforms[k].sdf(poz)<=0.01)
+                    {
+                        ground = true;
+                        break;
+                    }
+                }
+                if(!ground) creatures[i].vel.z *= -1.0;
             }
         }
         if(slugs.length==0&&!morphing_sound.paused)
@@ -1213,7 +1225,7 @@ function env_control1()
 }
 function create_environment2()
 {
-    let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
+    let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),2.0,5.0,0,2.0);
     platforms.push(plat);
     wave = 1;
     spawn_wave(wave);
@@ -1262,7 +1274,7 @@ function spawn_wave(n)
         let gob= new Capsule(new Vec3(x_val,-1.8,z_val),0.14,0.85,0.0);
         gob.yaw = Math.random()*6.283;
         gob.health = 150.0;
-        gob.vel = new Vec3(Math.random(),Math.random(),0.0)
+        gob.vel = new Vec3(Math.random(),0.0,Math.random())
         creatures.push(gob);
     }
 }
