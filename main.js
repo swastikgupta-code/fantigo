@@ -495,12 +495,19 @@ let game_level = 1;
 let wave = 0;
 let wait_time = 0.0;
 let is_wave = false;
+let max_waves = 5;
+const isdevmode = true;
 const Max_Level = 3;
 const morphing_sound = new Audio("./morphing_sound.mp3");
 const sword_sound = new Audio("./sword_whoosh.mp3");
 async function init()
 {
     console.log(win_x);
+    if(isdevmode)
+    {
+        win_x=0.0;
+        max_waves=1;
+    }
     canvas = document.getElementById("gpucanvas");
     context = canvas.getContext("webgpu");
     adapter = await navigator.gpu.requestAdapter();
@@ -1218,7 +1225,7 @@ function env_control2()
 {
     if(creatures.length<1.5)
     {
-        if(wave>4.5) 
+        if(wave>(max_waves-0.5)) 
         {
             won=true;
             game_level++;
