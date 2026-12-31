@@ -459,7 +459,7 @@ let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
 let data = new Float32Array(521);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
-let player = new Capsule(new Vec3(-0.83,-1.7,0.0),0.15,0.55,0.0);
+let player = new Capsule(new Vec3(-0.83,-0.3,0.0),0.15,0.55,0.0);
 let keypressed = [false,false,false,false,false];
 let platforms = [];
 let can_y_control = true;
@@ -491,7 +491,7 @@ let max_slugs =3;
 let player_level = 1;
 let exp=0;
 let points =0;
-let game_level = 2;
+let game_level = 1;
 let wave = 0;
 let wait_time = 0.0;
 let is_wave = false;
@@ -590,8 +590,8 @@ function render(time)
             creatures[i].move(delta_time);
         }
         if(game_level<1.5) slime_attack(delta_time);
-        else if(game_level<2.5) goblin_attack(delta_time);
-        creatures_collision();
+        //else if(game_level<2.5) goblin_attack(delta_time);
+        //creatures_collision();
         for(let j = 0;j<creatures.length;j++)
         {
             for(let i = 0;i<platforms.length;i++)
@@ -662,11 +662,12 @@ function render(time)
             {
                 let dir = Math.sign(creatures[i].vel.x);
                 let width = creatures[i].height*0.5+creatures[i].rad;
-                let po = new Vec3(creatures[i].pos.x + width*dir,creatures[i].pos.y - creatures[i].rad -0.1,creatures[i].pos.z);
+                let bottom_y = Math.min(creatures[i].a.y,creatures[i].b.y)-creatures[i].rad;
+                let po = new Vec3(creatures[i].pos.x + width*dir,bottom_y-0.1,creatures[i].pos.z);
                 let ground = false;
-                for(let i=0;i<platforms.length;i++)
+                for(let k=0;k<platforms.length;k++)
                 {
-                    if(platforms[i].sdf(po)<=0.01)
+                    if(platforms[k].sdf(po)<=0.01)
                     {
                         ground = true;
                         break;
@@ -1078,7 +1079,7 @@ function next_level()
     let gameover = document.getElementById("gameover");
     gameover.style.display="none";
     won=false;
-    creatures[0].pos = new Vec3(0,0,0);
+    creatures[0].pos = new Vec3(0,-1.7,0);
     init();
 }
 function clear_level()
