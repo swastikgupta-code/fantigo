@@ -459,7 +459,7 @@ let canvas,context,adapter,device,pipeline,UniformBuffer,bindGroup;
 let data = new Float32Array(521);
 let last_time = 0.0;
 let mouse = new Vec(0.0,0.0);
-let player = new Capsule(new Vec3(-0.83,0.3,0.0),0.15,0.55,0.0);
+let player = new Capsule(new Vec3(-0.83,-1.7,0.0),0.15,0.55,0.0);
 let keypressed = [false,false,false,false,false];
 let platforms = [];
 let can_y_control = true;
@@ -491,7 +491,7 @@ let max_slugs =3;
 let player_level = 1;
 let exp=0;
 let points =0;
-let game_level = 1;
+let game_level = 2;
 let wave = 0;
 let wait_time = 0.0;
 let is_wave = false;
@@ -1078,7 +1078,7 @@ function next_level()
     let gameover = document.getElementById("gameover");
     gameover.style.display="none";
     won=false;
-    player.pos = new Vec3(0,0,0);
+    creatures[0].pos = new Vec3(0,0,0);
     init();
 }
 function clear_level()
@@ -1261,6 +1261,7 @@ function spawn_wave(n)
         let gob= new Capsule(new Vec3(x_val,-1.8,z_val),0.14,0.85,0.0);
         gob.yaw = Math.random()*6.283;
         gob.health = 150.0;
+        gob.vel = new Vec3(Math.random(),Math.random(),0.0)
         creatures.push(gob);
     }
 }
