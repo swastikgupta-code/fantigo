@@ -129,7 +129,19 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             let lightDir = normalize(vec3f(0.6,0.8,0.7));
             let diff = max(dot(norm,lightDir),0.0);
             var base_col = vec3f(0.0);
-            if(d.mat_id>40.5)
+            if(d.mat_id>49.5)
+            {
+                let viewdir=-rd;
+                let fresnel = pow(1.0-max(dot(norm,viewdir),0.0),0.2);
+                let r = 1.8+sin(p.z*0.45)*1.1;
+                let edge =smoothstep(0.65,1.25,abs(p.x-r));
+                let deep = vec3f(0.05,0.28,0.48);
+                let shallow = vec3f(0.14,0.52,0.68);
+                let spec =pow(max(dot(norm,normalize(lightDir+viewdir)),0.0),48.0);
+                let water_col = mix(deep,shallow,fresnel)+vec3f(0.95,0.88,0.95)*edge*0.55;
+                return vec4f(water_col*(0.45+diff*0.55)+vec3f(0.7)*spec,1.0);
+            }
+            else if(d.mat_id>40.5)
             {
                 base_col=goblin_col(d.mat_id);
             }
@@ -226,10 +238,10 @@ fn scene_sdf(p: vec3f) -> Hit
                     let river_cut = sd_roundbox(vec3f(p.x-r,p.y+2.55,p.z),vec3f(0.95,0.22,10.5),0.15);
                     d=max(d,-river_cut);
                     let wave = sin(p.z*5.0-u.time*4.0+p.x*3.0)*0.015;
-                    let water = sd_roundbox(vec3f(p.x-r,p.y+2.68-wave,p.z),vec3f(0.92,0.04,10.0),0.01);
+                    let water = sd_roundbox(vec3f(p.x-r,p.y+2.68-wave,p.z),vec3f(1.5,0.24,10.4),0.01);
                     if(water<best.dist)
                     {
-                        best = Hit(water,45.0,-1);
+                        best = Hit(water,50.0,-1);
                     }
                 }
                 if(d<best.dist)
