@@ -47,7 +47,8 @@ struct Uniforms
     switching: vec2f,
     stats: vec2f,
     level: f32,
-    plat_depth: array<vec4f,4>
+    plat_depth: array<vec4f,4>,
+    stones: array<vec4f,16>
 }
 struct Hit
 {
@@ -131,15 +132,22 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
             var base_col = vec3f(0.0);
             if(d.mat_id>49.5)
             {
-                let viewdir=-rd;
-                let fresnel = pow(1.0-max(dot(norm,viewdir),0.0),0.2);
-                let r = 1.8+sin(p.z*0.45)*1.1;
-                let edge =smoothstep(0.65,1.25,abs(p.x-r));
-                let deep = vec3f(0.05,0.28,0.48);
-                let shallow = vec3f(0.14,0.52,0.68);
-                let spec =pow(max(dot(norm,normalize(lightDir+viewdir)),0.0),48.0);
-                let water_col = mix(deep,shallow,fresnel)+vec3f(0.95,0.88,0.95)*edge*0.55;
-                return vec4f(water_col*(0.45+diff*0.55)+vec3f(0.7)*spec,1.0);
+                if(d.mat_id<50.5)
+                {
+                    let viewdir=-rd;
+                    let fresnel = pow(1.0-max(dot(norm,viewdir),0.0),0.2);
+                    let r = 1.8+sin(p.z*0.45)*1.1;
+                    let edge =smoothstep(0.65,1.25,abs(p.x-r));
+                    let deep = vec3f(0.05,0.28,0.48);
+                    let shallow = vec3f(0.14,0.52,0.68);
+                    let spec =pow(max(dot(norm,normalize(lightDir+viewdir)),0.0),48.0);
+                    let water_col = mix(deep,shallow,fresnel)+vec3f(0.95,0.88,0.95)*edge*0.55;
+                    return vec4f(water_col*(0.45+diff*0.55)+vec3f(0.7)*spec,1.0);
+                }
+                else if(d.mat_id<51.5)
+                {
+
+                }
             }
             else if(d.mat_id>40.5)
             {
@@ -288,6 +296,16 @@ fn scene_sdf(p: vec3f) -> Hit
             if(h.dist<best.dist)
             {
                 best = h;
+            }
+        }
+        for(var i=0;i<16;i++)
+        {
+            if(u.stones[i].w<=0.0) {continue;}
+            let sp = p-u.stones[i].xyz;
+            let sd = length(sp*vec3f(1.0,1.35,1.0))-u.stones[i].w;
+            if(sd<best.dist) 
+            {
+                best = Hit(sd,51.0,-1);
             }
         }
     }

@@ -496,6 +496,7 @@ let wave = 0;
 let wait_time = 0.0;
 let is_wave = false;
 let max_waves = 5;
+let stones = [];
 const isdevmode = true;
 const Max_Level = 3;
 const morphing_sound = new Audio("./morphing_sound.mp3");
@@ -1064,6 +1065,23 @@ function passing(time,delta_time)
     for(let i=platforms.length;i<15;i++)
     {
         data[332+i]=0.0;
+    }
+    for(let i =0;i<16;i++)
+    {
+        if(i<stones.length)
+        {
+            data[348+i*4]=stones[i].pos.x;
+            data[349+i*4]=stones[i].pos.y;
+            data[350+i*4]=stones[i].pos.z;
+            data[351+i*4]=stones[i].rad;
+        }
+        else
+        {
+            data[348+i*4]=0.0;
+            data[349+i*4]=0.0;
+            data[350+i*4]=0.0;
+            data[351+i*4]=0.0;
+        }
     }
 }
 function game_over_screen()
