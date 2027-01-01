@@ -491,7 +491,7 @@ let max_slugs =3;
 let player_level = 1;
 let exp=0;
 let points =0;
-let game_level = 2;
+let game_level = 1;
 let wave = 0;
 let wait_time = 0.0;
 let is_wave = false;
@@ -551,8 +551,7 @@ async function init()
             }
         ]
     });
-    if(game_level<1.5) create_environment1();
-    else if(game_level <2.5) create_environment2();
+    create_environment();
     requestAnimationFrame(render);
 }
 function render(time)
@@ -590,8 +589,8 @@ function render(time)
             creatures[i].move(delta_time);
         }
         if(game_level<1.5) slime_attack(delta_time);
-        //else if(game_level<2.5) goblin_attack(delta_time);
-        //creatures_collision();
+        else if(game_level<2.5) goblin_attack(delta_time);
+        creatures_collision();
         for(let j = 0;j<creatures.length;j++)
         {
             for(let i = 0;i<platforms.length;i++)
@@ -1116,39 +1115,53 @@ function clear_level()
     house = null;
     pause = false;
 }
-function create_environment1()
+function create_environment()
 {
-    let prev_y = 0.0;
-    for(let i = 0;i<15;i++)
+    if(game_level<1.5)
     {
-        let y =0.0;
-        if(i==0)
+        let prev_y = 0.0;
+        for(let i = 0;i<15;i++)
         {
-            y = -1.2;
+            let y =0.0;
+            if(i==0)
+            {
+                y = -1.2;
+            }
+            else
+            {
+                if(Math.random()<0.5) y = prev_y+0.5;
+                else y = prev_y-0.5;
+            }
+            prev_y = y;
+            let x = i*2.6-1.0;
+            let width = 2.0;
+            let height = 1.0;
+            let plat = new Platformer(new Vec3(x,y,0.0),width,height,i);
+            platforms.push(plat);
+            if(i%10==1)
+            {
+                spawn_house(plat);
+            }
+            else if(i!==0)
+            {
+                creatures.push(new Capsule(new Vec3(x,y+height,0.0),0.12,0.24,1.5707));
+                creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
+            }
         }
-        else
-        {
-            if(Math.random()<0.5) y = prev_y+0.5;
-            else y = prev_y-0.5;
-        }
-        prev_y = y;
-        let x = i*2.6-1.0;
-        let width = 2.0;
-        let height = 1.0;
-        let plat = new Platformer(new Vec3(x,y,0.0),width,height,i);
-        platforms.push(plat);
-        if(i%10==1)
-        {
-            spawn_house(plat);
-        }
-        else if(i!==0)
-        {
-            creatures.push(new Capsule(new Vec3(x,y+height,0.0),0.12,0.24,1.5707));
-            creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
-        }
+        last_platfrom = platforms[14];
+        first_platform = platforms[0];
     }
-    last_platfrom = platforms[14];
-    first_platform = platforms[0];
+    else if(game_level<2.5)
+    {
+        let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
+        platforms.push(plat);
+        wave = 1;
+        spawn_wave(wave);
+    }
+    else if(game_level<3.5)
+    {
+
+    }
 }
 function env_control1()
 {
@@ -1222,13 +1235,6 @@ function env_control1()
             creatures[creatures.length-1].vel = new Vec3(0.6,0.0,0.0);
         }
     }
-}
-function create_environment2()
-{
-    let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),2.0,5.0,0,2.0);
-    platforms.push(plat);
-    wave = 1;
-    spawn_wave(wave);
 }
 function clamp(val,max,min)
 {
