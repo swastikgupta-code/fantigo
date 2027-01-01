@@ -491,7 +491,7 @@ let max_slugs =3;
 let player_level = 1;
 let exp=0;
 let points =0;
-let game_level = 1;
+let game_level = 3;
 let wave = 0;
 let wait_time = 0.0;
 let is_wave = false;
@@ -1160,7 +1160,8 @@ function create_environment()
     }
     else if(game_level<3.5)
     {
-
+        let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
+        platforms.push(plat);
     }
 }
 function env_control1()

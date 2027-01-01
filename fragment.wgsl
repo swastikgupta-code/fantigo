@@ -220,6 +220,18 @@ fn scene_sdf(p: vec3f) -> Hit
             {
                 var plat = u.platformers[i];
                 var d = sd_roundbox(p-vec3f(plat.xy,0.0),vec3f(0.65*plat.z,0.35*plat.w,u.plat_depth[i/4][i%4]),0.03);
+                if(u.level>2.5)
+                {
+                    let r = 1.8+sin(p.z*0.45)*1.1;
+                    let river_cut = sd_roundbox(vec3f(p.x-r,p.y+2.55,p.z),vec3f(0.95,0.22,10.5),0.15);
+                    d=max(d,-river_cut);
+                    let wave = sin(p.z*5.0-u.time*4.0+p.x*3.0)*0.015;
+                    let water = sd_roundbox(vec3f(p.x-r,p.y+2.68-wave,p.z),vec3f(0.92,0.04,10.0),0.01);
+                    if(water<best.dist)
+                    {
+                        best = Hit(water,45.0,-1);
+                    }
+                }
                 if(d<best.dist)
                 {
                     best = Hit(d,20.0,i);
