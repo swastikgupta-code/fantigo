@@ -983,7 +983,7 @@ fn goblin(p:vec3f,ani_state:f32,ani_time:f32 ,yaw:f32) -> Hit
     let eye = sd_sphere(0.034,earp-vec3f(0.14,0.035,0.068));
     res = shape_union(res,vec2f(eye,44.0));
     //res = shape_union(res,club(gp-HandL,clubSwing));
-    res = shape_union(res,bow(gp-HandL-vec3f(-0.15,-0.05,0.05)));
+    res = shape_union(res,bow(gp-HandL-vec3f(0.11,0.15,0.09)));
     return Hit(res.x,res.y,-1);
 }
 fn club(p: vec3f,angle: f32)->vec2f
@@ -1002,8 +1002,10 @@ fn club(p: vec3f,angle: f32)->vec2f
 fn bow(p:vec3f) -> vec2f
 {
     let top= sd_capsule(vec3f(0.08,0.0,0.0),vec3f(-0.04,0.28,0.0),0.018,p);
-    let bot = sd_capsule(vec3f(0.08,0.0,0.0),vec3f(-0.04,-0.028,0.0),0.018,p);
+    let bot = sd_capsule(vec3f(0.08,0.0,0.0),vec3f(-0.04,-0.28,0.0),0.018,p);
     var res = vec2f(min(top,bot),47.0);
+    let string = sd_capsule(vec3f(-0.04,-0.28,0.0),vec3f(-0.04,0.28,0.0),0.006,p);
+    res = shape_union(res,vec2f(string,48.0));
     return res;
 }
 fn goblin_col(mat_id:f32) -> vec3f
@@ -1015,5 +1017,6 @@ fn goblin_col(mat_id:f32) -> vec3f
     else if(mat_id<45.5) { return vec3f(0.42,0.24,0.11); }
     else if(mat_id<46.5) { return vec3f(0.65,0.68,0.72); }
     else if(mat_id<47.5) { return vec3f(0.45,0.28,0.12);}
+    else if(mat_id<48.5) { return vec3f(0.82,0.78,0.68);}
     return vec3f(0.0);
 }
