@@ -212,6 +212,7 @@ class Capsule
         this.gravity = 1.2;
         this.age = 0.0;
         this.morphed = false;
+        this.type = "default";
     }
     get a()
     {
@@ -1014,6 +1015,7 @@ function passing(time,delta_time)
         data[i*8+130] = creatures[i].pos.z;
         data[i*8+131] = creatures[i].rad;
         data[i*8+132] = creatures[i].ani_state;
+        if(creatures[i].type=="archer") data[i*8+132]=creatures[i].ani_state+10;
         data[i*8+133] = creatures[i].ani_time;
         data[i*8+134] = creatures[i].pos.sub(creatures[0].pos).length;
         data[i*8+135] = creatures[i].yaw;
@@ -1189,7 +1191,9 @@ function create_environment()
             stones.push({pos: new Vec3(x-1.45,ground_y-0.06+Math.random()*0.3,z),rad:0.38});
             stones.push({pos: new Vec3(x2+1.65,ground_y-0.06+Math.random()*0.3,z+1.4),rad:0.38});
         }
-        creatures.push(new Capsule(new Vec3(-0.6,-0.7,-0.6),0.12,0.24,1.5707));
+        let gob = new Capsule(new Vec3(-0.6,-0.7,-0.6),0.12,0.24,1.5707);
+        gob.type = "archer"
+        creatures.push(gob);
     }
 }
 function env_control1()

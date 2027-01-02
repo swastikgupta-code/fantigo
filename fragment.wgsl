@@ -936,8 +936,9 @@ fn goblin(p:vec3f,ani_state:f32,ani_time:f32 ,yaw:f32) -> Hit
     let gpXZ = rot_mat(-yaw)*gp.xz;
     gp.x = gpXZ.x;
     gp.z = gpXZ.y;
-    let is_chase = ani_state>0.5 && ani_state<1.5;
-    let is_attack = ani_state>1.5 &&ani_state<2.5;
+    let is_chase = ani_state%10>0.5 && ani_state%10<1.5;
+    let is_attack = ani_state%10>1.5 &&ani_state%10<2.5;
+    let is_archer = ani_state>9.5;
     var breath = sin(u.time*4.5)*0.025;
     var lean = 0.24;
     var legSwing = sin(u.time*6.0)*0.35;
@@ -982,8 +983,16 @@ fn goblin(p:vec3f,ani_state:f32,ani_time:f32 ,yaw:f32) -> Hit
     res = shape_union(res,vec2f(cloth,43.0));
     let eye = sd_sphere(0.034,earp-vec3f(0.14,0.035,0.068));
     res = shape_union(res,vec2f(eye,44.0));
-    //res = shape_union(res,club(gp-HandL,clubSwing));
-    res = shape_union(res,bow(gp-HandL-vec3f(0.11,0.15,0.09)));
+    if(is_archer)
+    {
+        res = shape_union(res,bow(gp-HandL-vec3f(0.11,0.15,0.09)));
+        let arrow_holder = sd_capsule(vec3f(-0.15,0.05,0.05),vec3f(-0.22,0.22,-0.06),0.055,gp);
+        res = shape_union(res,vec2f(arrow_holder,43.0));
+    }
+    else
+    {
+        res = shape_union(res,club(gp-HandL,clubSwing));
+    }
     return Hit(res.x,res.y,-1);
 }
 fn club(p: vec3f,angle: f32)->vec2f
