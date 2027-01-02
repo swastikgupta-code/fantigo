@@ -1183,11 +1183,13 @@ function create_environment()
         let ground_y = -2.22;
         for(let i=0;i<4;i++)
         {
-            let z = -3.0+i*2.0;
+            let z = -8.0+i*7.0;
             let x = rx(z);
+            let x2 = rx(z+1.4);
             stones.push({pos: new Vec3(x-1.45,ground_y-0.06+Math.random()*0.3,z),rad:0.38});
-            stones.push({pos: new Vec3(x+1.65,ground_y-0.06+Math.random()*0.3,z+0.4),rad:0.38});
+            stones.push({pos: new Vec3(x2+1.65,ground_y-0.06+Math.random()*0.3,z+1.4),rad:0.38});
         }
+        creatures.push(new Capsule(new Vec3(-0.6,-0.7,-0.6),0.12,0.24,1.5707));
     }
 }
 function env_control1()
