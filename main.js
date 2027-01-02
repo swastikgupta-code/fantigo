@@ -1180,8 +1180,14 @@ function create_environment()
     {
         let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
         platforms.push(plat);
-        let stone = {pos: new Vec3(-0.6,-2.22,-3.0),rad:0.38};
-        stones.push(stone);
+        let ground_y = -2.22;
+        for(let i=0;i<4;i++)
+        {
+            let z = -3.0+i*2.0;
+            let x = rx(z);
+            stones.push({pos: new Vec3(x-1.45,ground_y-0.06+Math.random()*0.3,z),rad:0.38});
+            stones.push({pos: new Vec3(x+1.65,ground_y-0.06+Math.random()*0.3,z+0.4),rad:0.38});
+        }
     }
 }
 function env_control1()
@@ -1452,6 +1458,10 @@ function normal_dist(mean,std)
         sum+=Math.random();
     }
     return (sum-6)*std+mean;
+}
+function rx(z)
+{
+    return 1.8+Math.sin(z*0.45)*1.1;
 }
 document.getElementById("menu_btn").addEventListener("click",()=>{
     document.getElementById("menu_btn").blur();
