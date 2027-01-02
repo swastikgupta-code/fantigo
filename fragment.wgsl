@@ -988,6 +988,7 @@ fn goblin(p:vec3f,ani_state:f32,ani_time:f32 ,yaw:f32) -> Hit
         res = shape_union(res,bow(gp-HandL-vec3f(0.11,0.15,0.09)));
         let arrow_holder = sd_capsule(vec3f(-0.15,0.05,0.05),vec3f(-0.22,0.22,-0.06),0.055,gp);
         res = shape_union(res,vec2f(arrow_holder,43.0));
+        res = shape_union(res,arrow(gp-HandL));
     }
     else
     {
@@ -1015,6 +1016,13 @@ fn bow(p:vec3f) -> vec2f
     var res = vec2f(min(top,bot),47.0);
     let string = sd_capsule(vec3f(-0.04,-0.28,0.0),vec3f(-0.04,0.28,0.0),0.006,p);
     res = shape_union(res,vec2f(string,48.0));
+    return res;
+}
+fn arrow(p:vec3f) -> vec2f
+{
+    let arrow = sd_capsule(vec3f(-0.22,0.0,0.0),vec3f(0.22,0.0,0.0),0.014,p);
+    var res = vec2f(arrow,47.0);
+    let tip = sd_sphere(0.028,p-vec3f(0.23,0.0,0.0));
     return res;
 }
 fn goblin_col(mat_id:f32) -> vec3f

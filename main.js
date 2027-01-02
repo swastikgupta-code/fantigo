@@ -492,7 +492,7 @@ let max_slugs =3;
 let player_level = 1;
 let exp=0;
 let points =0;
-let game_level = 2;
+let game_level = 3;
 let wave = 0;
 let wait_time = 0.0;
 let is_wave = false;
@@ -1191,7 +1191,7 @@ function create_environment()
             stones.push({pos: new Vec3(x-1.45,ground_y-0.06+Math.random()*0.3,z),rad:0.38});
             stones.push({pos: new Vec3(x2+1.65,ground_y-0.06+Math.random()*0.3,z+1.4),rad:0.38});
         }
-        let gob = new Capsule(new Vec3(-0.6,-0.7,-0.6),0.12,0.24,1.5707);
+        let gob = new Capsule(new Vec3(-0.6,-0.7,-0.6),0.14,0.85,0.0);
         gob.type = "archer"
         creatures.push(gob);
     }
