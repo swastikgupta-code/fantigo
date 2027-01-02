@@ -1180,6 +1180,8 @@ function create_environment()
     {
         let plat = new Platformer(new Vec3(-1.0,-4.0,0.0),20.0,5.0,0,10.0);
         platforms.push(plat);
+        let stone = {pos: new Vec3(-0.6,-2.22,-3.0),rad:0.38};
+        stones.push(stone);
     }
 }
 function env_control1()

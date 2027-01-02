@@ -146,7 +146,8 @@ fn frag_main(input: VertexOutput) -> @location(0) vec4f
                 }
                 else if(d.mat_id<51.5)
                 {
-
+                    let n = noise(p.xz*6.0+p.y*4.0);
+                    base_col = mix(vec3f(0.28,0.29,0.27),vec3(0.52,0.51,0.46),n);
                 }
             }
             else if(d.mat_id>40.5)
